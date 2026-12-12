@@ -43,7 +43,7 @@ Atlas cluster: MongoDB server 8.0.40. Credentials were never printed. Every comm
 | F13 | Dependency audit | `npm audit` | 0 vulnerabilities | **PASS** |
 | F14 | Dependency compatibility | `engines` inspection, `npm ci`, `npm ls` | All `engines` ranges include Node 24. After the ESLint change (D-026), a clean `npm ci` prints **no peer warnings** and `npm ls` exits 0 with 0 invalid entries. The only remaining notice is npm's install-script allowlist (esbuild postinstall not run). It was there before, it is unrelated to peers, and it was left for the owner (tests and builds that use esbuild pass) | **PASS** |
 | F14b | ESLint rule coverage after the change | probe file, then deleted | Fired: `@next/next/no-img-element`, `no-sync-scripts`, `react-hooks/rules-of-hooks`, `exhaustive-deps`, `jsx-a11y/alt-text`, `aria-props`, `role-has-required-aria-props`, `@eslint-react/no-missing-key`, `import-x/no-anonymous-default-export`, `@typescript-eslint/no-unused-vars`. Each hook problem was reported once | **PASS** |
-| F15 | Node 24 runtime execution | owner-run on Node 24.24.0 | All checks passed (see the Node 24 section below) | **PASS** (owner-reported) |
+| F15 | Node 24 runtime execution | owner-run on Node 24.24.0 | All checks passed (see the Node 24 section below) | **PASS** (owner-run, output reviewed) |
 | F16 | Secret exposure | script comparing the actual `.env.local` values (URI, DB password, HASH_SECRET) against all 308 project files including `.next/` | 0 matches. The only credential-shaped strings are fake `example.net` fixtures in redaction tests. `.env.local` is git-ignored | **PASS** |
 | F17 | No raw IPs stored | integration test, and `click_events` closed schema | Rate-limit keys contain neither the raw IP nor the session ID. Records expire ≤24 h. Raw-IP-shaped keys are rejected | **PASS** |
 | F18 | Git diff review | `git status`, `git diff --stat` | 7 modified, 4 deleted (moved to `src/app`), all others new. No `.env.local`. Nothing committed | **PASS** |
@@ -63,11 +63,14 @@ Atlas cluster: MongoDB server 8.0.40. Credentials were never printed. Every comm
 ## Phase 1 — Node.js 24 LTS validation (2026-12-12, owner-run)
 
 **Run by the owner** on their machine with **Node.js 24.24.0**, the production target line (D-014). That is ≥24.15.0, as jsdom 31 requires for Phase 2.
-**Evidence status:** the owner reported the results below and said the terminal output was attached. **The output did not reach the assistant**, so the results are recorded as owner-reported, not as reviewed output.
+**Evidence status:** the owner's terminal output (PowerShell, `npm.cmd`) was **received and reviewed by the assistant** on 2026-12-12, after the Phase 1 checkpoint commit. It matches every result below.
+- **Node version:** the output does not print it (no `node -v` was run). 24.24.0 is the owner's statement.
+- **Audit:** N2 comes from `npm ci`'s built-in audit ("found 0 vulnerabilities"). No separate `npm audit` was run.
+- **Details visible in the output:** 268 packages added. Unit: 6 files, 72 tests. Integration: repositories 26 and db-schema 22, 48 in total, 76.8 s. Build: Next.js 16.5.1 (Turbopack), 2 static routes. `db:check`: ping ok, MongoDB 8.0.40, 14/14 collections ✔, "Schema matches code".
 
-| # | Check | Command | Result (owner-reported) | Status |
+| # | Check | Command | Result (owner-run, output reviewed) | Status |
 |---|---|---|---|---|
-| N1 | Clean dependency install | `npm ci` | Passed. The esbuild install-script allowlist notice appeared again; as on Node 26, it did not affect any check. No script was approved and no policy changed | **PASS** |
+| N1 | Clean dependency install | `npm ci` | Passed: 268 packages, 0 vulnerabilities. The esbuild install-script allowlist notice appeared again; as on Node 26, it did not affect any check. No script was approved and no policy changed | **PASS** |
 | N2 | Dependency audit | `npm audit` | 0 vulnerabilities | **PASS** |
 | N3 | ESLint | `npm run lint` | Passed | **PASS** |
 | N4 | TypeScript | `npm run typecheck` | Passed | **PASS** |
