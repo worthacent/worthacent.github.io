@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WorthACent
 
-## Getting Started
+Coupon codes, deals and merchant directory platform for worthacent.com.
+Built with Next.js 16 (App Router), TypeScript (strict), Tailwind CSS 4 and MongoDB (official driver, no ORM).
 
-First, run the development server:
+**Status:** Phase 1 (foundation). There are no public pages yet. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md).
 
+## Requirements
+- Node.js **24 LTS** (see `.nvmrc`). Production targets Node 24, the newest LTS Hostinger lists as supported.
+- A MongoDB deployment (development uses MongoDB Atlas).
+
+## Setup
 ```bash
+npm install
+cp .env.example .env.local   # then fill in real values in .env.local; never commit it
+npm run db:check             # connection + schema status (read-only)
+npm run db:init              # create collections, validators, indexes (idempotent, non-destructive)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The Atlas database user needs `readWrite` on `worthacent_dev` and `worthacent_test`, plus `dbAdmin` (for validator updates via `collMod`). Add your IP address under Atlas **Network Access**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
+| Script | Purpose |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generate Next route types, then `tsc --noEmit` |
+| `npm test` | Unit tests (no database) |
+| `npm run test:integration` | Integration tests against an isolated `*_test` database (`MONGODB_TEST_DB`, default `worthacent_test`). They refuse to run against any other database. |
+| `npm run db:check` | Read-only: ping, server version, schema drift report |
+| `npm run db:init` | Apply the schema. Never drops data. Seeds only configuration defaults, never content |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+- [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md): permanent requirements (verbatim, do not edit)
+- [docs/PROJECT_REQUIREMENTS.md](docs/PROJECT_REQUIREMENTS.md): confirmed, proposed and outstanding items
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) · [docs/DECISIONS.md](docs/DECISIONS.md)
+- [docs/COMPETITOR_ANALYSIS.md](docs/COMPETITOR_ANALYSIS.md) · [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)

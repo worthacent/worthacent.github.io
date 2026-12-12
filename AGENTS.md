@@ -36,3 +36,10 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## WorthACent project rules
+
+- The permanent requirements document is `docs/MASTER_PROMPT.md`. Read it before starting any phase, and do not edit it without owner approval.
+- Requirements analysis (confirmed, proposed and outstanding): `docs/PROJECT_REQUIREMENTS.md`. Decisions: `docs/DECISIONS.md`. Checklist: `docs/DEVELOPMENT_PROGRESS.md`.
+- Work one phase at a time. At the end of each phase run lint, typecheck, tests and build, report real results, and update the docs.
+- Never fabricate data (coupons, verifications, reviews, stats, activity). Never decide outstanding business items (see PROJECT_REQUIREMENTS.md §3) without the owner.

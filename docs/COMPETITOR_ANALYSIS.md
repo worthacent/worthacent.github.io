@@ -1,0 +1,388 @@
+# WorthACent — Competitor Visual Analysis
+
+**Sources:** 15 screenshots of WorthEPenny (WEP) and SimplyCodes (SC), supplied by the owner on 2026-12-12.
+**Scope:** visual reference only. WorthACent keeps its own brand, its light theme and clean subdirectory URLs (MASTER_PROMPT §4, §6). No competitor code, copy, logos, illustrations or assets will be reused.
+**Not modifying:** `MASTER_PROMPT.md`.
+
+## Evidence labels
+
+| Label | Meaning |
+|---|---|
+| **[OBSERVED]** | Visible in a supplied screenshot. Shows appearance and content only, not behavior. |
+| **[CONFIRMED]** | Behavior the owner tested by hand and stated in MASTER_PROMPT (§12 reveal flow and manual copy, §18 Submit+ menu). |
+| **[UNVERIFIED]** | Implied by a screenshot but not shown working, or not shown at all. Must not be copied as if it were known behavior. |
+
+Colors below are **approximate values estimated by eye from screenshots**, not sampled from CSS. Fonts are described by style only; no typeface has been identified.
+
+## Screenshot inventory
+
+| # | Site | Content | Legibility |
+|---|---|---|---|
+| S1 | WEP | Submit a Coupon page, desktop, full page with footer | Clear |
+| S2 | WEP | Submit a Hot Deal page, desktop, full page with extension bar and footer | Clear (small labels readable) |
+| S3 | WEP | Submit + dropdown, open (zoomed) | Clear |
+| S4 | SC | Footer crop: Browse Stores A–Z, parent-company bar, disclosure | Clear |
+| S5 | SC | Homepage, full page | Structure clear, small text partly legible |
+| S6 | WEP | Homepage, lower half: deal feed, Top Reviews, Shopping Guides, Top Stores, footer | Structure clear, small text partly legible |
+| S7 | WEP | Homepage, upper half: extension bar, hero, brand cards, featured codes, Hottest Picks, deal feed, Top Clicks | Structure clear, small text partly legible |
+| S8 | SC | Store page (Vistaprint), bottom: leaderboard, FAQ, footer | Clear |
+| S9 | SC | Store page, middle: briefing, expert guide, stats tiles, policies, reviews | Clear |
+| S10 | SC | Store page, middle: monthly chart, community hacks, competitor discounts, "locate promo box", veteran discount | Clear |
+| S11 | SC | Store page, top: breadcrumb, sidebar, H1, tabs, coupon cards, deals, verification dashboard | Structure clear, small text partly legible |
+| S12 | WEP | Store page (Omnisend), bottom: "All you need to know" and footer | Clear |
+| S13 | WEP | Store page (Omnisend), full: sidebar, offers, activity, FAQ | Structure clear, small text partly legible |
+| S14 | SC | Coupon reveal modal (Vistaprint) after Copy was clicked | Clear |
+| S15 | WEP | Coupon reveal modal (Omnisend) | Clear, but the lower edge may be cropped (see Gaps) |
+
+The vertical order of SC store-page sections across S11 → S10 → S9 → S8 is **inferred**, not confirmed. S9 ends and S8 begins with "Show more reviews", which suggests those two connect. Whether S10 directly follows S11 is unknown.
+
+---
+
+## 1. Global header
+
+### WEP (S1, S2, S3, S7, S13) [OBSERVED]
+- Order, left to right: script-style red wordmark with the sub-line "Hand-Tested Codes" → **Stores**, **Categories**, **🎁 Holidays** (gift icon) → wide gray rounded search field "Search products and brands..." with a magnifier icon → avatar and **Account** → red filled **Submit +** button.
+- White header bar with a thin bottom border or shadow. Page background below is light gray.
+- An optional promotional bar sits above the header (S2, S7): "Install WorthEPenny to earn $3 bonus and automatically apply coupons at checkout", with an **Install Now** pill. It is absent on S1 and S13.
+- **Submit + dropdown (S3):** white panel with a soft shadow, anchored under the button, with three rows of icon and label: *Add a Hot Deal* (ticket-with-star icon), *Write a Review* (pencil), *Submit a Coupon* (tag with "+"). [CONFIRMED in §18 that these three options exist.]
+- [UNVERIFIED] Stores, Categories, Holidays and Account dropdown contents and behavior (hover vs. click, mega-menu vs. list). None are shown open.
+
+### SC (S5) [OBSERVED]
+- Logo badge → Stores, **Categories ▾**, Black Friday, How We Verify, Research → search "Search any store (e.g. nike.com)" → "● Live · 20.2K checks a day ▾" pill → green **Add to Chrome** button.
+- Dark theme, compact header.
+- [UNVERIFIED] Contents of the Categories ▾ menu and the Live pill dropdown.
+
+### WorthACent implications
+- Follow WEP's structure, which §7 requires: Stores, Categories, Deals, Holidays, search, Account or Sign In, Submit +. §7 adds **Deals**, which WEP's header does not show.
+- SC's "Search any store (e.g. nike.com)" placeholder suggests searching by domain, which §14 already requires. An original placeholder will be written.
+- **Excluded:** the extension promo bar and Add to Chrome (§7, §8 S13: no extension exists), and the "Live · N checks a day" pill unless real verification volume exists (§22).
+
+---
+
+## 2. Homepage
+
+### WEP (S7 top → S6 bottom) [OBSERVED]
+1. **Hero carousel** (light lavender panel): headline "We Hand Test 1,000+ Codes Every Day To Ensure They Always Work" with the number in red, a short paragraph, a row of round expert avatars, a "Meet our savings experts >" link, a magnifier-on-coupons illustration, and carousel dots.
+2. **"Explore Hand-Tested Codes for Your Favorite Brands"**: 7 brand cards. Each has a circular logo on a pastel tile, a "N Codes Verified" badge, the tester's avatar and name, and "Tested N hours ago".
+3. **"Hand-Tested Codes That Work!"**: 3 large colorful image cards with a merchant logo, the offer title, a **VERIFIED** badge and a visible **code chip** (the code is shown on the card itself).
+4. **"Today's Hottest Picks"** (lavender band): carousel of 5 promo-image cards with title and red discount text ("60% Sale", "Up to 20% Off"), plus prev/next arrows.
+5. **"Deals That Make Every Penny Count"** with "View More >". A main-column list sits beside a **"Top Clicks"** right sidebar of article cards (image with overlaid title, author avatar, date).
+   - Deal row: square product thumbnail | store chip | optional "Posted N months ago" | title | red price, struck-through original price and red **-NN%** badge, **or** red discount text with "with code XXXX" | heart, comment and share icons with counts | red **Get Deal** button. Some rows have a small flame "hot" marker at top-left.
+6. **"Top Reviews"** (pale pink band): carousel of review cards with stars and score, store logo, title, quoted excerpt, reviewer avatar, name and date, arrows and dot pagination.
+7. **"Our Latest Shopping Guides & Reviews"**: 4 article cards with image, colored category label ("Shopping Guide" / "Brand Review"), title, author avatar, name and date. A brand-review card shows stars "4.9 / 211 Reviews".
+8. **"Top Stores of the Month"**: plain text-link grid, 6 columns.
+9. Footer, then a round back-to-top button.
+
+### SC (S5) [OBSERVED]
+1. **Search-first hero, two columns.** Left: eyebrow "THE CODE VERIFICATION SERVICE", large H1 "Codes that actually work.", paragraph, search field with green **Find Verified Codes** button, "Verified right now:" row of 6 store logo tiles with counts, then stat chips (active-code stores, stores monitored, monthly cart tests, "$0 paid code placement", confirmed checks in feed). Right: **"LIVE CHECKOUT RECEIPTS"** panel listing store · event ("Code confirmed working · contributor cart check", "New code submitted · waiting on its first cart check") · timestamp in PT, with "Expand stream →" and "Full stream →".
+2. **"Tired of promo codes that fail at checkout?"**: two-card comparison, "most coupon sites" (red ✗ list) vs. "the SimplyCodes standard" (green ✓ list), and a link "How our verification works →".
+3. **"N stores have active verified codes right now"**: icon category tabs (Popular active, Software, Shopping, Beauty, …), a 4-column store-card grid, and a second row of category chips below. Store card: logo, name, "Category · domain", green "N verified" badge, "Best: 15% off". "Browse all stores A-Z →".
+4. Browser-extension promo with a mock checkout widget.
+5. **"What our code tests show"** (Research): 3 cards (Research Hub study, live data, "Anatomy of a Verdict") with buttons.
+6. Footer (see §6 below).
+
+### WorthACent implications (mapped to MASTER_PROMPT §8)
+| §8 section | Reference pattern to adapt | Notes |
+|---|---|---|
+| 2 Hero | SC two-column search hero | The right column shows **real** verification events only. Hide it or show an empty state when there is no data (§8). No avatars of "experts" unless real authors exist (§10, §24 GEO). |
+| 3 Stats | SC stat chips | Only DB-computed counts (§8 S3). No "monthly cart tests" unless cart testing exists. |
+| 4 Popular stores | WEP brand cards (logo tile, verified count, last tested) combined with SC fields (best discount) | "Tested by {name} N hours ago" only with a real verification record and a real person (§22). |
+| 5 Today's best coupons | WEP "Hand-Tested Codes That Work!" layout | See the **code exposure** decision below. "VERIFIED" badge only per the approved rules. |
+| 6 Stores by category | SC tabs and 4-column grid | Categories come from the DB (§16). The tabs must filter correctly (§8). |
+| 7 Hottest picks | WEP carousel | §8 requires product image, merchant, price, original price and computed % only. WEP cards here show promo banners, not products. |
+| 8 Latest deals | WEP list with right sidebar | Like/comment/share are **proposed** (§8). WEP's counts are [OBSERVED]; how they work is [UNVERIFIED]. |
+| 9 Reviews | WEP review carousel | Approved, genuine reviews only (§19). |
+| 10 How we verify | SC comparison block, as a layout idea only | Claims must match WorthACent's actual process (§8 S10). SC's claims ("607K+ cart tests") must not be paraphrased. |
+| 11 Guides | WEP article cards / SC research cards | Only published articles. Hide the section when there are none. |
+| 12 A–Z | SC tile grid (S4) | Links to `/stores/a/` … `/stores/0-9/`. |
+
+---
+
+## 3. Store (merchant) page
+
+### WEP (S13, S12) [OBSERVED]
+**Left sidebar (top → bottom):**
+- Logo tile, stars "Rating: 4.5 - 130 Reviews", red **"Activate 10.0% Cash Back"** button
+- Nav list: "Omnisend Reviews" / "Coupons & Promo Codes" (active, red left border)
+- Filters: **Coupon Type** (Coupon Codes, Online Sales) and **Discount Type** (% Off, $ Off) checkboxes
+- **Analyst card:** avatar, name, title "Senior Operations Analyst", red "updated … codes 1 month ago", bio paragraph, "View Bio"
+- Charity promo banner ("Shop for Good")
+- Stats list: "Last Updated: 12/12/2026" · "17 Offers Available" · "16 Coupons Verified" · "397 People Used Today"
+- "Today's … Top Offers" bullet links
+- Summary table: Total Offers / Coupon Codes / Online Sales / Best Discount
+- "Popular Brands": logo, name, stars, "Rating: x - N Reviews"
+- "All you need to know about Omnisend" long text: founding year, slogan, social links, CEO, office location, industry, employee count, annual profit, coupon statistics (S12)
+
+**Main column:**
+- H1 "Omnisend Discount Codes & Promo Codes Dec 2026", sub-line "Save now with 17 active … coupons & promo codes!", and a charity promo at top-right
+- **"TODAY'S BEST OFFER"** card in a purple frame with a header bar showing the date
+- **Coupon card:** large red stacked discount ("50% / OFF") in a left column | type label **CODE** or **SALE**, "✓ Verified", optional "99% Success", optional "★ Staff Pick" | title | "Last Used: 1w ago" | button on the right: **Show Code** (red, or purple on the best offer) with a **peeled-corner** graphic, or **Get Deal** for SALE | footer row of small avatars and "Used N Times ▾"
+- "View More Offers" button
+- **"Live … Coupon Activity"** table: relative time | "user_xxxx used **CODE** successfully" / "confirmed **CODE** still works" / "added **CODE** for …". The codes appear as red underlined text.
+- FAQ: 4 questions with answers expanded, red Q icons
+- Gray "advertisement" labels in several spots
+
+### SC (S11, S10, S9, S8) [OBSERVED]
+**Top (S11):**
+- Thin affiliate notice bar at the very top: "SimplyCodes may earn commission on purchases. Learn more"
+- **Breadcrumb:** Shop / Software Tools / Business Solutions / Vistaprint (category hierarchy)
+- **Left sidebar card:** logo, name, stars "(5 ratings)", "Savings Intelligence" summary paragraph, "Top Savings Hacks" list, "Similar Deals" links with discounts. Below the card: "↗ Shop at Vistaprint" link.
+- **H1** "Vistaprint Promo Codes & Coupons December 2026", then a one-line summary: "Top Verified Code: … · 720 codes on file · 20 Verified Codes"
+- **Section tabs:** Top codes · Best deals · Activity · Saving hacks · FAQ
+- H2 "Today's Vistaprint promo codes & verification report", plus an info banner: "We're tracking 20 verified codes … out of 720 codes on file. Try verified codes first."
+- **Coupon card:** green "Top pick" tag on the first card | small logo | "$100 off" heading | chips **CODE**, "✓ Verified" (green), "Storewide" (outlined) | title | meta row "Last used: 19h ago · Uses today: 22 · Health: 75%" | full-width expand bar "See 10 code verifications ▾" with avatars, or "Show details ▾" | green **Show Code** button at right
+- "Show 4 more"
+- **"More Vistaprint deals"** (no code): heading, tag (e.g. "% Clearance", "Newsletter Offer", "Free Shipping"), description, "Used 1 year ago", green **Get deal**
+- **"… code verifications"**: "Code activity 233 — code verifications & uses this week", a daily line chart with a dashed projected segment, then a "Live feed" of avatar, user, time and "reported as working successfully" with a screenshot thumbnail, and "Show 2 more"
+
+**Middle (S10, S9):**
+- "When's the best time to buy …?": monthly bar chart of codes per month with an average line and the current month highlighted
+- App promo
+- "Savings hacks from the community": Pro Tip card (user, quoted tip, Get Deal, thumbs, comment count)
+- "Today's … competitor discounts": 3×3 grid of related-store cards (logo, offer title, store name, green Get deal, "Show more ▾")
+- "Locate the promo code box at …": screenshots of the merchant's own checkout
+- "20% Off veteran discount": special-discounts block with a card
+- "…: A Shopper's Intelligence Briefing": logo, rating, domain, and a collapsible analysis ("Today's Savings Analysis", "Key Shopper Policies", Show more)
+- "Expert Guide to Saving at …": long-form text with an H3
+- "About … coupons today": 4 stat tiles (deals available today, biggest discount, code uses, extension CTA)
+- "Shopping & discount policies": 2-column tiles with icons (free shipping, international shipping, payment options with ✓ PayPal ✓ Apple Pay, coupons via email, clearance, military discounts)
+- "Customer reviews": average stars "4.6 stars (5 ratings)", a "Share your experience" card with empty stars, then review items (avatar, username, stars, "3 years ago", generated sentence "On {date}, {user} shared a 5-star review …", text, 👍/👎 counts) and "Show more reviews"
+
+**Bottom (S8):**
+- "Savings leaderboard": contributors ranked by $ saved, with level badges, beside a "contribute and unlock rewards" app promo
+- **FAQ accordion:** 8 collapsed questions with chevrons
+- Footer
+
+**Inconsistency observed:** the SC sidebar shows "★★★★★ (1 ratings)" (S9 header) or "(5 ratings)" (S11), while the reviews section shows "4.6 stars (5 ratings)". WorthACent must compute a rating once and display that one value everywhere.
+
+### WorthACent implications (mapped to MASTER_PROMPT §10)
+- **Layout:** left sidebar with main column, as both sites do. Use the WEP sidebar order (rating → visit store → coupons/reviews nav → type filters → analyst → updated / offers / verified / best discount → top offers → related merchants → description), which matches §10's list. Add SC's breadcrumb, summary line under the H1 (the "direct answer", §10.3) and section tabs (§10.4).
+- **Coupon card (§11):** WEP's large left-column discount (§11 says "similar to WorthEPenny's coupon cards"). Status chips styled like SC (CODE/SALE, Verified, Storewide or specific, Staff Pick). The meta row uses only fields WorthACent actually records:
+  - "Last verified {date}" from `coupon_verifications`
+  - Community feedback as "N said it worked / M said it didn't" from `coupon_votes`, **never "Uses today" or "Used N times"**, because WorthACent records clicks and votes, not redemptions (§12, approved Phase 1 rule)
+  - Success % only with ≥5 eligible records, shown with the sample size
+  - **No "Health %"** without an approved formula (O-12)
+- **Expandable verification history** (§11): patterned on SC's "See N code verifications ▾". The expanded content is [UNVERIFIED] (not shown).
+- **Excluded:**
+  - Cash Back button (§34)
+  - Charity and Scholarship promos (not in requirements)
+  - "advertisement" slots (§34)
+  - Contributor leaderboard (§34)
+  - Extension/app promos (§7)
+  - Third-party company facts (CEO, revenue, employee count) unless sourced. §10 lists "merchant shopping information" and §24 GEO requires trustworthy references, so unsourced numbers like S12's would violate §2.
+- **Code exposure in activity feeds:** WEP's activity table prints codes in plain text. Whether WorthACent's activity feed (§10.11, §22) shows codes was Q-7. **Resolved 2026-12-12 (D-025): no codes in feeds.** The event links to the coupon's reveal flow instead.
+- **Affiliate disclosure placement:** SC puts a disclosure bar at the top of the store page. WEP puts it in the footer only. Recommendation: top-of-page notice on store and deal pages, plus the footer line (§24 GEO, §28).
+
+---
+
+## 4. Coupon reveal modal
+
+### SC (S14) [OBSERVED]
+Dark rounded modal with a dimmed blurred page behind it, from top to bottom:
+- Close ✕ at top-right
+- Circular merchant logo
+- Bold discount heading "$100 off"
+- Coupon title
+- **Tooltip "Copied to your clipboard!"** above a pill containing a tag icon, the code in green, and a **Copy** button
+- Orange "⚠ Code restrictions" panel: "stackability · membership level · customer type"
+- "Did this code work?" with **No** (red thumbs-down) and **Yes** (green thumbs-up)
+- Full-width green **"Shop at Vistaprint"**
+
+The tooltip state shows a screenshot taken *after* Copy was clicked, which is consistent with §12 [CONFIRMED]: copy happens only on an explicit Copy click.
+
+### WEP (S15) [OBSERVED]
+White modal over a gray overlay: close ✕, square merchant logo, offer title as the heading, and a bordered box containing the code "SMART" with an outlined **Copy** button. No restrictions, feedback or shop button are visible. [UNVERIFIED] whether the modal continues below the visible edge.
+
+### Two-tab flow [CONFIRMED in §12]
+Show Code redirects the original tab to the merchant and opens a new tab with the modal. The screenshots show only the modal state, which is consistent with this.
+
+### WorthACent implications
+§12 already specifies a combination of the two. Content order adapted from SC on a **light** surface:
+1. Logo
+2. Discount heading
+3. Title
+4. Code box with Copy, and a "Code copied to clipboard." confirmation
+5. Restrictions, minimum order, products, eligibility, expiry and stacking (shown only when known)
+6. "Did this code work?" Yes/No
+7. Shop at {Store}
+8. Close
+
+The modal must be accessible (§12): focus trap, Esc to close, labelled dialog.
+
+---
+
+## 5. Submission forms
+
+### Submit a Coupon, WEP (S1) [OBSERVED]
+Page title "Submit a Coupon" above a white card on a gray background:
+
+| Field | Required marker | Control | Placeholder |
+|---|---|---|---|
+| Offer Link | * | text input | "http://www.business.com/coupon..." |
+| Code | — | text input | "Please enter your code..." |
+| Discount Type | * | select with red chevron add-on | "Choose a discount type..." |
+| Coupon Title | * | textarea with **0/100** counter | "Write a brief descriptive title for your coupon..." |
+| Expiration Date | — | date input with red calendar add-on | "MM/DD/YYYY" |
+
+Then a divider, the disclaimer "Please only submit publicly available coupon codes and not private or internal company codes. When in doubt, please obtain permission from the merchant first.", a red filled **Submit** button and an outlined **Cancel** button.
+This matches MASTER_PROMPT §18 exactly. ✔
+
+### Submit a Hot Deal, WEP (S2) [OBSERVED]
+**"The Essentials":**
+
+| Field | Required marker |
+|---|---|
+| Title of Your Deal | * |
+| Reasons to Recommend (textarea) | * |
+| Product Image (dashed drop area with "Upload an image" button) | * |
+| Link | * |
+| Product Name ("Less than 100 characters...") | * |
+| Product Introduction | * |
+
+**"The Details":**
+
+| Field | Required marker |
+|---|---|
+| Discount Type (select) | * |
+| Original Price (0.00 with red $ add-on) | — |
+| Sale Price (0.00 with $) | * |
+| Promo Code | — |
+| Deal Starts / Deal Expires (MM/DD/YYYY with calendar add-on, side by side) | — |
+| More Details (input with red "+" add-on, e.g. "Free shipping on orders over $250") | — |
+| Labels (toggle chips): + Hot, + New Added, + Free Shipping, + Today's Lowest Price, + Today's Best Deal, + Best Discount, + Editor's Pick, plus a red-outlined "Add a new label..." | * |
+
+Then **Submit** and **Cancel**.
+
+**Relevance to open decision O-14** (required vs. optional fields): the asterisks show WEP's *visual* required markers. Whether its server enforces them is [UNVERIFIED]. **Proposal for owner approval:** adopt the same required set, with one change. The "Editor's Pick" and "Hot" labels should be assignable only by staff, because §11 says Staff Pick is "manually assigned", so community submitters cannot self-award it.
+
+### Write a Review [UNVERIFIED]
+Only the menu entry is shown (S3). The form remains unseen, as §18 already notes.
+
+### Shared form styling [OBSERVED]
+- Label above each field, with an asterisk for required fields
+- 1px light-gray borders, small radius
+- Colored add-on buttons for select, calendar and currency
+- Character counter under textareas
+- Red primary and outlined secondary buttons
+- One white card per form, with section headings and dividers
+
+---
+
+## 6. Footers
+
+### WEP (S1, S2, S6, S12) [OBSERVED]
+Light-gray band with:
+- Logo
+- Social icons (X, LinkedIn, Reddit)
+- Trustpilot rating widget
+- Link columns: About Us, Privacy Policy, Contact Us, Scholarship, Charity | Military Discounts, Student Discounts | Back to School
+- "Download the Extension" (Chrome, Edge, Firefox)
+- "Get the App" (Google Play, App Store)
+
+Bottom bar:
+- "Popular Sites" icons
+- Copyright and US flag
+- Trademark disclaimer
+- "We may earn a commission if you buy through links on WorthEPenny. Learn More"
+
+S6 also shows Creation Logs, Brand Archives, Brand Groups and Logos links, plus a back-to-top button.
+
+### SC (S4, S5, S8) [OBSERVED]
+Dark footer with:
+- A brand blurb about every code showing its own check history and saying so when there is none
+- Stats
+- Grouped link columns: Popular Store Codes, Shop by Category, Seasonal & Savings Guides, Verification & Trust, Tools & Company (or Products, How We Verify, Resources, Company on store pages)
+- **A–Z tile grid**
+- A parent-company card
+- The disclosure "SimplyCodes may earn commission on purchases. Merchants cannot pay to change a code's ranking, health score, or verification status. How we make money"
+- Copyright
+
+### WorthACent implications (§8 S13)
+- Use SC's grouped, SEO-useful link columns (popular stores, categories, resources, verification and trust, company), WEP's simple affiliate line, and SC's A–Z grid.
+- **Excluded unless real:**
+  - Social icons (only real profiles)
+  - Trustpilot widget (only a real profile and rating)
+  - App and extension badges (§8 S13)
+  - Scholarship and Charity links (not in requirements)
+- The SC-style statement "Merchants cannot pay to change …" may be published **only if** the owner adopts that policy (Q-8).
+
+---
+
+## 7. Visual style comparison
+
+| Aspect | WEP [OBSERVED] | SC [OBSERVED] | WorthACent (proposed, pending O-2) |
+|---|---|---|---|
+| Theme | Light. White cards on a light-gray page (≈#F5F5F5) | **Dark**. Near-black page, dark-gray cards | **Light** (approved). White and #F5F7F8 |
+| Accent | Coral red (≈#E8474C) for CTAs, prices and discounts. Lavender/purple for featured bands and best offer | Neon green (≈#00F08A) for CTAs and verified badges | Primary green #059669, amber #F59E0B for featured, red #DC2626 for failed/expired |
+| Typography | Neutral humanist/grotesque sans, regular weights, moderate sizes | Geometric sans, heavy bold display H1s, uppercase small eyebrows | Inter (proposed). Restrained heading sizes (§6: no oversized headings) |
+| Cards | 1px borders, small radius, little shadow | Rounded (≈12–16px), borderless on dark, subtle outlines | 1px #E2E8F0 borders, medium radius, minimal shadow |
+| Density | High: many sections, small text in sidebars | Medium–high, with long-form text blocks | Medium. Fewer sections shown when data is absent |
+| Badges | Text labels (CODE / SALE), green Verified tick, star Staff Pick | Pill chips (CODE, Verified, Storewide), "Top pick" tag | Pill chips with icons. Colour is never the only signal (WCAG) |
+| Imagery | Colorful photos and illustrations, mascot avatar | Mostly logos and charts | Merchant logos and product images only. Original illustrations only if commissioned |
+
+**Brand-distinctness note for O-2:** the proposed primary green is in the same hue family as SC's accent. On a light theme with a deeper emerald (#059669) the two look clearly different, but the owner may want to weigh this when approving the palette.
+
+---
+
+## 8. Trust and claim patterns to avoid copying
+
+Both sites show figures or claims that WorthACent may display **only if backed by its own records** (§2, §22):
+
+| Pattern | Where | WorthACent rule |
+|---|---|---|
+| "We hand test 1,000+ codes every day" | WEP hero | No volume claims without measured data |
+| "Tested {N} hours ago" with a tester name | WEP brand cards | Only from a real `coupon_verifications` record with a real, consenting staff profile |
+| "99% Success" with no sample size | WEP card | Shown only with ≥5 eligible records, plus the sample size |
+| "Uses today: 22" / "397 People Used Today" / "Used N Times" | SC / WEP | Not displayable: no redemption data exists. Votes and clicks are labeled as what they are |
+| "Health: 75%" | SC | Requires an approved formula (O-12) |
+| "607K+ monthly cart tests", "Live · 20.2K checks a day" | SC | Only if automated testing exists (§34) |
+| Generated narrative ("800% increase in typical code volume…") | SC briefing | AEO summaries are generated only from real aggregates, with honest wording at small sample sizes |
+| Company facts (CEO, revenue, employees) | WEP | Only with cited sources |
+| Pseudonymous activity feed | WEP, SC | Generated only from real events. Show anonymized labels; do not show raw codes (Q-7) |
+
+---
+
+## 9. Gaps: screenshots or manual tests needed
+
+| # | Request | Why | Needed by |
+|---|---|---|---|
+| G-1 | WEP **Stores, Categories, Holidays and Account dropdowns** open (Account logged out and logged in); SC **Categories ▾** open | Header nav behavior (§7) | Phase 2 |
+| G-2 | **Mobile** screenshots (≈390px wide) of both sites: header/menu, homepage, store page, reveal modal | No mobile references supplied | Phase 2–4 |
+| G-3 | WEP **Discount Type** dropdown open, on both the coupon and deal forms | Option list unknown | Phase 7 |
+| G-4 | WEP **Write a Review** form | Unseen (§18) | Phase 7 |
+| G-5 | Form **validation errors** and the **after-submit** screen; whether **login is required** to open or submit each form | Guest submission permissions, error UX | Phase 7 |
+| G-6 | **Get Deal** click behavior on both sites (new tab? original-tab redirect? any modal?) | §13 says unconfirmed | Phase 4 |
+| G-7 | WEP **Show Code peeled corner**: does it reveal part of the code before the click? | Affects whether codes appear in page HTML | Phase 4 |
+| G-8 | WEP reveal modal **full height**: anything below the code box (feedback, shop button)? | S15 may be cropped | Phase 4 |
+| G-9 | Expanded **"Used N Times ▾"** (WEP) and **"See N code verifications ▾" / "Show details ▾"** (SC) | Verification history UI (§11) | Phase 4/9 |
+| G-10 | What happens after clicking **Yes/No** in the SC modal (confirmation? change vote?) | Vote UX | Phase 4 |
+| G-11 | WEP **store reviews tab** ("Omnisend Reviews") page | `/store/[slug]/reviews/` | Phase 7 |
+| G-12 | **Store directory** (`/stores/`, a letter page) and a **category page** on either site | §15, §16 | Phase 5 |
+| G-13 | **Deals directory** and a **single deal page** (WEP) | §17 | Phase 6 |
+| G-14 | Confirmation of SC store-page section order (S11 → S10 → S9 → S8) | Order is inferred | Phase 4 |
+
+## 10. Open questions raised by this analysis
+
+| # | Question | Recommendation |
+|---|---|---|
+| Q-1 | Adopt WEP's visually marked required fields for the hot-deal form (O-14)? | Yes, but keep "Editor's Pick" and "Hot" staff-only |
+| Q-2 | Should community submitters choose labels at all, or should moderators assign them? | Submitters suggest, moderators confirm |
+| Q-3 | Show codes directly on homepage cards (as WEP does) or always through Show Code? | **Resolved 2026-12-12 (D-025):** always through Show Code, no auto-copy |
+| Q-4 | Deal rows show "with code XXXX" inline (WEP). Same on WorthACent deal cards? | **Resolved 2026-12-12 (D-025):** no inline codes. Show Code button instead |
+| Q-5 | A "Today's Best Offer" highlighted card (WEP purple frame / SC "Top pick")? Selection rule? | Yes. Admin-pinned, or by default the highest verified discount, configurable (§8 S5 "configurable administrative rules") |
+| Q-6 | Store-page section tabs (SC) as anchor links within one page? | Yes. Anchors on one URL avoid duplicate indexable pages (§15) |
+| Q-7 | Show coupon codes in public activity feeds? | **Resolved 2026-12-12 (D-025):** no |
+| Q-8 | Publish a policy statement that merchants cannot pay to change ranking or verification status? | Owner decision. Only if it is true |
+| Q-9 | Include a "best time to buy" monthly chart (SC)? | Later (Phase 9), only with ≥12 months of real data |
+| Q-10 | Include "Locate the promo code box" merchant-site screenshots (SC)? | Only with our own screenshots and a legal OK on using merchant UI images. Otherwise text instructions (§10.15) |
+
+## 11. Use across phases
+| Phase | Sections of this document to apply |
+|---|---|
+| 2 Branding/layout | §1 Header, §6 Footers, §7 Style, G-1, G-2 |
+| 3 Homepage | §2 |
+| 4 Store page/reveal | §3, §4, §8, G-6–G-10, G-14 |
+| 5 Directory/search | §2 A–Z, G-12 |
+| 6 Deals | §2 rows 7–8, G-13 |
+| 7 Community | §5, G-3–G-5, G-11 |
+| 9 Verification | §3 verification dashboard, §8, Q-9 |
