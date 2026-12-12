@@ -1,6 +1,6 @@
 # WorthACent — Competitor Visual Analysis
 
-**Sources:** 15 screenshots of WorthEPenny (WEP) and SimplyCodes (SC), supplied by the owner on 2026-12-12.
+**Sources:** 41 screenshots of WorthEPenny (WEP) and SimplyCodes (SC), supplied by the owner on 2026-12-12: batch 1 (S1–S15, §1–§8) and batch 2 (M1–M19 mobile, D20–D26 desktop, §12).
 **Scope:** visual reference only. WorthACent keeps its own brand, its light theme and clean subdirectory URLs (MASTER_PROMPT §4, §6). No competitor code, copy, logos, illustrations or assets will be reused.
 **Not modifying:** `MASTER_PROMPT.md`.
 
@@ -346,8 +346,8 @@ Both sites show figures or claims that WorthACent may display **only if backed b
 
 | # | Request | Why | Needed by |
 |---|---|---|---|
-| G-1 | WEP **Stores, Categories, Holidays and Account dropdowns** open (Account logged out and logged in); SC **Categories ▾** open | Header nav behavior (§7) | Phase 2 |
-| G-2 | **Mobile** screenshots (≈390px wide) of both sites: header/menu, homepage, store page, reveal modal | No mobile references supplied | Phase 2–4 |
+| G-1 | WEP **Stores, Categories, Holidays and Account dropdowns** open (Account logged out and logged in); SC **Categories ▾** open | Header nav behavior (§7) **Batch 2: mostly answered.** WEP Stores (D21), Categories (D20), Account logged-in (D22) and Submit (D23) open. SC Categories open (D24). **Still missing:** WEP Holidays dropdown, WEP desktop Account menu when logged out, and whether menus open on hover or click (needs a manual test, G-15). | Phase 2 |
+| G-2 | **Mobile** screenshots (≈390px wide) of both sites: header/menu, homepage, store page, reveal modal | No mobile references supplied **Batch 2: mostly answered.** Mobile header, menu, homepage, deal page, store-reviews page, search and footer for WEP (M1–M7, M18, M19); homepage, store page and footer for SC (M8–M17). **Still missing:** mobile reveal modal (both sites), the SC hamburger menu open, and the WEP mobile store coupon list. | Phase 2–4 |
 | G-3 | WEP **Discount Type** dropdown open, on both the coupon and deal forms | Option list unknown | Phase 7 |
 | G-4 | WEP **Write a Review** form | Unseen (§18) | Phase 7 |
 | G-5 | Form **validation errors** and the **after-submit** screen; whether **login is required** to open or submit each form | Guest submission permissions, error UX | Phase 7 |
@@ -356,33 +356,184 @@ Both sites show figures or claims that WorthACent may display **only if backed b
 | G-8 | WEP reveal modal **full height**: anything below the code box (feedback, shop button)? | S15 may be cropped | Phase 4 |
 | G-9 | Expanded **"Used N Times ▾"** (WEP) and **"See N code verifications ▾" / "Show details ▾"** (SC) | Verification history UI (§11) | Phase 4/9 |
 | G-10 | What happens after clicking **Yes/No** in the SC modal (confirmation? change vote?) | Vote UX | Phase 4 |
-| G-11 | WEP **store reviews tab** ("Omnisend Reviews") page | `/store/[slug]/reviews/` | Phase 7 |
+| G-11 | WEP **store reviews tab** ("Omnisend Reviews") page | `/store/[slug]/reviews/` **Batch 2: partly answered.** WEP mobile store reviews/overview page, top part (M18). | Phase 7 |
 | G-12 | **Store directory** (`/stores/`, a letter page) and a **category page** on either site | §15, §16 | Phase 5 |
-| G-13 | **Deals directory** and a **single deal page** (WEP) | §17 | Phase 6 |
-| G-14 | Confirmation of SC store-page section order (S11 → S10 → S9 → S8) | Order is inferred | Phase 4 |
+| G-13 | **Deals directory** and a **single deal page** (WEP) | §17 **Batch 2: partly answered.** WEP mobile single deal page (M7) and the homepage deal feed (M5). The `/deals/` directory page is still missing. | Phase 6 |
+| G-14 | Confirmation of SC store-page section order (S11 → S10 → S9 → S8) | Order is inferred **Batch 2: partly answered.** SC mobile store-page tabs show the order Top codes → Best deals → Activity → Saving hacks → FAQ (M12), and M16/M17 show the deals and hacks sections. The full-page order is still inferred. | Phase 4 |
+| G-15 | **Manual test:** do WEP's and SC's desktop menus open on hover, click or both? Does Esc close them? Do arrow keys work? | D20–D24 show menus open, not how they opened | Phase 2 (we use click/keyboard regardless) |
+| G-16 | WEP **Holidays** dropdown open (desktop), and the desktop **Account** menu when logged out | Not in batch 2 | Phase 2/6 |
+| G-17 | WEP mobile menu: what tapping **Stores / Categories / Holidays** does (expands or navigates?), and the rest of the list below "Charity" | M4 shows the rows but not their behavior or the full list | Phase 2 |
+| G-18 | SC mobile **hamburger menu open**, and the "● 20.2K" pill when tapped | Not shown | Phase 2 (reference only) |
+| G-19 | Both sites: search **no-results** state; what selecting a suggestion or pressing Enter opens (store page or results page) | M19, D25 and D26 show suggestions only | Phase 2/5 |
+| G-20 | **Mobile reveal modal** on both sites (remaining part of G-2) | Not in batch 2 | Phase 4 |
 
 ## 10. Open questions raised by this analysis
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q-1 | Adopt WEP's visually marked required fields for the hot-deal form (O-14)? | Yes, but keep "Editor's Pick" and "Hot" staff-only |
-| Q-2 | Should community submitters choose labels at all, or should moderators assign them? | Submitters suggest, moderators confirm |
-| Q-3 | Show codes directly on homepage cards (as WEP does) or always through Show Code? | **Resolved 2026-12-12 (D-025):** always through Show Code, no auto-copy |
+| Q-1 | Adopt WEP's visually marked required fields for the hot-deal form (O-14)? | **Owner 2026-12-12:** follow WEP's confirmed required fields for hot deals. "Hot" and "Editor's Pick" are set by authorized staff only. |
+| Q-2 | Should community submitters choose labels at all, or should moderators assign them? | **Owner 2026-12-12:** submitters may suggest labels; moderators must approve them. |
+| Q-3 | Show codes directly on homepage cards (as WEP does) or always through Show Code? | **Resolved 2026-12-12 (D-025), confirmed again by the owner:** no full codes on homepage cards. Always through Show Code, no auto-copy |
 | Q-4 | Deal rows show "with code XXXX" inline (WEP). Same on WorthACent deal cards? | **Resolved 2026-12-12 (D-025):** no inline codes. Show Code button instead |
-| Q-5 | A "Today's Best Offer" highlighted card (WEP purple frame / SC "Top pick")? Selection rule? | Yes. Admin-pinned, or by default the highest verified discount, configurable (§8 S5 "configurable administrative rules") |
-| Q-6 | Store-page section tabs (SC) as anchor links within one page? | Yes. Anchors on one URL avoid duplicate indexable pages (§15) |
+| Q-5 | A "Today's Best Offer" highlighted card (WEP purple frame / SC "Top pick")? Selection rule? | **Owner 2026-12-12:** admins may pin Today's Best Offer. Otherwise a configurable ranking uses verified discount value, restrictions, eligibility, relevance and verification recency. Percentage and fixed-dollar discounts are never compared blindly. |
+| Q-6 | Store-page section tabs (SC) as anchor links within one page? | **Owner 2026-12-12:** approved. Section tabs are jump links within the merchant page. |
 | Q-7 | Show coupon codes in public activity feeds? | **Resolved 2026-12-12 (D-025):** no |
-| Q-8 | Publish a policy statement that merchants cannot pay to change ranking or verification status? | Owner decision. Only if it is true |
-| Q-9 | Include a "best time to buy" monthly chart (SC)? | Later (Phase 9), only with ≥12 months of real data |
-| Q-10 | Include "Locate the promo code box" merchant-site screenshots (SC)? | Only with our own screenshots and a legal OK on using merchant UI images. Otherwise text instructions (§10.15) |
+| Q-8 | Publish a policy statement that merchants cannot pay to change ranking or verification status? | **Owner 2026-12-12:** do not publish it until the monetization and ranking policies are final. |
+| Q-9 | Include a "best time to buy" monthly chart (SC)? | **Owner 2026-12-12:** deferred until enough genuine data exists. |
+| Q-10 | Include "Locate the promo code box" merchant-site screenshots (SC)? | **Owner 2026-12-12:** use our own checkout screenshots where permitted. Otherwise, accurate text instructions. |
 
 ## 11. Use across phases
 | Phase | Sections of this document to apply |
 |---|---|
-| 2 Branding/layout | §1 Header, §6 Footers, §7 Style, G-1, G-2 |
+| 2 Branding/layout | §1 Header, §6 Footers, §7 Style, **§12 (batch 2)**, G-15–G-19 |
 | 3 Homepage | §2 |
 | 4 Store page/reveal | §3, §4, §8, G-6–G-10, G-14 |
 | 5 Directory/search | §2 A–Z, G-12 |
 | 6 Deals | §2 rows 7–8, G-13 |
 | 7 Community | §5, G-3–G-5, G-11 |
 | 9 Verification | §3 verification dashboard, §8, Q-9 |
+
+---
+
+## 12. Batch 2: mobile and desktop navigation references (2026-12-12)
+
+The same evidence labels apply. Personal account details visible in D22 (username, email) are deliberately **not** recorded.
+
+### 12.1 Inventory
+
+| # | Site | Content |
+|---|---|---|
+| M1 | WEP | Mobile homepage, lower part: Shopping Guide and Brand Review content cards, "Top Stores of the Month" two-column list, cookie notice, back-to-top button |
+| M2 | WEP | Mobile homepage: "Explore Hand-Tested Codes…" brand-card carousel ("N Codes Verified", tester avatar, "Tested 4 hours ago"), featured-code carousel |
+| M3 | WEP | Mobile homepage hero carousel (charity promo, 3 dots) |
+| M4 | WEP | **Mobile menu open** |
+| M5 | WEP | Mobile deal feed "Deals That Make Every Penny Count" |
+| M6 | WEP | Mobile footer |
+| M7 | WEP | Mobile single deal page |
+| M8 | SC | Mobile homepage top: header, hero, search, "Verified right now" grid, stats chips |
+| M9 | SC | Mobile homepage: store rows, category chips, extension promo |
+| M10 | SC | Mobile homepage: "stores with working codes" section, filter chips, store rows |
+| M11 | SC | Mobile homepage: "Live checkout receipts" feed |
+| M12 | SC | **Mobile store page top** (Kohl's): disclosure bar, breadcrumbs, H1, tabs, top-pick coupon card |
+| M13 | SC | Mobile homepage: research-hub cards |
+| M14 | SC | Mobile footer: links, A–Z tile grid, parent-company card, disclosure |
+| M15 | SC | Mobile footer on the store page: blurb, social, app badges, **accordion link groups**, copyright |
+| M16 | SC | Mobile store page: "More Kohl's deals" cards |
+| M17 | SC | Mobile store page: community "savings hacks" (pro tips) |
+| M18 | WEP | Mobile store reviews/overview page (Nike) |
+| M19 | WEP | **Mobile search overlay** with suggestions |
+| D20 | WEP | **Desktop Categories mega-menu** open |
+| D21 | WEP | **Desktop Stores mega-menu** open |
+| D22 | WEP | **Desktop Account menu** open (logged in) |
+| D23 | WEP | Desktop Submit + menu open |
+| D24 | SC | **Desktop Categories dropdown** open |
+| D25 | SC | **Desktop search autocomplete** |
+| D26 | WEP | **Desktop search autocomplete** |
+
+### 12.2 Desktop navigation menus [OBSERVED]
+
+- **WEP Stores (D21):**
+  - A wide panel under the header (≈ container width), with a row of letter tabs **A–Z plus "#"**. The selected letter has a pink background and red text.
+  - Under a divider, a **6-column grid of store names** for that letter, truncated with "…". The grid **scrolls inside the panel** (inner scrollbar visible).
+  - The "Stores" trigger shows a light-gray rounded background while open.
+- **WEP Categories (D20):**
+  - The same wide panel, with an "All Categories" link in red at the top left. A **broken-image icon** sits next to it, a defect not to copy.
+  - Below, a **4-column grid of parent categories** (bold), each with **4 subcategories** (gray, truncated). Two rows of groups are visible (8 parents).
+  - The trigger has a gray background while open.
+- **WEP Account, logged in (D22):**
+  - A dropdown under the trigger. A header with avatar, username and email (truncated).
+  - Icon rows: My Profile, My Rewards, Notifications, Share to Earn, My Favorites, Posted Deals, Posted Coupons, Posted Reviews, Posted Comments.
+  - A divider, then a centered "Log Out".
+- **WEP Submit + (D23):** as S3. Add a Hot Deal, Write a Review, Submit a Coupon, with icons.
+- **SC Categories (D24):**
+  - A dropdown panel (not full width) with a **3-column grid of 15 categories, each with a line icon**, and an "All categories" link at the bottom.
+  - The trigger shows **a chevron that flips up** and a bordered background while open.
+  - Desktop nav: Stores, Categories, Black Friday, How We Verify, Research.
+- **[UNVERIFIED]** How any of these open (hover, click or both), keyboard behavior, how they close, and whether WEP's letter tabs switch the list in place or navigate (G-15).
+
+### 12.3 Search [OBSERVED]
+
+- **WEP desktop (D26):**
+  - The focused input gets a red border.
+  - The dropdown shows **text-only suggestions with the matched characters in bold** and the rest in normal weight. There are no logos, counts or section headings.
+  - Up to ~10 rows. One suggestion name appears twice (two stores with the same name).
+- **WEP mobile (M19):**
+  - Tapping search opens a **full-screen search view**: the input replaces the header, with a clear (⊗) button inside and a close ✕ beside it.
+  - Suggestions fill the screen above the keyboard, in the same bold-match style.
+- **SC desktop (D25):**
+  - The focused input gets a green border and a clear ✕.
+  - The dropdown has a "BEST STORE MATCH" heading. Each row shows **logo, name, domain (monospaced, gray) and an active-code count** ("0 codes" in gray, "N codes" in green).
+  - The first row is highlighted with an "**Enter ↵**" hint, and a footer row reads "**Open full results for "nike" →**".
+- **Matching behavior** [OBSERVED in results, method UNVERIFIED]:
+  - Both sites return **substring matches inside words** (e.g. a store whose name contains the query mid-word).
+  - WEP also matched a two-word name where the query spans the word boundary. That suggests matching on a space-stripped normalized name.
+- **[UNVERIFIED]** Keyboard navigation in the list, what selecting a row opens, and the no-results state (G-19).
+
+### 12.4 Mobile header and menu [OBSERVED]
+
+- **WEP (M1–M7, M18):**
+  - White header: **hamburger left, centered logo with sub-line, search icon right**. A thin shadow, and it stays at the top while scrolling.
+- **WEP menu (M4):**
+  - Tapping ☰ turns it into **✕** and opens a **full-screen panel below the header** (not a side drawer).
+  - The panel shows "Welcome to WorthEPenny!" with **Log In (outline) and Sign Up (filled)** buttons, a gray separator, then full-width rows with icons and dividers: **Add a Hot Deal, Write a Review, Submit a Coupon, Stores, Categories, Holidays, Charity…** (the list continues beyond the screenshot).
+  - The rows show **no chevrons** (behavior unknown, G-17).
+- **SC (M8–M17):**
+  - Dark header: logo left, and on the right **three bordered square buttons**: "● 20.2K" (live-count pill), search, ☰.
+  - On the store page (M12) the pill is absent and search and ☰ are unboxed icons.
+  - The menu was not shown open (G-18).
+- **Both:** a round **back-to-top** button at the bottom right (WEP), and a **cookie notice** bar at the bottom (WEP: "By visiting this website, you agree to Cookie Policy." with ✕).
+
+### 12.5 Mobile footers [OBSERVED]
+
+- **WEP (M6):**
+  - Social icons (X, LinkedIn, Reddit) and a Trustpilot 4.6/5 widget.
+  - A **3-column grid of underlined text links**: About Us, Privacy Policy, Contact Us, Scholarship, Military Discounts, Student Discounts, Charity, Creation Logs, Brand Archives, Brand Groups, Logos.
+  - An extension box and app badges.
+  - A **trademark disclaimer** paragraph saying third-party trademarks belong to their owners and do not imply a relationship or endorsement.
+- **SC (M14, M15):**
+  - A brand blurb, social icons, app badges and a Trustpilot button.
+  - **Link groups as collapsed accordions** in a 2-column grid (Popular Stores ▾, Products ▾, How We Verify ▾, Resources ▾, Company ▾).
+  - A **7-column A–Z + "0-9" tile grid** of square buttons.
+  - A parent-company card, the disclosure line, and the copyright with Privacy and Terms links.
+
+### 12.6 Other mobile patterns [OBSERVED] (for later phases)
+
+- **SC store page (M12):**
+  - An **affiliate-disclosure bar directly under the header**, then breadcrumbs and a logo with the H1 ("… Promo Codes & Coupons December 2026").
+  - A "Top Verified Code" summary line, and **horizontally scrolling section tabs** with an underline on the active one.
+  - A "Top pick" tag on the first coupon card. The coupon card shows discount, CODE chip, Verified, "Storewide" chip, Show Code, description, "Last used", "Uses today" and "Health: N%".
+- **SC deals (M16):**
+  - Cards with logo, value, a **typed label with icon** (Newsletter Offer, Loyalty Program, Free Shipping, Amazon Offer), Get deal / Buy now, and "Used 1 year ago".
+- **SC community tips (M17):**
+  - "A tip from user '…'" with quoted text, thumbs up/down counts and a comment count.
+  - **User tip text can contain a coupon code in plain text.** This is a moderation consideration for us (D-025 covers our own cards, not user prose). It needs a rule in Phase 7.
+- **SC live feed (M11):**
+  - Store · status · method, with timestamps in **PT** ("Dec 12, 4:36 AM PT"). **No codes shown**, consistent with D-025.
+- **WEP deal card and page (M5, M7):**
+  - Store chip, image, title, a red discount line, a flame "hot" corner, and like/comment/share counts.
+  - One card shows "**with code EV15**" inline (excluded by D-025).
+  - The deal page has an image carousel, "Posted 3 months ago", a full-width "**Get Deal at {store}**" button with icon buttons, "About This Deal" with the poster and their stats, and "Log in to leave your comment!".
+- **WEP store reviews (M18):**
+  - The store page is served on a **per-store subdomain** (not used by us; §9 URL plan stands).
+  - It shows logo, favorite button, stars "Rating: 4.8 - 69 Reviews", a full-width **Write a Review** button, a "Coupons & Promo Codes ›" row, an "Overview" paragraph that summarizes review themes (how it is produced is **[UNVERIFIED]**), and a star-distribution bar chart.
+- **WEP homepage (M1–M3):** carousels with dots, pastel-tinted brand cards with a "N Codes Verified" badge and a named tester with "Tested N hours ago", and content cards with category chips ("Shopping Guide", "Brand Review").
+
+### 12.7 Implications for WorthACent Phase 2 (proposed, within the approved principles)
+
+1. **Desktop Stores menu:** a wide panel with **A–Z + "#" letter tabs** (our proposal said 0-9; "#" matches `directoryBucket`). The panel lists **published stores only**, and the letter grid links to `/stores/{letter}/`. With no stores, or before the directory pages exist (Phase 5), only working links are shown; in production that means the menu stays hidden (approved policy). No broken images, and names are truncated with a full-name `title`.
+2. **Desktop Categories menu:** a wide panel with **parent categories and up to N children each** (our model supports `parentId`), plus "All categories". Icons per category are optional and come from category data, never invented.
+3. **Menu triggers:** open on **click and keyboard** (our accessible design; competitor trigger behavior is unverified, G-15). Open state: a `bg-alt` rounded background and a chevron that flips.
+4. **Account menu:** the logged-in item set is decided in Phase 7 from features that actually exist (no "Rewards" or "Share to Earn" unless approved). Phase 2 builds the menu component; production shows "Sign in" only once auth exists.
+5. **Search:**
+   - Desktop dropdown rows show **name with the matched text in bold, domain in muted text, and the logo when one exists**. An **active offer count only when it is a real count**.
+   - A keyboard highlight with an Enter hint, and a final **"See all results for "…"" row**, which appears only once `/search/` exists.
+   - **Mobile: a full-screen search view** (input with clear ✕ and close ✕), replacing the slide-down row in PHASE2_PROPOSAL §2.2. It works better when the on-screen keyboard covers half the screen.
+6. **Search matching gap:** Phase 1 search is **prefix-only** (indexed `searchKeys`). Competitors return mid-word substring matches. Substring matching at scale needs a different index (e.g. n-grams or Atlas Search). **Decision for Phase 5.** Phase 2 uses the existing prefix search.
+7. **Mobile menu:**
+   - Follow the observed **full-screen panel under the header, with ☰ turning into ✕**, instead of the proposed side drawer.
+   - Order: account area (Sign in, shown once auth exists) → **Submit actions** → Stores / Categories / Deals / Holidays as plain links (no accordions, because the competitors' expand behavior is unverified).
+   - Every row is a 48px touch target.
+8. **Mobile footer:** link groups become **accordions** (as SC) and the A–Z row becomes a tile grid. The approved light gray Option A stays.
+9. **Trademark line:** a disclaimer like WEP's is a reasonable pattern, but the exact wording is **legal text for the owner to approve** (§28).
+10. **Excluded:** the cookie notice wording "By visiting this website, you agree…" (implied consent). Whether a consent banner is needed depends on the cookies we actually set, so it is a §28 question for the owner. Also excluded unless real: live-count pills, social/Trustpilot/app/extension blocks, and charity promos.
+11. **Back-to-top button:** optional component. Proposed for long pages only, from Phase 3.

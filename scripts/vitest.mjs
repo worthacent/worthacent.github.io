@@ -1,4 +1,9 @@
 /**
+ * TEMPORARY WORKAROUND (D-027). Remove when Vitest fixes Windows drive-letter
+ * normalization upstream. To check: run `node node_modules/vitest/vitest.mjs run`
+ * from a lowercase-drive cwd (e.g. "d:\\worthacent"). If all files pass, set the
+ * package.json test scripts back to `vitest run ...` and delete this file.
+ *
  * Launches Vitest from a working directory with an UPPERCASE Windows drive
  * letter.
  *

@@ -31,6 +31,11 @@ These approvals are final. Section 3 below shows each item as resolved.
 | IP rate limiting (approved later on 2026-12-12) | Guest votes are limited by session and by a daily-rotating **HMAC of the IP**, never the raw IP. Records live at most 24 h with TTL cleanup, and expiry is also enforced in code. They are never used for analytics, advertising or profiling. Forwarded IP headers are trusted only after the proxy is verified (`TRUSTED_PROXY_HOPS`). See D-023. |
 | Display time | Store UTC. Display **America/New_York** (configurable) with correct DST, US date format and relative times. See D-024. |
 | Coupon visibility | Codes revealed **only through Show Code** (two tabs). No full codes on homepage cards or in activity feeds. No auto-copy. Restrictions and details stay accessible. See D-025. |
+| Branding (Phase 2 approval) | Light theme, the revised accessible palette, self-hosted Inter, 1200px content width, the proposed spacing, borders and radii, a **temporary** wordmark and ¢ mark, the tagline "Every cent counts.", and footer Option A. See D-029. |
+| Phase 2 dependencies | lucide-react, @testing-library/react, jsdom, Playwright, axe tools. Subject to compatibility and security checks. No unrelated install scripts. See D-030. |
+| Navigation | Centralized config. Production shows only links whose pages exist. The component showcase is development-only and disabled in production. See D-032. |
+| Competitor Q-1 to Q-10 | Answered. See D-031. |
+| Phase gates | Phase 2 starts only after the Node 24 test passes and the Phase 1 checkpoint exists. After Phase 2: desktop and mobile screenshots, functionality and accessibility results, files changed, unresolved issues. Phase 3 waits for approval. Responsive checks at 320, 390, 768, 1024 and 1440px. |
 | Competitor references | Use the screenshots as visual references throughout. Document observed vs. confirmed vs. unverified behavior. No frontend until approved. |
 
 ---
@@ -128,7 +133,7 @@ The **Blocks** column shows the earliest phase that cannot be finished without t
 | # | Decision | Blocks | Notes |
 |---|---|---|---|
 | O-1 | ~~MongoDB for development~~ | — | **Resolved 2026-12-12:** MongoDB Atlas, database `worthacent_dev`. Tests use a separate `*_test` database. |
-| O-2 | **Branding approval**: colors, Inter, tagline, logo | Phase 2 | No logo asset exists yet. |
+| O-2 | **Branding approval**: colors, Inter, tagline, logo | Phase 2 | **Resolved 2026-12-12 (D-029):** branding approved. The logo is a temporary wordmark until a professional logo exists. |
 | O-3 | ~~Target market and currency~~ | — | **Resolved 2026-12-12:** US, USD, en-US, UTC storage. **Still open: O-3a** (below). |
 | O-4 | Authentication provider (recommendation in ARCHITECTURE.md) | Phase 7 | |
 | O-5 | Guest **submissions** allowed, or login required? | Phase 7 | **Votes resolved 2026-12-12:** guests may vote, with rate limiting, duplicate prevention and spam protection. |

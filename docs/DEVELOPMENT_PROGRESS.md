@@ -15,9 +15,10 @@ Legend:
 
 ## Competitor visual analysis (2026-12-12) ✔
 - [x] 15 screenshots analyzed → `docs/COMPETITOR_ANALYSIS.md` (OBSERVED / CONFIRMED / UNVERIFIED)
-- [ ] Owner to supply remaining references G-1 to G-14 and answer Q-1 to Q-10 (needed from Phase 2 onward)
+- [x] Q-1 to Q-10 answered (D-031)
+- [~] Screenshots: batch 2 received. G-1 and G-2 mostly answered, G-11, G-13 and G-14 partly. Open: G-3 to G-10, G-12, G-15 to G-20
 
-## Phase 1 — Foundation  ·  complete and verified 2026-12-12; awaiting owner review
+## Phase 1 — Foundation  ·  ✔ **COMPLETED 2026-12-12**: validated on Node 26.15.0 and Node 24.24.0
 - [x] Project moved to `src/`, `@/*` → `./src/*`
 - [x] Runtime target Node 24 LTS (Hostinger-supported): `engines`, `.nvmrc`, `@types/node` ^24
 - [x] Dependencies: mongodb 7.10.0, zod 4.6.7, server-only (runtime). vitest 5.1.2, tsx 4.23.15, @next/env 16.5.1 (dev). `npm audit`: 0 vulnerabilities
@@ -33,12 +34,16 @@ Legend:
 - [x] Atlas connection, `db:init` (owner), `db:check`: schema matches code
 - [x] Integration tests 48/48 (validators, indexes, repositories, rate limits). Dev DB contains no fixtures
 - [x] Unit tests 72/72, full suite 120/120, ESLint clean, typecheck clean, build OK, audit 0
-- [x] Vitest drive-letter failure root-caused (duplicate ESM loading under `d:` and `D:` URLs) and worked around (D-027)
+- [x] Vitest drive-letter failure root-caused (duplicate ESM loading under `d:` and `D:` URLs). **Temporary** launcher workaround (D-027)
 - [x] ESLint 10 with no peer conflicts: eslint-config-next replaced by ESLint-10-compatible plugins, same rule coverage (D-026)
-- [~] Node 24: `engines` ranges verified, but the suite has not been run on a Node 24 binary yet (D-028)
+- [x] **Node 24.24.0 run (owner):** clean install, audit 0, lint, typecheck, unit 72/72, integration 48/48, build, `db:check` all passed (TESTING_REPORT N1–N9)
+- [x] Local git checkpoint "Complete Phase 1: validated project foundation and MongoDB integration" (not pushed)
 - [ ] Moved to Phase 2: base UI primitives (they depend on the branding approval)
 
-## Phase 2 — Branding and global layout  ·  needs O-2, G-1, G-2
+## Phase 2 — Branding and global layout  ·  plan approved 2026-12-12 (D-029 to D-034). **Phase 1 gate passed. Implementation waits for the owner's final approval and the remaining screenshots.**
+- [x] Branding, palette, typography, footer option and dependencies approved
+- [x] Batch-2 competitor screenshots analyzed (COMPETITOR_ANALYSIS §12). Remaining gaps: G-15 to G-20
+- [ ] Implementation (checklist in PHASE2_PROPOSAL §5)
 ## Phase 3 — Homepage  ·  first `'use cache'` usage (D-019)
 ## Phase 4 — Store pages and coupons  ·  G-6 to G-10, Q-5, Q-6. Set `TRUSTED_PROXY_HOPS` only after ARCHITECTURE §12
 ## Phase 5 — Directory and search
