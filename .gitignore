@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# Owner's local duplicate of docs/screenshots/ (D-051)
+/docs/screenshots.zip

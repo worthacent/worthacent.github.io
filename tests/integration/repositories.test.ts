@@ -222,6 +222,16 @@ describe("settings", () => {
   });
 });
 
+/**
+ * Rate-limit tests use times AHEAD of the real clock (D-050). The rate_limits TTL
+ * index deletes records by the real clock once expiresAt has passed, and on Atlas
+ * it did so 2.6 s after insertion in a measured run. With fixed past dates, a
+ * counter could be deleted in the middle of a test and restart from 1. Hour-aligned,
+ * so the offsets inside a window stay readable (hourAhead(n) + 10 s = "hh:00:10").
+ */
+const HOUR = 3_600_000;
+const hourAhead = (n: number) => (Math.floor(Date.now() / HOUR) + n) * HOUR;
+
 describe("clicks, audit logs and rate limits", () => {
   it("records a click without personal data", async () => {
     const id = await recordClickEvent(db, { type: "coupon_reveal", storeId: new ObjectId(), destinationKind: "store_url" });
@@ -235,12 +245,13 @@ describe("clicks, audit logs and rate limits", () => {
   });
 
   it("allows up to the limit within a window, then blocks; concurrent hits are counted exactly", async () => {
-    const now = new Date("2026-12-12T12:00:05Z");
+    const hour = hourAhead(2);
+    const now = new Date(hour + 5_000);
     const key = "vote:test_session_hash";
     const results = await Promise.all(Array.from({ length: 7 }, () => hitRateLimit(db, { key, limit: 5, windowSeconds: 60 }, now)));
     expect(results.filter((r) => r.allowed).length).toBe(5);
     expect(Math.max(...results.map((r) => r.count))).toBe(7);
-    const nextWindow = await hitRateLimit(db, { key, limit: 5, windowSeconds: 60 }, new Date("2026-12-12T12:01:05Z"));
+    const nextWindow = await hitRateLimit(db, { key, limit: 5, windowSeconds: 60 }, new Date(hour + 65_000));
     expect(nextWindow).toMatchObject({ allowed: true, count: 1 });
   });
 
@@ -249,7 +260,9 @@ describe("clicks, audit logs and rate limits", () => {
   });
 
   it("ignores a record whose expiresAt has passed even if TTL has not deleted it yet", async () => {
-    const now = new Date("2026-12-12T13:00:30Z");
+    // `now` is ahead of the real clock, so the record below is expired relative to `now`
+    // but not yet by the real clock, and TTL cannot delete it during the test.
+    const now = new Date(hourAhead(3) + 30_000);
     const key = "vote:stale_record_hash";
     const windowStart = Math.floor(now.getTime() / 60_000) * 60_000;
     // Simulates a record TTL has not removed yet, with an expiry already in the past.
@@ -270,14 +283,15 @@ describe("guest vote rate limiting (D-023)", () => {
   });
 
   it("blocks a session after the per-minute limit and stores no raw identifiers", async () => {
-    const now = new Date("2026-12-12T14:00:10Z");
+    const hour = hourAhead(4);
+    const now = new Date(hour + 10_000);
     const limit = GUEST_VOTE_LIMITS.session[0].limit;
     for (let i = 0; i < limit; i++) {
       expect(await checkGuestVoteRateLimit(db, { anonymousSessionId: "sess-A-raw-value", clientIp: ip }, now, secret)).toEqual({ allowed: true });
     }
     const blocked = await checkGuestVoteRateLimit(db, { anonymousSessionId: "sess-A-raw-value", clientIp: ip }, now, secret);
     expect(blocked).toMatchObject({ allowed: false, reason: "rate_limited" });
-    if (!blocked.allowed) expect(blocked.retryAt).toEqual(new Date("2026-12-12T14:01:00Z"));
+    if (!blocked.allowed) expect(blocked.retryAt).toEqual(new Date(hour + 60_000));
 
     const docs = await col(db, "rate_limits").find({ _id: { $regex: "^vote-" } }).toArray();
     expect(docs.length).toBeGreaterThan(0);
@@ -289,7 +303,7 @@ describe("guest vote rate limiting (D-023)", () => {
   });
 
   it("limits by IP across sessions (cookie clearing does not bypass it)", async () => {
-    const now = new Date("2026-12-12T15:00:10Z");
+    const now = new Date(hourAhead(5) + 10_000);
     const ipLimit = GUEST_VOTE_LIMITS.ip[0].limit;
     const sessionLimit = GUEST_VOTE_LIMITS.session[0].limit;
     let allowed = 0;

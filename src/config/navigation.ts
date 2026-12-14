@@ -1,0 +1,137 @@
+/**
+ * Central navigation config (D-032). The header, mobile menu and footer read
+ * only from here.
+ *
+ * ROUTE AVAILABILITY: a route is `true` only once its page exists and works in
+ * production. Links to unavailable routes are never rendered in production;
+ * the development-only showcase can preview them with `includePlanned`.
+ * Flip a flag in the same change that ships the page.
+ */
+/** Paths follow MASTER_PROMPT §9 exactly. */
+export const ROUTES = {
+  home: { href: "/", available: true },
+  stores: { href: "/stores/", available: false }, // Phase 5
+  storesLetter: { href: "/stores/{letter}/", available: false }, // Phase 5
+  store: { href: "/store/{slug}/", available: false }, // Phase 4
+  categories: { href: "/categories/", available: false }, // Phase 5
+  category: { href: "/category/{slug}/", available: false }, // Phase 5
+  subcategory: { href: "/category/{slug}/{subcategory}/", available: false }, // Phase 5
+  deals: { href: "/deals/", available: false }, // Phase 6
+  holidays: { href: "/holidays/", available: false }, // Phase 6
+  holiday: { href: "/holidays/{slug}/", available: false }, // Phase 6
+  search: { href: "/search/", available: false }, // Phase 5
+  signIn: { href: "/login/", available: false }, // Phase 7
+  account: { href: "/account/", available: false }, // Phase 7
+  accountSaved: { href: "/account/saved/", available: false }, // Phase 7
+  accountCoupons: { href: "/account/coupons/", available: false }, // Phase 7
+  accountDeals: { href: "/account/deals/", available: false }, // Phase 7
+  accountReviews: { href: "/account/reviews/", available: false }, // Phase 7
+  accountNotifications: { href: "/account/notifications/", available: false }, // Phase 7
+  submitDeal: { href: "/submit-deal/", available: false }, // Phase 7
+  submitReview: { href: "/submit-review/", available: false }, // Phase 7
+  submitCoupon: { href: "/submit-coupon/", available: false }, // Phase 7
+  howWeVerify: { href: "/how-we-verify/", available: false }, // §28, needs owner text
+  affiliateDisclosure: { href: "/affiliate-disclosure/", available: false }, // §28
+  about: { href: "/about/", available: false }, // §28
+  contact: { href: "/contact/", available: false }, // §28
+  privacy: { href: "/privacy-policy/", available: false }, // §28
+  terms: { href: "/terms-and-conditions/", available: false }, // §28
+} as const satisfies Record<string, { href: string; available: boolean }>;
+
+export type RouteId = keyof typeof ROUTES;
+
+export type NavOptions = {
+  /** Show planned routes too. ONLY the development showcase passes true. */
+  includePlanned?: boolean;
+};
+
+export function isRouteShown(id: RouteId, opts: NavOptions = {}): boolean {
+  return ROUTES[id].available || opts.includePlanned === true;
+}
+
+/** Fills `{param}` placeholders. Values must already be URL-safe (slugs, letters). */
+export function routeHref(id: RouteId, params: Record<string, string> = {}): string {
+  return ROUTES[id].href.replace(/\{(\w+)\}/g, (_m, key: string) => {
+    const value = params[key];
+    if (!value || !/^[a-z0-9-]+$/.test(value)) throw new Error(`routeHref(${id}): invalid "${key}"`);
+    return value;
+  });
+}
+
+export type NavLink = { id: RouteId; label: string; href: string };
+
+const SUBMIT_ITEMS: { id: RouteId; label: string; icon: "deal" | "review" | "coupon" }[] = [
+  { id: "submitDeal", label: "Add a Hot Deal", icon: "deal" },
+  { id: "submitReview", label: "Write a Review", icon: "review" },
+  { id: "submitCoupon", label: "Submit a Coupon", icon: "coupon" },
+];
+
+/** Submit + menu, in the order MASTER_PROMPT §7 requires. */
+export function submitLinks(opts: NavOptions = {}) {
+  return SUBMIT_ITEMS.filter((i) => isRouteShown(i.id, opts)).map((i) => ({ ...i, href: ROUTES[i.id].href }));
+}
+
+export type PrimaryNavId = "stores" | "categories" | "deals" | "holidays";
+const PRIMARY: { id: PrimaryNavId; label: string; menu: boolean }[] = [
+  { id: "stores", label: "Stores", menu: true },
+  { id: "categories", label: "Categories", menu: true },
+  { id: "deals", label: "Deals", menu: false },
+  { id: "holidays", label: "Holidays", menu: true },
+];
+
+export function primaryNav(opts: NavOptions = {}) {
+  return PRIMARY.filter((i) => isRouteShown(i.id, opts)).map((i) => ({ ...i, href: ROUTES[i.id].href }));
+}
+
+/** Footer link groups. Empty groups are dropped. */
+export function footerGroups(opts: NavOptions = {}) {
+  const groups: { title: string; links: { id: RouteId; label: string }[] }[] = [
+    { title: "Stores", links: [{ id: "stores", label: "All stores A–Z" }] },
+    { title: "Categories", links: [{ id: "categories", label: "All categories" }] },
+    {
+      title: "Savings",
+      links: [
+        { id: "deals", label: "Hot deals" },
+        { id: "holidays", label: "Holidays" },
+        { id: "submitCoupon", label: "Submit a coupon" },
+      ],
+    },
+    {
+      title: "Trust & Company",
+      links: [
+        { id: "howWeVerify", label: "How we verify" },
+        { id: "affiliateDisclosure", label: "Affiliate disclosure" },
+        { id: "about", label: "About" },
+        { id: "contact", label: "Contact" },
+        { id: "privacy", label: "Privacy" },
+        { id: "terms", label: "Terms" },
+      ],
+    },
+  ];
+  return groups
+    .map((g) => ({
+      title: g.title,
+      links: g.links.filter((l) => isRouteShown(l.id, opts)).map((l) => ({ ...l, href: ROUTES[l.id].href })),
+    }))
+    .filter((g) => g.links.length > 0);
+}
+
+/** Signed-in account menu (Phase 7 decides the final set; only routes that exist are shown). */
+export function accountLinks(opts: NavOptions = {}) {
+  const items: { id: RouteId; label: string }[] = [
+    { id: "account", label: "My account" },
+    { id: "accountSaved", label: "Saved offers" },
+    { id: "accountCoupons", label: "My coupons" },
+    { id: "accountDeals", label: "My deals" },
+    { id: "accountReviews", label: "My reviews" },
+    { id: "accountNotifications", label: "Notifications" },
+  ];
+  return items.filter((i) => isRouteShown(i.id, opts)).map((i) => ({ ...i, href: ROUTES[i.id].href }));
+}
+
+/** Directory letters, matching `directoryBucket()` ("0-9" is shown as "#"). */
+export const DIRECTORY_LETTERS = [..."abcdefghijklmnopqrstuvwxyz", "0-9"] as const;
+export const letterLabel = (bucket: string) => (bucket === "0-9" ? "#" : bucket.toUpperCase());
+/** Accessible name for a letter control; contains the visible character (WCAG 2.5.3). */
+export const letterA11yLabel = (bucket: string) =>
+  bucket === "0-9" ? "Stores starting with # (a number)" : `Stores starting with ${letterLabel(bucket)}`;

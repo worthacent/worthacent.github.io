@@ -207,20 +207,20 @@ Prerequisites:
 - [ ] G-1 and G-2 screenshots, if you want the menus to match competitor behavior rather than our own accessible design
 
 Build:
-1. [ ] Design tokens in `src/app/globals.css` (`@theme`). Inter via `next/font`. Base styles, focus-visible ring, reduced-motion rules
-2. [ ] Root layout: `<html lang="en-US">`, skip link, header, `<main id="content">`, footer, default metadata (title template, no indexing of placeholder pages)
-3. [ ] Primitives from §4 (Foundations, Actions, Forms, Feedback, Status, Overlays)
-4. [ ] Navigation config with phase flags (2.4)
-5. [ ] Desktop header with disclosure menus, Submit + menu, logged-out account state
-6. [ ] Mobile header, drawer, search row, Submit bottom sheet
-7. [ ] Search combobox plus a rate-limited suggestions Route Handler using the existing prefix search
-8. [ ] Footer (approved option), A–Z row, affiliate line, responsive accordions
-9. [ ] Error, not-found and loading pages styled with the new components
-10. [ ] A temporary internal `/dev/components/` showcase page, blocked from indexing and removed or gated before launch
+1. [x] Design tokens in `src/app/globals.css` (`@theme`). Inter via `next/font`. Base styles, focus-visible ring, reduced-motion rules
+2. [x] Root layout: `<html lang="en-US">`, skip link, header, `<main id="content">`, footer, default metadata (title template, no indexing of placeholder pages)
+3. [x] Primitives from §4 (Foundations, Actions, Forms, Feedback, Status, Overlays)
+4. [x] Navigation config with phase flags (2.4)
+5. [x] Desktop header with disclosure menus, Submit + menu, logged-out account state
+6. [x] Mobile header, drawer, search row, Submit bottom sheet (built as full-screen menu and search, D-037)
+7. [x] Search combobox plus a rate-limited suggestions Route Handler using the existing prefix search
+8. [x] Footer (approved option), A–Z row, affiliate line, responsive accordions
+9. [x] Error, not-found and loading pages styled with the new components
+10. [x] A temporary internal `/dev/components/` showcase page, blocked from indexing and removed or gated before launch (dev-only route, 404 in production, D-035)
 
 Test (all must pass, with results reported):
-11. [ ] Component tests: `@testing-library/react` and `jsdom` as **new dev dependencies** (needs approval). Menus, dialog focus trap, combobox keyboard behavior
-12. [ ] Accessibility: `@axe-core/playwright` and Playwright as **new dev dependencies** (needs approval). Axe scan of the header, footer and showcase. Keyboard-only walkthrough. Contrast tokens checked in a unit test
-13. [ ] Responsive checks at 320, 390, 768, 1024 and 1440px: no horizontal overflow, 44px touch targets
-14. [ ] Lint, typecheck, unit and integration tests, build. Lighthouse on the showcase (performance and accessibility)
-15. [ ] Docs: DESIGN_SYSTEM.md (new), DECISIONS, TESTING_REPORT, DEVELOPMENT_PROGRESS. Local git checkpoint, with a push only after approval
+11. [x] Component tests: `@testing-library/react` and `jsdom` as **new dev dependencies** (needs approval). Menus, dialog focus trap, combobox keyboard behavior
+12. [x] Accessibility: `@axe-core/playwright` and Playwright as **new dev dependencies** (needs approval). Axe scan of the header, footer and showcase. Keyboard-only walkthrough. Contrast tokens checked in a unit test
+13. [x] Responsive checks at 320, 390, 768, 1024 and 1440px: no horizontal overflow, 44px touch targets
+14. [~] Lint, typecheck, unit and integration tests, build. Lighthouse on the showcase (performance and accessibility). **Everything passed except Lighthouse, which was NOT RUN (not an approved dependency, D-039)**
+15. [~] Docs: DESIGN_SYSTEM.md (new), DECISIONS, TESTING_REPORT, DEVELOPMENT_PROGRESS. Local git checkpoint, with a push only after approval. **Docs done. Checkpoint waits for the owner**

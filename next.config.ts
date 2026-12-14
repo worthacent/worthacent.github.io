@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 /**
  * Baseline security headers for every response.
@@ -19,7 +20,7 @@ const securityHeaders = [
     : []),
 ];
 
-const nextConfig: NextConfig = {
+const baseConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
@@ -41,4 +42,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Files named `page.dev.tsx` (the component showcase, D-032) are routes ONLY
+ * under `next dev`. Production builds never see them, so the showcase and its
+ * sample data are not compiled into the production app at all.
+ */
+const PROD_PAGE_EXTENSIONS = ["tsx", "ts", "jsx", "js"];
+const DEV_PAGE_EXTENSIONS = ["dev.tsx", ...PROD_PAGE_EXTENSIONS];
+
+export default function nextConfig(phase: string): NextConfig {
+  return {
+    ...baseConfig,
+    pageExtensions: phase === PHASE_DEVELOPMENT_SERVER ? DEV_PAGE_EXTENSIONS : PROD_PAGE_EXTENSIONS,
+  };
+}

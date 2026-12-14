@@ -188,3 +188,12 @@ None of these exist yet, and none will be invented.
 2. Deploy a temporary, access-restricted diagnostic route that returns only the *number* of entries in `X-Forwarded-For` and whether the right-most entry equals the caller's known public IP. It must not log anything.
 3. Request it normally, then with a forged `X-Forwarded-For: 1.2.3.4`. The proxy must **append** (the chain grows and the right-most entry is still your real IP). If it passes the forged value through as right-most, or replaces the header, do not trust it.
 4. Set hops to the number of appending proxies, remove the diagnostic route, and record the result in DECISIONS.md.
+
+## 13. UI layer (Phase 2, 2026-12-12)
+
+- **Routes:** `app/layout.tsx` (html/body, Inter, metadata, skip link) → `app/(site)/layout.tsx` (header, `main#content`, footer) → `(site)/page.tsx`, `error.tsx`, `loading.tsx`. `app/not-found.tsx` renders its own chrome. `app/dev/components/page.dev.tsx` is the showcase; it is a route only under `next dev` (D-035).
+- **Components:** `src/components/ui/` (primitives), `src/components/layout/` (header, footer, navigation). Server components by default. Client components: menus, dialog, toast, anchor tabs, search, both header halves and the footer accordion.
+- **Navigation:** `src/config/navigation.ts` (routes with availability flags, D-032). `src/config/site.ts` (name, tagline, description, `indexable`).
+- **Public endpoints:** `app/api/search/stores/route.ts` and `app/api/nav/stores/route.ts` delegate to `src/features/navigation/public-api.ts` (D-040). The IP rate-limit helper is `src/lib/security/request-rate-limit.ts` (D-023 rules).
+- **Caching:** the footer year uses `'use cache'` + `cacheLife("days")`, which is why the static pages show a 1-day revalidate in the build output. No other caching yet (D-019).
+- **Tests:** `tests/unit`, `tests/component` (jsdom), `tests/integration` (test DB), `tests/e2e/{dev,prod}` (Playwright, `playwright.config.ts`).

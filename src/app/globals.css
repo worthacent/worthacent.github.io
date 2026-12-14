@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * WorthACent design tokens (D-029). Contrast ratios are measured; see
+ * docs/PHASE2_PROPOSAL.md §1.3 and tests/unit/design-tokens.test.ts.
+ * Light theme only (approved). No dark-mode overrides.
+ */
+@theme {
+  /* Brand */
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-500: #059669; /* accent: logo, icons, focus ring, large text only */
+  --color-brand-700: #047857; /* buttons, links, active nav (5.48:1 on white) */
+  --color-brand-800: #065f46;
+  --color-brand-900: #064e3b; /* hover / pressed */
+
+  /* Surfaces and text */
+  --color-bg: #ffffff;
+  --color-bg-alt: #f5f7f8;
+  --color-heading: #172b25;
+  --color-body: #172b25;
+  --color-muted: #64748b; /* on white only */
+  --color-muted-strong: #475569; /* muted text on bg-alt */
+  --color-border: #e2e8f0; /* decorative borders */
+  --color-border-control: #8a94a6; /* form-control boundaries (3.06:1) */
+
+  /* Status */
+  --color-featured: #f59e0b; /* fills, with dark text only */
+  --color-featured-text: #b45309;
+  --color-featured-bg: #fef3c7;
+  --color-featured-fg: #92400e;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --color-danger-fg: #991b1b;
+  --color-success-bg: #d1fae5;
+  --color-success-fg: #065f46;
+  --color-neutral-bg: #f1f5f9;
+  --color-neutral-fg: #475569;
+  --color-info-bg: #eff6ff;
+  --color-info-fg: #1e40af;
+
+  /* Typography: Inter is loaded by next/font in layout.tsx */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 2.25rem;
+  --text-h1-mobile: 1.5rem;
+  --text-h1-mobile--line-height: 2rem;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 2rem;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.75rem;
+
+  /* Shape */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --shadow-float: 0 8px 24px -6px rgb(15 23 42 / 0.16), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+
+  /* Layout */
+  --container-site: 1200px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-heading);
+    font-weight: 600;
+  }
+  /* One consistent, visible focus indicator (WCAG 2.4.7 / 2.4.11). */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* Numbers line up in prices and counts. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  dialog::backdrop {
+    background: rgb(15 23 42 / 0.4);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Respect reduced-motion preferences everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

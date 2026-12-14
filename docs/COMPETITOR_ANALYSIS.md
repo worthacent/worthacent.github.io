@@ -1,6 +1,6 @@
 # WorthACent — Competitor Visual Analysis
 
-**Sources:** 41 screenshots of WorthEPenny (WEP) and SimplyCodes (SC), supplied by the owner on 2026-12-12: batch 1 (S1–S15, §1–§8) and batch 2 (M1–M19 mobile, D20–D26 desktop, §12).
+**Sources:** 49 screenshots and one written manual test of WorthEPenny (WEP) and SimplyCodes (SC), supplied by the owner on 2026-12-12: batch 1 (S1–S15, §1–§8) and batch 2 (M1–M19 mobile, D20–D26 desktop, §12), and batch 3 (D27, D33, D34, plus the owner's G-15 manual test, §13).
 **Scope:** visual reference only. WorthACent keeps its own brand, its light theme and clean subdirectory URLs (MASTER_PROMPT §4, §6). No competitor code, copy, logos, illustrations or assets will be reused.
 **Not modifying:** `MASTER_PROMPT.md`.
 
@@ -360,12 +360,12 @@ Both sites show figures or claims that WorthACent may display **only if backed b
 | G-12 | **Store directory** (`/stores/`, a letter page) and a **category page** on either site | §15, §16 | Phase 5 |
 | G-13 | **Deals directory** and a **single deal page** (WEP) | §17 **Batch 2: partly answered.** WEP mobile single deal page (M7) and the homepage deal feed (M5). The `/deals/` directory page is still missing. | Phase 6 |
 | G-14 | Confirmation of SC store-page section order (S11 → S10 → S9 → S8) | Order is inferred **Batch 2: partly answered.** SC mobile store-page tabs show the order Top codes → Best deals → Activity → Saving hacks → FAQ (M12), and M16/M17 show the deals and hacks sections. The full-page order is still inferred. | Phase 4 |
-| G-15 | **Manual test:** do WEP's and SC's desktop menus open on hover, click or both? Does Esc close them? Do arrow keys work? | D20–D24 show menus open, not how they opened | Phase 2 (we use click/keyboard regardless) |
-| G-16 | WEP **Holidays** dropdown open (desktop), and the desktop **Account** menu when logged out | Not in batch 2 | Phase 2/6 |
-| G-17 | WEP mobile menu: what tapping **Stores / Categories / Holidays** does (expands or navigates?), and the rest of the list below "Charity" | M4 shows the rows but not their behavior or the full list | Phase 2 |
-| G-18 | SC mobile **hamburger menu open**, and the "● 20.2K" pill when tapped | Not shown | Phase 2 (reference only) |
-| G-19 | Both sites: search **no-results** state; what selecting a suggestion or pressing Enter opens (store page or results page) | M19, D25 and D26 show suggestions only | Phase 2/5 |
-| G-20 | **Mobile reveal modal** on both sites (remaining part of G-2) | Not in batch 2 | Phase 4 |
+| G-15 | **Manual test:** do WEP's and SC's desktop menus open on hover, click or both? Does Esc close them? Do arrow keys work? | D20–D24 show menus open, not how they opened **Batch 3: answered** by the owner's manual test (§13.1). | Phase 2 (we use click/keyboard regardless) |
+| G-16 | WEP **Holidays** dropdown open (desktop), and the desktop **Account** menu when logged out | Not in batch 2 **Batch 3: answered.** Holidays menu (D27). Logged-out header shows "Log In" instead of "Account" (D33). What Log In opens is not shown. | Phase 2/6 |
+| G-17 | WEP mobile menu: what tapping **Stores / Categories / Holidays** does (expands or navigates?), and the rest of the list below "Charity" | M4 shows the rows but not their behavior or the full list **Batch 3: NOT answered.** Images 28–32 repeat M2, M3, M4, M5 and M7. Not needed for Phase 2 (our menu uses plain links, D-033). Still open as a reference. | Phase 2 |
+| G-18 | SC mobile **hamburger menu open**, and the "● 20.2K" pill when tapped | Not shown **Optional** (owner, 2026-12-12). | Phase 2 (reference only) |
+| G-19 | Both sites: search **no-results** state; what selecting a suggestion or pressing Enter opens (store page or results page) | M19, D25 and D26 show suggestions only **Batch 3: partly answered.** Results-page URLs and the WEP no-match page (D33, D34). **Still missing:** the dropdown's no-results state before pressing Enter, where clicking a suggestion leads, and WEP mobile search with no results. | Phase 2/5 |
+| G-20 | **Mobile reveal modal** on both sites (remaining part of G-2) | Not in batch 2 **Deferred to Phase 4** (owner, 2026-12-12). | Phase 4 |
 
 ## 10. Open questions raised by this analysis
 
@@ -537,3 +537,48 @@ The same evidence labels apply. Personal account details visible in D22 (usernam
 9. **Trademark line:** a disclaimer like WEP's is a reasonable pattern, but the exact wording is **legal text for the owner to approve** (§28).
 10. **Excluded:** the cookie notice wording "By visiting this website, you agree…" (implied consent). Whether a consent banner is needed depends on the cookies we actually set, so it is a §28 question for the owner. Also excluded unless real: live-count pills, social/Trustpilot/app/extension blocks, and charity promos.
 11. **Back-to-top button:** optional component. Proposed for long pages only, from Phase 3.
+
+---
+
+## 13. Batch 3: holidays, search results and manual menu test (2026-12-12)
+
+### 13.1 G-15 desktop menu behavior [CONFIRMED: owner's manual test, recorded as reported]
+
+| Menu | Hover opens | Click opens | 2nd click closes | Esc closes | Outside click closes | Enter opens | Arrow keys | Tab |
+|---|---|---|---|---|---|---|---|---|
+| WEP Stores | Yes | No | No | No | No | No | "Yes" | N/A |
+| WEP Categories | Yes | Yes | No | No | No | No | "Yes" | N/A |
+| WEP Holidays | Yes | No | No | No | No | No | "Yes" | N/A |
+| WEP Account | Yes | Yes | No | No | No | No | "Yes" | N/A |
+| WEP Submit + | Yes | No | No | No | No | No | "Yes" | N/A |
+| SC Categories | Yes | No | No | No | No | No | "Yes" | N/A |
+
+- **Reading:** all competitor menus are **hover-driven**. None opens with Enter, and none closes with Esc, a second click, or an outside click.
+- **"Arrow keys navigate: Yes"** is recorded as reported. What the keys moved (page scroll or menu focus) is **[UNVERIFIED]**. "Tab: N/A" is understood as "not testable, because the menu never opened from the keyboard".
+- **Implication:** hover-only menus that cannot be opened or dismissed from the keyboard fail WCAG 2.2 SC 2.1.1 (Keyboard) and 1.4.13 (Content on Hover or Focus). **WorthACent does not copy this behavior.** Our menus open with click, Enter, Space or ArrowDown and close with Esc, a second click, an outside click or focus leaving the menu (D-033, our own design). We do not add hover-open: it prevents accidental openings, and click-to-open is the same on touch and desktop.
+
+### 13.2 WEP Holidays menu (D27) [OBSERVED]
+- A dropdown under the "🎁 Holidays" trigger, which shows a gray pill background when open.
+- A **single-column list of 16 items, each with a colorful illustrated icon:** Mother's Day, Easter, Valentine's Day, New Year, Christmas, Cyber Monday, Black Friday, Thanksgiving Day, Veterans Day, Halloween Coupons, Labor Day Sales, NFL Kickoff Game, Back to School, Father's Day, Memorial Day, Food & Restaurant Deals.
+- The order is **not chronological**, and one item ("Food & Restaurant Deals") is not a holiday.
+- **For us:** the Holidays menu lists **only published seasonal pages** (Phase 6), in an order the admin controls, with no invented events. Icons are optional and come from our own icon set, not competitor art.
+
+### 13.3 Search results pages (D33, D34) [OBSERVED]
+- **WEP (D33):**
+  - Enter goes to **`/search?query=zzqsv`**, and the query stays in the header search field.
+  - The no-match state is a **centered illustration** (magnifier with tags) and the line **"Sorry, we couldn't find a match for "zzqsv"."** It offers no suggestions, links or other actions.
+  - Also visible: the logged-out header shows an avatar placeholder and **"Log In"** in place of "Account", and the extension promo bar is present.
+- **SC (D34):**
+  - Enter goes to **`/search?q=zzqsv`**. The page has breadcrumbs "SimplyCodes / Search", a stats eyebrow, the H1 **Results for "zzqsv"**, and a large search field with a **"Clear"** button.
+  - Under it is a **"TOP STORES" list** (logo, name, domain, "N codes") of **fuzzy matches**. For a nonsense query it still returned stores with similar letters (e.g. names containing "zz" or "q"), so **no empty state was shown**.
+  - A live-receipts sidebar sits on the right.
+- **[UNVERIFIED]** The dropdown's state for an unmatched query before Enter, the destination of a clicked suggestion, mobile no-results behavior, and whether SC ever shows an empty state.
+
+### 13.4 Repeats in batch 3
+Images 28–32 duplicate M2, M3, M4, M5 and M7 (§12.1). No new information, so G-17 remains open.
+
+### 13.5 Phase 2 implications (within approved decisions)
+1. **Menus:** click and keyboard only, as above (D-033). Each menu closes on Esc, outside click, second click and focus-out, and returns focus to its trigger.
+2. **Holidays menu:** a single-column list (as D27), filled from real published seasonal pages only. It stays hidden in production until those pages exist (D-032).
+3. **Search results page:** `/search/?q=` (trailing slash, D-005) is built in Phase 5. Until then, Enter in the header search is disabled in production by the nav policy (D-032), and the field and suggestions show only when real destinations exist. In Phase 2 the dropdown gets an honest no-results state ("No stores match "…""). No fuzzy results are padded in to avoid an empty list.
+4. **Logged out:** a "Sign in" link (shown once auth pages exist, Phase 7), as observed on WEP. No avatar placeholder.

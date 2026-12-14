@@ -38,18 +38,45 @@ Legend:
 - [x] ESLint 10 with no peer conflicts: eslint-config-next replaced by ESLint-10-compatible plugins, same rule coverage (D-026)
 - [x] **Node 24.24.0 run (owner):** clean install, audit 0, lint, typecheck, unit 72/72, integration 48/48, build, `db:check` all passed (TESTING_REPORT N1–N9)
 - [x] Local git checkpoint "Complete Phase 1: validated project foundation and MongoDB integration" (not pushed)
-- [ ] Moved to Phase 2: base UI primitives (they depend on the branding approval)
+- [x] Moved to Phase 2: base UI primitives (built in Phase 2)
 
-## Phase 2 — Branding and global layout  ·  plan approved 2026-12-12 (D-029 to D-034). **Phase 1 gate passed. Implementation waits for the owner's final approval and the remaining screenshots.**
+## Phase 2 — Branding and global layout  ·  plan approved 2026-12-12 (D-029 to D-034). **COMPLETE 2026-12-14.** Visually approved (D-043); Node 24.24.0 validation passed; test-only fixes D-049 and D-050 approved by the owner; local checkpoint created.
 - [x] Branding, palette, typography, footer option and dependencies approved
 - [x] Batch-2 competitor screenshots analyzed (COMPETITOR_ANALYSIS §12). Remaining gaps: G-15 to G-20
-- [ ] Implementation (checklist in PHASE2_PROPOSAL §5)
-## Phase 3 — Homepage  ·  first `'use cache'` usage (D-019)
+- [x] G-15 manual menu tests recorded (COMPETITOR_ANALYSIS §13). G-20 deferred to Phase 4, G-18 optional, G-17 not supplied (repeats)
+- [x] Design tokens, Inter (self-hosted), base styles, focus ring, reduced motion (DESIGN_SYSTEM.md)
+- [x] Root layout (`lang="en-US"`, skip link, metadata, noindex), `(site)` layout, home, error, loading and 404 pages, SVG icon
+- [x] UI primitives: 30 exported components in 22 files under `src/components/ui/` (DESIGN_SYSTEM §5)
+- [x] Central navigation config (D-032). Production shows only links whose pages exist
+- [x] Desktop header: Stores (A–Z + # tabs), Categories, Deals, Holidays, search, Sign in / account, Submit +
+- [x] Mobile header: full-screen menu and full-screen search (D-037)
+- [x] Search combobox plus two rate-limited, no-store endpoints (D-040)
+- [x] Footer: Option A, accordions under 768px, A–Z row, affiliate line
+- [x] Development-only showcase `/dev/components/`, absent from production builds (D-035)
+- [x] Tests (final): unit 102, component 38, integration **68**, Playwright 52 = **260**. Earlier: integration 63, Playwright 52 (dev 38, prod 14), all passing after review round 1 (TESTING_REPORT Phase 2)
+- [x] Screenshots: 37 files in `docs/screenshots/phase2/` (regenerated after review round 1)
+- [x] Owner visual review, round 1: design approved in principle. Requested refinements implemented (D-041): tablet footer, mobile menu order, View all stores, account menu height and Sign out, search width and name truncation
+- [x] Hydration warning investigated: caused by the test tool, fixed in the tests (D-042)
+- [x] Final run after round 1: lint, typecheck, unit 102, component 38, integration 63, build, Playwright 52/52, audit 0, db:check, 0 hydration warnings
+- [x] Lighthouse method approved: manual, browser DevTools (D-043). **Lighthouse deferred by the owner until the complete homepage exists (Phase 3).** Automated performance measurement (Playwright, not Lighthouse) recorded
+- [x] Node 24.24.0 validation of Phase 2: owner-run 260/260, audit 0, schema matches; production build on Node 24.24.0 exit 0 (TESTING_REPORT)
+- [x] Integration tests made deterministic and latency-tolerant, test-only (D-049, D-050), approved by the owner
+- [x] **Owner's final visual approval** of Phase 2, including the five refinements and mobile search (D-043)
+- [ ] Pending wording in D-036 (entity name, trademark line)
+- [x] Local git checkpoint for Phase 2, requested by the owner 2026-12-14. Not pushed or deployed
+## Phase 3 — Homepage  ·  first `'use cache'` usage (D-019). **Proposal APPROVED 2026-12-12 (D-044 to D-048). **IN PROGRESS from 2026-12-14** (Phase 2 gate passed). H1 approved by the owner: "Find Coupon Codes, Promo Codes & Shopping Deals".**
+- [ ] Import tool, CSV and JSON, with templates (D-045)
+- [ ] Settings, indexes, store-stats recompute, section queries, configurable ranking
+- [ ] All §8 sections as production components, gated by data thresholds (D-044) and route availability
+- [ ] Development-only full homepage preview with labeled synthetic fixtures (D-046)
+- [ ] How We Verify draft text presented for approval (P3-5)
+- [ ] Descriptive H1 (D-048), metadata, JSON-LD
+- [ ] Report: full-page desktop and mobile screenshots, functionality tests, accessibility, Lighthouse, database validation
 ## Phase 4 — Store pages and coupons  ·  G-6 to G-10, Q-5, Q-6. Set `TRUSTED_PROXY_HOPS` only after ARCHITECTURE §12
 ## Phase 5 — Directory and search
 ## Phase 6 — Deals and seasonal pages
 ## Phase 7 — Auth and community  ·  O-4, O-5, O-6, O-7, O-13, O-14
-## Phase 8 — Administration  ·  O-9, O-10
+## Phase 8 — Administration  ·  O-9, O-10. **Also: articles, authors and research (content management), and the public /blog/, /research/ and /author/ pages (D-047). The homepage guides section depends on it**
 ## Phase 9 — Verification and analytics  ·  O-12
 ## Phase 10 — SEO and optimization
 ## Phase 11 — Final testing

@@ -28,7 +28,14 @@ describe("MongoDB connection", () => {
   });
 });
 
-describe("initDatabase", () => {
+/**
+ * Block-specific timeout (D-050). Every test here is a chain of sequential schema
+ * operations (create, collMod, createIndex, listIndexes, verify) against the remote
+ * database, each about one round trip. initDatabase on an empty database is ~80 of
+ * them (12 s measured), and the TTL-drift test already took 25-30 s in owner runs, at
+ * the 30 s project default. The project default stays 30 s for everything else.
+ */
+describe("initDatabase", { timeout: 120_000 }, () => {
   it("creates every collection, validator and index on an empty database", async () => {
     const report = await initDatabase(db, { clickRetentionDays: 90 });
     expect(report.ok, JSON.stringify(report.collections.filter((c) => c.errors.length || c.indexErrors.length))).toBe(true);

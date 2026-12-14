@@ -18,7 +18,7 @@ import { isIP } from "node:net";
  *   Anything further left could be forged by the client and is ignored.
  * - TRUSTED_PROXY_HOPS = 0 (the default) means no IP is used at all. Rate
  *   limiting then falls back to session-only. This must be verified on
- *   Hostinger before it is enabled (docs/DEPLOYMENT_GUIDE.md).
+ *   Hostinger before it is enabled (docs/ARCHITECTURE.md §12).
  */
 export function clientIpFromForwardedFor(header: string | null | undefined, trustedProxyHops: number): string | undefined {
   if (!header || !Number.isInteger(trustedProxyHops) || trustedProxyHops < 1) return undefined;
