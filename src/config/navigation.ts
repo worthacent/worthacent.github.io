@@ -12,7 +12,7 @@ export const ROUTES = {
   home: { href: "/", available: true },
   stores: { href: "/stores/", available: false }, // Phase 5
   storesLetter: { href: "/stores/{letter}/", available: false }, // Phase 5
-  store: { href: "/store/{slug}/", available: false }, // Phase 4
+  store: { href: "/store/{slug}/", available: true }, // Phase 4 (D-063)
   categories: { href: "/categories/", available: false }, // Phase 5
   category: { href: "/category/{slug}/", available: false }, // Phase 5
   subcategory: { href: "/category/{slug}/{subcategory}/", available: false }, // Phase 5

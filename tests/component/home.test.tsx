@@ -181,10 +181,13 @@ describe("homepage composition", () => {
     expect(screen.getByRole("heading", { name: "Verification is not a guarantee" })).toBeTruthy();
   });
 
-  it("without the store route, coupon cards show no action buttons or links (no dead links)", () => {
+  it("in production, sections link only to store pages, with no action buttons (no dead links)", () => {
     const view = selectHomeView(homeFixtures(now), { now, howWeVerifyApproved: false, azDirectoryAvailable: false });
     const { container } = render(<HomeSections view={view} nav={{}} />);
-    expect(container.querySelectorAll("a")).toHaveLength(0);
+    const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs.length).toBeGreaterThan(0);
+    // Store pages exist from Phase 4; every other planned route (deals, A–Z, guides, reveal URLs) stays unlinked.
+    for (const href of hrefs) expect(href).toMatch(/^\/store\/[a-z0-9-]+\/$/);
     expect(screen.queryByRole("button", { name: /get code|get deal/i })).toBeNull();
   });
 

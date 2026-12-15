@@ -123,9 +123,10 @@ docs/
 ## 7. Key flows
 
 ### Show Code (§12)
-1. Each Show Code control is a real link: `<a href="/out/c/{offerId}/">`, so it works without JavaScript.
-2. On click, a small client handler calls `window.open('/store/{slug}/?offer={offerId}', '_blank')`, then lets the original tab follow the `/out/` link.
-3. If `window.open` returns `null` (popup blocked), the handler cancels navigation and opens the modal in the current tab, with a "Shop at {Store}" link.
+**As built in Phase 4 (D-063, refining D-009):**
+1. Each Show Code control is a real link to the reveal URL: `<a href="/store/{slug}/?offer={offerId}" rel="nofollow">`, so without JavaScript the code opens in the current tab.
+2. On a plain click, a small client handler calls `window.open(revealUrl, '_blank')` and, if a tab opened, sends the original tab to `/out/c/{offerId}/`.
+3. If `window.open` returns `null` (popup blocked), the link is simply followed: the modal opens in the current tab, with a "Shop at {Store}" link.
 4. `/out/c/{offerId}/` is a Route Handler. It validates the ID format, loads the coupon (published, not expired, store published), resolves the destination (offer affiliate link → store affiliate link → store URL), records a `click_events` row (`type: coupon_reveal`), and returns a 302. Unknown or invalid IDs redirect to the store page or return 404. User-supplied URLs are never accepted.
 5. The modal fetches the code on the server for the validated offer only. Copying happens only on an explicit Copy click (`navigator.clipboard.writeText`), with a select-text fallback.
 

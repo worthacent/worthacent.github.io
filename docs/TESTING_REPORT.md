@@ -809,3 +809,45 @@ The owner accepted the final run above (Node.js 24.24.0: 369/369 Vitest, 100/100
 **Secrets check before the checkpoint:** only `.env.example` is tracked; `.gitignore` ignores `.env*` except `.env.example`. A scan of every tracked and untracked, non-ignored file for MongoDB URIs with credentials and `HASH_SECRET` values matched only two unit tests, which use fake values (`u:p@cluster.example.net`, `alice:s3cr3t@cluster0.example.net`) to test configuration parsing and log redaction.
 
 **Deferred (D-062):** comprehensive Lighthouse testing, until the core customer journey exists. The manual instructions above still apply.
+
+## Phase 4: store pages and the coupon journey (2026-12-15, assistant-run, Node.js 24.24.0)
+
+**Final run on the final code**
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **407/407** (25 files; new: `tests/unit/store-page.test.ts`, `tests/component/store.test.tsx`, `tests/integration/store-page.test.ts`) |
+| Production build | exit 0; new routes `/store/[slug]` (partial prerender), `/out/c`, `/out/d`, `/out/s`, `/api/offers/[offerId]/vote` |
+| `npx playwright test` (Edge) | **120/120** (dev 90, prod 30), 0 database connection errors |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code" (no schema or index changes) |
+| `docs/MASTER_PROMPT.md` | unchanged |
+| Development database | read-only count after all runs: 19 stores, 33 categories, 0 coupons, deals, verifications, votes, clicks, affiliate links and rate-limit records; audit entries unchanged (104) |
+
+**What the tests cover**
+- **Integration (isolated `*_test` database):** store page data (published, live records only, never codes; categories, history, feedback, related stores); reveal returns a code only for a live offer of that store; destination order and scoped affiliate links; redirect status and headers; one click recorded with only ids, type, destination kind and a dedupe HMAC, and none for bots, prefetches and HEAD; gone offers go to their store page; the feedback API rejects cross-site, malformed, oversized and code-less requests, issues the cookie, keeps one vote per visitor, never changes verification, and returns 429 with `Retry-After`.
+- **Unit:** view rules (best offer, sections, counts, no percent vs dollar comparison, success rate threshold, expiry at request time, recommended order, empty state, FAQs, activity), SEO (canonical for reveal URLs, gated until launch, JSON-LD content), click rules and the session cookie.
+- **Component:** Show Code two-tab behaviour, popup-blocked and modified clicks; Copy only on click, failure fallback, code-less reveal; feedback states; filters.
+- **Browser (dev preview):** layouts at 320, 390, 768, 1024 and 1440 px (no overflow, 44 px targets, axe), the whole journey in Edge (new tab plus redirect, no auto-copy, Copy, feedback, focus trap, Esc back to the clean URL), popup blocked, clipboard failure, mobile reveal, Get Deal in a new tab, filters and sorting, and the empty state.
+- **Browser (production build, real merchants):** Nike and Best Buy pages, Visit Store `HEAD` → 302 to the stored website, no codes or ratings, related links return 200, axe at 390 and 1440 px, invalid offer ids, unknown stores, `/out/` 404s, feedback rejections, and the preview absent in production. These tests never write: redirects are checked with `HEAD` and feedback only with requests rejected before any write.
+
+**Defects found and fixed during Phase 4**
+1. The left sidebar started far below the merchant card on desktop (the main column stretched the first grid row). Fixed with an `auto`/`1fr` row template.
+2. Small touch targets (breadcrumb link, top-offer links, website link). Fixed with 44 px minimum targets; the shared breadcrumb component changed.
+3. "How to use a A-Sample Store…": article-free wording.
+4. Filtered-out sections showed empty headings. They are now hidden, with one "No offers match these filters." message.
+5. **Test fix, not a product change:** the feedback rate-limit test crossed a one-minute window boundary on the slow remote test cluster during the full run. The test now passes one fixed time to the handler. The limit and the expected 429 are unchanged.
+6. **Tests updated for the new state:** four tests encoded "no store pages yet" (route list, homepage links, desktop and mobile header). They now assert the Phase 4 state just as strictly: only `home` and `store` available; every homepage link is a store page (and returns 200 in production); the headers show only the store search, with no menus or links.
+
+**Not run:** Lighthouse (deferred, D-062). The journey with genuine offers (none are published).
+
+## Phase 4: closing (2026-12-15)
+
+The owner accepted the Phase 4 results above and approved closing the phase (D-064), subject to their manual localhost review. No code changed after the final run; the closing changes are documentation only.
+
+**Secrets check before the checkpoint:** only `.env.example` is tracked, and `.gitignore` still ignores `.env*`. The credential-pattern scan of tracked and untracked, non-ignored files matched only the two unit tests with fake values (as in Phase 3). The new test fixtures use `.example` domains and `TESTCODE`/`SAMPLE` codes only.
+
+**Carried forward:** the HTTP 200 response for unknown store URLs is a mandatory Phase 10 fix; Lighthouse remains deferred (D-062).
+

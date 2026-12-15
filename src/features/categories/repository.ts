@@ -58,3 +58,46 @@ export async function listPublishedCategoryTree(db: Db, opts: { limit?: number; 
       .map((k) => ({ name: k.name, slug: k.slug })),
   }));
 }
+
+export type StoreCategoryRef = { name: string; slug: string; parent?: { name: string; slug: string } };
+
+/**
+ * Published categories of a store, in the store's own order, each with its
+ * published parent (breadcrumbs, related stores). Unpublished links are skipped.
+ */
+export async function findPublishedCategoriesForStore(db: Db, categoryIds: ObjectId[]): Promise<StoreCategoryRef[]> {
+  if (categoryIds.length === 0) return [];
+  const categories = col(db, "categories");
+  const own = await categories
+    .find({ _id: { $in: categoryIds.slice(0, 20) }, status: "published" }, { projection: { name: 1, slug: 1, parentId: 1 } })
+    .toArray();
+  const parentIds = own.flatMap((c) => (c.parentId ? [c.parentId] : []));
+  const parents = parentIds.length
+    ? await categories.find({ _id: { $in: parentIds }, status: "published" }, { projection: { name: 1, slug: 1 } }).toArray()
+    : [];
+  const order = new Map(categoryIds.map((id, i) => [id.toHexString(), i]));
+  return own
+    .filter((c) => !c.parentId || parents.some((p) => p._id.equals(c.parentId!)))
+    .sort((a, b) => (order.get(a._id.toHexString()) ?? 0) - (order.get(b._id.toHexString()) ?? 0))
+    .map((c) => {
+      const parent = c.parentId ? parents.find((p) => p._id.equals(c.parentId!)) : undefined;
+      return { name: c.name, slug: c.slug, ...(parent ? { parent: { name: parent.name, slug: parent.slug } } : {}) };
+    });
+}
+
+/**
+ * The category "family" of a store for related stores: its own published
+ * categories, their published parents, and every published subcategory of
+ * those top-level categories (a store in a subcategory also belongs to the parent, D-058).
+ */
+export async function relatedCategoryIds(db: Db, categoryIds: ObjectId[]): Promise<ObjectId[]> {
+  if (categoryIds.length === 0) return [];
+  const categories = col(db, "categories");
+  const own = await categories.find({ _id: { $in: categoryIds.slice(0, 20) }, status: "published" }, { projection: { parentId: 1 } }).toArray();
+  const tops = own.map((c) => c.parentId ?? c._id);
+  const family = await categories
+    .find({ status: "published", $or: [{ _id: { $in: tops } }, { parentId: { $in: tops } }] }, { projection: { _id: 1 } })
+    .limit(200)
+    .toArray();
+  return family.map((c) => c._id);
+}

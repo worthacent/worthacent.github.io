@@ -11,7 +11,7 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
           return (
             <li key={`${item.href ?? ""}|${item.label}`} className="flex items-center gap-1">
               {item.href && !last ? (
-                <Link href={item.href} className="rounded-sm text-brand-700 underline-offset-2 hover:underline">
+                <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center rounded-sm text-brand-700 underline-offset-2 hover:underline">
                   {item.label}
                 </Link>
               ) : (

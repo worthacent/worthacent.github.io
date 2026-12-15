@@ -119,3 +119,36 @@ export async function countEligibleFailedVotesSince(db: Db, couponId: ObjectId, 
     ...(since ? { updatedAt: { $gt: since } } : {}),
   });
 }
+
+export type TrustedRecordRow = Pick<CouponVerificationDoc, "couponId" | "source" | "result" | "verifiedAt">;
+
+/** The store's most recent TRUSTED verification records (history and activity, §10, §22). Uses `store_history`. */
+export async function listTrustedVerificationsForStore(db: Db, storeId: ObjectId, limit = 50): Promise<TrustedRecordRow[]> {
+  return col(db, "coupon_verifications")
+    .find<TrustedRecordRow>(
+      { storeId, ...TRUSTED_FILTER },
+      { projection: { _id: 0, couponId: 1, source: 1, result: 1, verifiedAt: 1 }, hint: "store_history" },
+    )
+    .sort({ verifiedAt: -1 })
+    .limit(Math.min(Math.max(Math.trunc(limit), 1), 200))
+    .toArray();
+}
+
+/** Eligible (unflagged) vote counts for several coupons in one query. Missing coupons have no votes. */
+export async function countVotesForCoupons(db: Db, couponIds: ObjectId[]): Promise<Map<string, { worked: number; failed: number }>> {
+  const out = new Map<string, { worked: number; failed: number }>();
+  if (couponIds.length === 0) return out;
+  const rows = await col(db, "coupon_votes")
+    .aggregate<{ _id: { c: ObjectId; v: "worked" | "failed" }; n: number }>([
+      { $match: { couponId: { $in: couponIds.slice(0, 500) }, flagged: false } },
+      { $group: { _id: { c: "$couponId", v: "$vote" }, n: { $sum: 1 } } },
+    ])
+    .toArray();
+  for (const r of rows) {
+    const key = r._id.c.toHexString();
+    const entry = out.get(key) ?? { worked: 0, failed: 0 };
+    entry[r._id.v] = r.n;
+    out.set(key, entry);
+  }
+  return out;
+}

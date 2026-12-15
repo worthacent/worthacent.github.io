@@ -31,8 +31,8 @@ describe("navigation config (D-032)", () => {
     expect(footerGroups()).toEqual([]);
   });
 
-  it("only the home route is marked available in Phase 2", () => {
-    expect(Object.entries(ROUTES).filter(([, r]) => r.available).map(([id]) => id)).toEqual(["home"]);
+  it("only the home page and the Phase 4 store pages are marked available", () => {
+    expect(Object.entries(ROUTES).filter(([, r]) => r.available).map(([id]) => id)).toEqual(["home", "store"]);
   });
 
   it("the showcase (includePlanned) previews every planned item in the required order", () => {

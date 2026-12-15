@@ -12,15 +12,19 @@ import { useState } from "react";
 vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ results: [] }), { status: 200 })));
 
 describe("production navigation (no planned routes)", () => {
-  it("desktop header renders no links or buttons while no destination page exists", () => {
+  it("desktop header shows only the store search once store pages exist (no menus or links to unbuilt pages)", () => {
     const { container } = render(<HeaderDesktop nav={{}} />);
-    expect(container.querySelectorAll("a, button, input")).toHaveLength(0);
+    expect(container.querySelectorAll("a")).toHaveLength(0);
     expect(screen.queryByRole("navigation")).toBeNull();
+    expect([...container.querySelectorAll("input")].map((i) => i.getAttribute("role"))).toEqual(["combobox"]);
+    expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe("Search stores");
   });
 
-  it("mobile header renders nothing while there is nothing to show", () => {
+  it("mobile header shows only the search button once store pages exist (no menu)", () => {
     const { container } = render(<HeaderMobile nav={{}} />);
-    expect(container.innerHTML).toBe("");
+    expect(container.querySelectorAll("a")).toHaveLength(0);
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Search stores"]);
+    expect(screen.queryByRole("button", { name: "Open menu" })).toBeNull();
   });
 
   it("the logo links home with one accessible name and the official image", () => {

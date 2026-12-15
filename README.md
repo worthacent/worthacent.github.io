@@ -3,7 +3,7 @@
 Coupon codes, deals and merchant directory platform for worthacent.com.
 Built with Next.js 16 (App Router), TypeScript (strict), Tailwind CSS 4 and MongoDB (official driver, no ORM).
 
-**Status:** Phases 1 and 2 are complete. Phase 3 (homepage) is implemented and awaiting the owner's final approval. The site is not deployed and stays `noindex`. Pages, menus and links appear only once their destination pages exist. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) and the progress baseline [docs/PROJECT_COMPLETION_AUDIT.md](docs/PROJECT_COMPLETION_AUDIT.md).
+**Status:** Phases 1 to 3 are complete. Phase 4 (store pages and the coupon journey) is implemented and awaiting the owner's review. The site is not deployed and stays `noindex`. Pages, menus and links appear only once their destination pages exist. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) and the progress baseline [docs/PROJECT_COMPLETION_AUDIT.md](docs/PROJECT_COMPLETION_AUDIT.md).
 
 ## Requirements
 - Node.js **24 LTS** (see `.nvmrc`). Production targets Node 24, the newest LTS Hostinger lists as supported.

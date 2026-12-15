@@ -2,7 +2,7 @@ import "server-only";
 import { ObjectId, type Db } from "mongodb";
 import { col } from "@/lib/db/collections";
 import { clampLimit, isDuplicateKeyError } from "@/lib/db/model-helpers";
-import { generatePublicId } from "@/lib/ids";
+import { generatePublicId, isValidPublicId } from "@/lib/ids";
 import { buildStoreSearchKeys, directoryBucket, escapeRegex, normalizeDomain, normalizeSearchText } from "@/lib/text";
 import { EMPTY_STORE_STATS, storeDocSchema, type StoreDoc } from "@/features/stores/model";
 
@@ -123,4 +123,35 @@ export async function listFeaturedPublishedStores(db: Db, limit = 5): Promise<{ 
     .sort({ featuredOrder: 1, name: 1 })
     .limit(Math.min(Math.max(limit, 1), 20))
     .toArray() as Promise<{ name: string; slug: string }[]>;
+}
+
+export type RelatedStoreRow = Pick<StoreDoc, "name" | "slug" | "domain" | "logoUrl" | "stats">;
+
+/**
+ * Related merchants (§10): other published stores in the same category family,
+ * most active offers first, then by name. Uses `category_listing`.
+ */
+export async function listRelatedPublishedStores(db: Db, storeId: ObjectId, categoryIds: ObjectId[], limit = 6): Promise<RelatedStoreRow[]> {
+  if (categoryIds.length === 0) return [];
+  return col(db, "stores")
+    .find<RelatedStoreRow>(
+      { status: "published", categoryIds: { $in: categoryIds }, _id: { $ne: storeId } },
+      { projection: { _id: 0, name: 1, slug: 1, domain: 1, logoUrl: 1, stats: 1 }, hint: "category_listing" },
+    )
+    .sort({ "stats.activeCoupons": -1, name: 1 })
+    .limit(Math.min(Math.max(Math.trunc(limit), 1), 24))
+    .toArray();
+}
+
+/** What an outbound redirect needs about a store. Never sent to a page. */
+export type OutboundStore = Pick<StoreDoc, "_id" | "publicId" | "slug" | "name" | "websiteUrl" | "affiliateLinkId" | "status">;
+
+const OUTBOUND_PROJECTION = { publicId: 1, slug: 1, name: 1, websiteUrl: 1, affiliateLinkId: 1, status: 1 } as const;
+
+export async function findPublishedStoreForOutbound(db: Db, by: { id: ObjectId } | { publicId: unknown }): Promise<OutboundStore | null> {
+  if ("publicId" in by) {
+    if (!isValidPublicId(by.publicId)) return null;
+    return col(db, "stores").findOne<OutboundStore>({ publicId: by.publicId, status: "published" }, { projection: OUTBOUND_PROJECTION });
+  }
+  return col(db, "stores").findOne<OutboundStore>({ _id: by.id, status: "published" }, { projection: OUTBOUND_PROJECTION });
 }

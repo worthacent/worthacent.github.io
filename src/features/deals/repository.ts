@@ -2,7 +2,7 @@ import "server-only";
 import { ObjectId, type Db, type Filter } from "mongodb";
 import { col } from "@/lib/db/collections";
 import { isDuplicateKeyError } from "@/lib/db/model-helpers";
-import { generatePublicId } from "@/lib/ids";
+import { generatePublicId, isValidPublicId } from "@/lib/ids";
 import { computeDiscountPercent, dealDocSchema, type DealDoc } from "@/features/deals/model";
 
 export type NewDeal = Omit<DealDoc, "_id" | "publicId" | "discountPercent" | "createdAt" | "updatedAt" | "featured"> &
@@ -45,4 +45,26 @@ export async function createDeal(db: Db, input: NewDeal, now = new Date()): Prom
     }
   }
   throw new Error("Could not allocate a unique deal publicId");
+}
+
+export type StoreDealRow = Pick<DealDoc, "publicId" | "title" | "productName" | "description" | "price" | "discountPercent" | "expiresAt" | "createdAt">;
+
+/** Store page: the store's published, active deals, newest first (index `store_latest`). Codes do not exist on deals. */
+export async function listActiveDealsForStore(db: Db, storeId: ObjectId, opts: { limit?: number; now?: Date } = {}): Promise<StoreDealRow[]> {
+  const now = opts.now ?? new Date();
+  const limit = Math.min(Math.max(Math.trunc(opts.limit ?? 30), 1), 100);
+  return col(db, "deals")
+    .find<StoreDealRow>(
+      { storeId, ...activeDealFilter(now) },
+      { projection: { _id: 0, publicId: 1, title: 1, productName: 1, description: 1, price: 1, discountPercent: 1, expiresAt: 1, createdAt: 1 }, hint: "store_latest" },
+    )
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .toArray();
+}
+
+/** Resolves an untrusted deal ID for `/out/d/{id}/`: format-checked, active deals only. */
+export async function findActiveDealByPublicId(db: Db, publicId: unknown, now = new Date()): Promise<DealDoc | null> {
+  if (!isValidPublicId(publicId)) return null;
+  return col(db, "deals").findOne({ publicId, ...activeDealFilter(now) });
 }

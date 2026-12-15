@@ -117,12 +117,14 @@ for (const width of WIDTHS) {
       expect(await panel.innerText()).not.toMatch(/\d+\s*(coupons?|codes?|deals?)\b|verified|success|%/i);
     }
     await expectNoHorizontalOverflow(page);
-    const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    // Only the logo and the skip link: no store, category or other link to an unbuilt page.
-    expect(new Set(hrefs)).toEqual(new Set(["/", "#content"]));
-    // The only buttons are the category tabs and "Show N more" (mobile).
-    const buttons = await page.getByRole("button").filter({ visible: true }).allInnerTexts();
-    for (const b of buttons) expect(b).toMatch(/^Show \d+ more .* stores$/);
+    const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+    // The logo, the skip link and, from Phase 4, store pages. No category, deal, A–Z or other unbuilt page.
+    const storeLinks = [...new Set(hrefs.filter((h) => h !== "/" && h !== "#content"))];
+    for (const h of storeLinks) expect(h).toMatch(/^\/store\/[a-z0-9-]+\/$/);
+    for (const h of storeLinks.slice(0, 5)) expect((await page.request.get(h)).status(), h).toBe(200);
+    // Buttons: the category tabs, "Show N more" (mobile), the store search and its submit button.
+    const buttons = await page.getByRole("button").filter({ visible: true }).evaluateAll((bs) => bs.map((b) => (b.getAttribute("aria-label") ?? b.textContent ?? "").trim()));
+    for (const b of buttons) expect(b).toMatch(/^(Show \d+ more .* stores|Search stores|Find Codes)$/);
     expect(await smallTargets(page, "header", 44)).toEqual([]);
     await page.screenshot({ path: `${SHOTS}/prod-home-${width}.png`, fullPage: true, caret: "initial", animations: "disabled" });
   });
@@ -194,7 +196,7 @@ test("no synthetic preview content and no console errors in production", async (
 });
 
 test("planned routes are not served", async ({ request }) => {
-  for (const path of ["/stores/", "/deals/", "/login/", "/submit-deal/", "/store/sample/", "/deal/sample/", "/blog/", "/research/"]) {
+  for (const path of ["/stores/", "/deals/", "/login/", "/submit-deal/", "/deal/sample/", "/blog/", "/research/"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });

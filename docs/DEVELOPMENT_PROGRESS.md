@@ -99,12 +99,28 @@ Legend:
 - [~] Featured-store file: **deferred** until genuine offers are available (D-062)
 - [~] Manual Lighthouse run: **deferred** until the core customer journey exists (D-062)
 - Noncritical limitations carried forward: listed in D-062
-## Phase 4 — Store pages and coupons  ·  G-6 to G-10, Q-5, Q-6. Set `TRUSTED_PROXY_HOPS` only after ARCHITECTURE §12
+## Phase 4 — Store pages and coupons  ·  G-6 to G-10, Q-5, Q-6. Set `TRUSTED_PROXY_HOPS` only after ARCHITECTURE §12. **Started 2026-12-15 (D-062). COMPLETE 2026-12-15 (D-064): approved by the owner, subject to the owner's manual localhost review; local checkpoint created.**
+- [x] `/store/{slug}/` for the 19 published merchants: breadcrumbs, H1, direct answer, section tabs, merchant card with Visit Store, description, categories, related stores, FAQs, How to use, About (D-063)
+- [x] Offer listings: Today's best offer (featured, else top verified), verified codes, other codes with accurate labels, deals, recently expired; filters (coupon type, discount type) and sorting; Show more
+- [x] Verification status, freshness, success rate (≥5 records), verification history, recent checks, shopper feedback shown separately
+- [x] Show Code two-tab flow, reveal modal (`?offer=`), popup-blocker fallback, manual Copy with confirmation and select-to-copy fallback, "Did this code work?" feedback API
+- [x] Get Deal and Visit Store via `/out/c/`, `/out/d/`, `/out/s/`; destinations from records only; affiliate-link selection (none exist, O-9); privacy-preserving click tracking
+- [x] Canonical handling for reveal URLs, BreadcrumbList and FAQPage JSON-LD (emitted at launch, D-053)
+- [x] Responsive layouts (320–1440 px), accessibility (axe, keyboard, focus trap, 44 px targets)
+- [x] Store route enabled: search, homepage cards and related stores now link to store pages
+- [x] Development preview `/dev/store/` with a fictional merchant and labelled sample offers (not in MongoDB)
+- [x] Node 24.24.0: lint and typecheck clean, 407/407 Vitest, 120/120 Playwright, build, audit 0, schema matches; development database unchanged (read-only check)
+- [ ] Genuine offers: researched offers stay unpublished until the owner reviews them
+- [x] Get Deal: current behaviour accepted as our implementation decision, not confirmed competitor behaviour (D-064). G-20 (mobile reveal) still unconfirmed
+- [~] Real 404 status for unknown store slugs: **mandatory Phase 10 launch fix** (D-064)
+- [~] `wac_sid` cookie: privacy-policy disclosure and O-18 consent decision before launch (D-064)
+- [x] **Owner approval (D-064)**, 2026-12-15. Local Phase 4 checkpoint created; not pushed or deployed
 ## Phase 5 — Directory and search
 ## Phase 6 — Deals and seasonal pages
 ## Phase 7 — Auth and community  ·  O-4, O-5, O-6, O-7, O-13, O-14
 ## Phase 8 — Administration  ·  O-9, O-10. **Also: articles, authors and research (content management), and the public /blog/, /research/ and /author/ pages (D-047). The homepage guides section depends on it**
 ## Phase 9 — Verification and analytics  ·  O-12
 ## Phase 10 — SEO and optimization
+- [ ] **MANDATORY launch fix (D-064):** unknown and unpublished `/store/{slug}/` URLs must return HTTP 404 (today: 200 with noindex, because the response streams)
 ## Phase 11 — Final testing
 ## Phase 12 — Deployment  ·  O-8 (requires owner approval)

@@ -30,6 +30,17 @@ Same weights and evidence rules. Changes since the baseline: Phase 3 approved an
 | Production readiness | ≈ 5% | **≈ 5%** | The content is published in the development database only. No hosting, legal pages, indexing or production data |
 | Remaining launch blockers | 11 groups | **10 groups** | Blocker 9 (pending Phase 3 approvals) is resolved; blocker 2 is reduced to genuine offers |
 
+### Update 2: Phase 4 closed (2026-12-15, D-063, D-064)
+
+Same weights and evidence rules. Phase 4 is approved (subject to the owner's manual localhost review) and committed locally.
+
+| Measure | After Phase 3 | After Phase 4 | Why it changed |
+|---|---|---|---|
+| Overall development completion | ≈ 30% (30.0) | **≈ 41%** (41.25) | Phase 4 12 → 85%; Phase 5 22 → 25% (search now opens real store pages); Phase 9 30 → 40% (feedback API and UI); Phase 10 20 → 25% (store canonical and JSON-LD) |
+| Working customer-facing functionality | ≈ 4% | **≈ 8%** | Shoppers can search for and open the 19 merchant pages, read factual merchant information, browse related stores and visit merchants. The coupon journey works end to end but only in the preview, because no genuine offers are published |
+| Production readiness | ≈ 5% | **≈ 7%** | The core journey code exists and is tested. Still missing: genuine offers, legal pages, consent decision, indexing, hosting and backups |
+| Remaining launch blockers | 10 groups | **9 groups** | Blocker 3 (core shopper flow missing) is resolved in code, pending approval. Blocker 2 (no genuine offers) now blocks the journey |
+
 ## 1. Summary
 
 | Measure | Result |
@@ -87,16 +98,16 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 | 1. Foundation | 6% | 100% | 6.0 | Committed and owner-approved. 14 collections with validators and indexes, `db:init`/`db:check`, env validation, repositories, rate limiting. |
 | 2. Branding and global layout | 6% | 100% | 6.0 | Committed and approved (D-043). Official brand assets (D-056) and footer wording (D-060) approved; committed with Phase 3. |
 | 3. Homepage | 9% | 92% | 8.3 | Approved and committed (D-062). Real merchants published; category tabs live. How We Verify approved but hidden. Guides depend on Phase 8. Lighthouse deferred. No genuine offers yet. |
-| 4. Merchant pages and coupons | 14% | 12% | 1.7 | Backend only: coupon and offer-ID lookups, vote and verification repositories, click-event repository, URL validation, homepage coupon card. **No** `/store/[slug]/` route, reveal modal, two-tab flow or redirect route. |
-| 5. Directory and search | 8% | 22% | 1.8 | Autocomplete API and combobox fully tested. Letter and category-tree APIs tested. **No** directory, A–Z, category or search-results pages. |
+| 4. Merchant pages and coupons | 14% | 85% | 11.9 | Implemented (D-063), awaiting approval: store pages for 19 merchants, listings, filters, verification, two-tab reveal, popup and clipboard fallbacks, Get Deal, redirects, click tracking, feedback, related stores, FAQs, SEO. Missing: genuine offers, real 404 status, G-6/G-20 confirmation, reviews (Phase 7). |
+| 5. Directory and search | 8% | 25% | 2.0 | Phase 4: suggestions now open real store pages. Autocomplete API and combobox fully tested. Letter and category-tree APIs tested. **No** directory, A–Z, category or search-results pages. |
 | 6. Deals and seasonal pages | 7% | 10% | 0.7 | Deal model, `createDeal`, homepage deal cards, holiday calendar. **No** deals directory, deal pages, holiday pages or special-discount pages. |
 | 7. Authentication and community | 15% | 3% | 0.5 | Review and submission models only. No users collection, auth provider (O-4), forms or moderation. |
 | 8. Administration | 16% | 9% | 1.4 | CLI substitutes only: import tool (`data:import`), homepage settings (`data:home-settings`), audit-log append. **No** admin UI, roles or authorization. |
-| 9. Verification and analytics | 6% | 30% | 1.8 | Verification rules and records, vote storage, stats recompute, activity query and UI (gated). No vote endpoint, verification workflow or historical analytics. |
-| 10. SEO and optimization | 5% | 20% | 1.0 | Metadata, OG/Twitter, Organization/WebSite JSON-LD (off until launch), noindex, indexes and caching. **No** robots.txt, sitemaps, canonical tags on dynamic pages or Lighthouse run. |
+| 9. Verification and analytics | 6% | 40% | 2.4 | Phase 4: feedback API and UI, trusted history and activity on store pages, click tracking. Verification rules and records, vote storage, stats recompute, activity query and UI (gated). No verification workflow or historical analytics. |
+| 10. SEO and optimization | 5% | 25% | 1.25 | Phase 4: store canonical (clean URL for reveals), BreadcrumbList and FAQPage JSON-LD, gated until launch. Metadata, OG/Twitter, Organization/WebSite JSON-LD (off until launch), noindex, indexes and caching. **No** robots.txt, sitemaps, canonical tags on dynamic pages or Lighthouse run. |
 | 11. Final testing | 4% | 15% | 0.6 | Automated infrastructure and 364 + 98 tests exist for the built features. The final cross-browser, security and performance phase has not started. |
 | 12. Deployment | 4% | 5% | 0.2 | Production build passes on Node 24.24.0 and HSTS is configured. Hosting (O-8), backups, domain and SSL not started. |
-| **Total** | **100%** | | **≈ 30.0 → 30%** (baseline 29.3) | |
+| **Total** | **100%** | | **≈ 41.25 → 41%** (Phase 3: 30.0; baseline 29.3) | |
 
 ## 4. Category percentages
 
@@ -167,13 +178,13 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 
 | # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
-| R24 | Dynamic store route `/store/[slug]/` | 10 | BE | `findPublishedStoreBySlug` in `src/features/stores/repository.ts` | The page, metadata, 404 handling and caching | R23 | Published store renders; drafts return 404 |
-| R25 | Merchant sidebar (§10) | 0 | NS | none | Everything | R24 | Matches §10 with real data only |
-| R26 | Coupon cards and filtering on store pages | 15 | UI | `src/components/home/coupon-card.tsx` | Filters (codes and deals, verified), store-page layout | R24 | Filters work server-side and are not indexed |
-| R27 | Reveal flow: two tabs, `?offer=` modal, canonical | 8 | BE | `findActiveCouponByOfferId` in `src/features/coupons/repository.ts`, `components/ui/dialog.tsx` | Modal, two-tab gesture, popup-blocker fallback, canonical | R24, R29 | §12 behaviour verified in Playwright |
-| R28 | Manual copy with confirmation and fallback | 0 | NS | none | Everything | R27 | No auto-copy; "Code copied to clipboard." shown |
-| R29 | Affiliate redirect with click logging | 15 | BE | `src/features/clicks/repository.ts`, `src/lib/security/url.ts`, `src/features/affiliates/model.ts` | Redirect route; destination only from the database; retention job | O-9 | No open redirect; click ≠ redemption |
-| R30 | Guest "Did it work?" voting | 35 | BE | `recordCouponVote`, `src/features/verification/vote-rate-limit.ts` | API route and UI | R24 | Rate-limited, deduplicated, no raw IP (repository tested) |
+| R24 | Dynamic store route `/store/[slug]/` | 90 | AWA | `src/app/(site)/store/[slug]/page.tsx`, `src/features/store-page/*` | Real 404 status (Phase 10, Proxy) | none | Published store renders; drafts and unknown slugs show not-found with noindex (tested) |
+| R25 | Merchant sidebar (§10) | 85 | AWA | `src/components/store/store-page.tsx` | Ratings once reviews exist (Phase 7); analysts if ever assigned | R43 | Only fields with records are shown (tested) |
+| R26 | Coupon cards and filtering on store pages | 90 | AWA | `src/components/store/offer-card.tsx`, `offer-browser.tsx` | Genuine offers | owner data | Type and discount filters, sorting; no codes in the HTML (tested) |
+| R27 | Reveal flow: two tabs, `?offer=` modal, canonical | 90 | AWA | `offer-links.tsx`, `reveal-dialog.tsx`, `features/store-page/reveal.ts`, `seo.ts` | G-6/G-20 competitor confirmation | owner | §12 behaviour verified in Playwright, including popup blocked (tested) |
+| R28 | Manual copy with confirmation and fallback | 100 | AWA | `reveal-dialog.tsx` | none | none | No auto-copy; "Code copied to clipboard."; select-to-copy on failure (tested) |
+| R29 | Affiliate redirect with click logging | 85 | AWA | `src/app/out/*`, `src/features/outbound/*`, `src/features/affiliates/repository.ts` | Approved affiliate links (O-9); retention runs by TTL index | O-9 | Stored destinations only; scoped affiliate links; click ≠ redemption (tested) |
+| R30 | Guest "Did it work?" voting | 90 | AWA | `src/app/api/offers/[offerId]/vote/route.ts`, `features/verification/vote-api.ts`, `vote-buttons.tsx` | Moderation tools (Phase 8) | Phase 8 | Same-origin, rate-limited, one vote per visitor, no raw IP (tested) |
 
 ### Phase 5: Directory and search
 
@@ -322,13 +333,13 @@ Owner decision time is excluded.
    - O-13 moderation rules;
    - O-14 deal-form fields;
    - O-16 legal business information;
-   - O-18 consent.
+   - O-18 consent (includes the `wac_sid` feedback cookie, D-064).
 2. **No genuine offers.** 19 merchants and 33 categories are published in the development database (owner-applied, 2026-12-15); none in production. No genuine offers have been entered. Offer research (`docs/OFFER_RESEARCH.md`) is unverified and unpublished.
-3. **Core shopper flow missing:** store pages (R24), the coupon reveal and copy flow (R27, R28) and affiliate redirects (R29).
+3. ~~**Core shopper flow missing**~~ **Built and approved in Phase 4 (D-063, D-064):** store pages, reveal and copy flow, redirects and feedback. It shows offers only once genuine offers are published (blocker 2).
 4. **Affiliate programme approvals** are not obtained. No affiliate links may be used before approval.
 5. **Merchant logo rights:** 0 production logos (`APPROVED_IMAGE_HOSTS` is empty).
 6. **Legal pages** do not exist (R69). Privacy policy and affiliate disclosure are required before launch.
-7. **Indexing:** robots.txt, sitemaps, canonicals and the canonical host decision are missing. `SITE.indexable` must stay `false` until they exist.
+7. **Indexing:** robots.txt and sitemaps are missing, and unknown store URLs return HTTP 200 instead of 404 (**mandatory Phase 10 fix, D-064**). `SITE.indexable` must stay `false` until they exist. Canonicals and the canonical host are done (D-059, D-063).
 8. **CSP** is not configured.
 9. ~~**Approvals pending**~~ **Resolved (D-060, D-062):** Phase 3 approved and committed; How We Verify text, brand assets and footer wording approved.
 10. **Admin area** does not exist, so content can be managed only with the CLI. Acceptable for a soft launch only if the owner approves that.
