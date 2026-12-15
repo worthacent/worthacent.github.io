@@ -1,6 +1,7 @@
 import "server-only";
 import type { Db } from "mongodb";
 import { listPublishedStoresByBucket, searchPublishedStoresByPrefix } from "@/features/stores/repository";
+import { listPublishedCategoryTree, type CategoryTreeNode } from "@/features/categories/repository";
 import { DIRECTORY_LETTERS } from "@/config/navigation";
 import { checkIpRateLimit } from "@/lib/security/request-rate-limit";
 import { safeErrorMessage } from "@/lib/errors";
@@ -49,6 +50,18 @@ export async function handleStoresByLetter(db: Db, request: Request): Promise<Re
     const stores = await listPublishedStoresByBucket(db, letter, { limit: 60 });
     const results: StoreSuggestion[] = stores.map((s) => ({ name: s.name, slug: s.slug, domain: s.domain ?? null }));
     return Response.json({ letter, results }, { headers: NO_STORE });
+  } catch (err) {
+    return serviceError(err);
+  }
+}
+
+/** GET /api/nav/categories/ : Categories menu (published top-level categories, published subcategories, D-058). */
+export async function handleCategoryMenu(db: Db, request: Request): Promise<Response> {
+  try {
+    const limit = await checkIpRateLimit(db, request, "navcategories", 60, 60);
+    if (!limit.allowed) return rateLimited(limit.retryAt);
+    const results: CategoryTreeNode[] = await listPublishedCategoryTree(db, { limit: 24, childLimit: 4 });
+    return Response.json({ results }, { headers: NO_STORE });
   } catch (err) {
     return serviceError(err);
   }

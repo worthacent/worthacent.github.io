@@ -43,9 +43,9 @@ export function HeaderDesktop({ nav, preview }: { nav: NavOptions; preview?: Nav
                     {item.id === "stores" ? (
                       <StoresPanel sampleStores={preview?.stores} nav={nav} />
                     ) : item.id === "categories" ? (
-                      <CategoriesPanel categories={preview?.categories ?? []} nav={nav} />
+                      <CategoriesPanel categories={preview?.categories} nav={nav} />
                     ) : (
-                      <HolidaysPanel holidays={preview?.holidays ?? []} nav={nav} />
+                      <HolidaysPanel holidays={preview?.holidays} nav={nav} />
                     )}
                   </DisclosureMenu>
                 ) : (

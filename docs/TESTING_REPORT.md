@@ -327,3 +327,485 @@ Before these changes, one integration run (Node 26) failed "limits by IP across 
 
 **Conclusion:** Phase 2 passes on Node 26.15.0 (assistant-run) and Node 24.24.0 (owner-run tests, plus an assistant-run build). The owner approved D-049 and D-050 and approved completion. **Phase 2 is complete.**
 
+
+## Phase 3 — Homepage (2026-12-14, assistant-run)
+
+Every number below comes from a real run. Nothing was skipped or marked as passed without running.
+
+### Summary
+
+| Check | Node 26.15.0 | Node 24.24.0 |
+|---|---|---|
+| `npm run lint` | exit 0 | exit 0 |
+| `npm run typecheck` | exit 0 | exit 0 |
+| Unit (Vitest) | 146/146 | in `test:all` |
+| Component (Vitest, jsdom) | 48/48 | in `test:all` |
+| Integration (`*_test` database) | 79/79 | in `test:all` |
+| `npm run test:all` | (projects run separately) | 273/273 |
+| `npm run build` | exit 0, `/` partial prerender | exit 0 |
+| Playwright (dev + prod, Edge) | 63/63 | 63/63 |
+| `npm audit` | 0 vulnerabilities | not rerun |
+| `npm run db:init` (dev database) | indexes created, 2 validators updated, nothing dropped | not rerun |
+| `npm run db:check` | schema matches code | schema matches code |
+| `docs/MASTER_PROMPT.md` | unchanged (`git diff` clean) | |
+
+New tests: `tests/unit/home.test.ts`, `tests/unit/import.test.ts`, `tests/component/home.test.tsx`, `tests/integration/home-and-import.test.ts`, `tests/e2e/dev/home-preview.spec.ts`. The production spec was updated for the new H1, title and description.
+
+The first `db:init` attempt failed with `MongoServerSelectionError` (network timeout to Atlas). An immediate retry succeeded. Nothing was written by the failed attempt.
+
+### Functionality covered
+
+- **Queries (integration):**
+  - Empty database → no sections.
+  - Only published stores, coupons and deals appear; drafts, expired items and draft stores are excluded.
+  - Pending community evidence is not verification.
+  - Coupon codes never appear in homepage data.
+  - Live counts are correct.
+  - Deal discount is computed from the prices.
+  - Deals without an approved image stay out of Hottest Picks.
+  - Invalid stored settings fall back to defaults.
+  - `recomputeStoreStats` handles staleness after 30 days.
+- **Import (integration):**
+  - A dry run writes nothing.
+  - Apply order is categories → stores → coupons → deals, with references inside the same file.
+  - Coupons start unverified with source `import`.
+  - One audit entry per record, with no codes in audit logs.
+  - Store stats are recomputed.
+  - A second run skips existing records.
+  - `--update` changes only filled-in, changed columns.
+  - Coupon update by `offer_id`.
+  - Error rows: in-file duplicates, unknown store, domain conflict, `offer_id` without `--update`, unknown columns. With any error, apply refuses and nothing is written.
+- **Import (unit):**
+  - RFC 4180 CSV parsing.
+  - Field rules: https only, approved image hosts, ISO date-times with a time zone in the future, dollars converted to cents without floating point, discount and offer type consistency.
+  - Refused entities: reviews, verifications, votes, statistics.
+  - Templates match the documented columns.
+- **Ranking, labels, visibility, JSON-LD (unit):**
+  - Groups are never compared across units.
+  - Pinned offers come first; at most one offer per store.
+  - Counts are never rounded up.
+  - Activity wording keeps verification, feedback and new offers apart.
+  - Thresholds hide sections.
+  - Expired items are removed at request time.
+  - Zero statistics are hidden.
+  - No JSON-LD without a canonical URL; `<` is escaped.
+- **Components:**
+  - APG tabs keyboard behaviour (manual activation).
+  - Carousel controls.
+  - `RelativeTime` renders an absolute date on the server.
+  - Empty production state has no sections, links or buttons.
+  - The full preview renders sections in §8 order with one h2 each.
+  - No action buttons while store pages do not exist.
+- **Browser (dev `/dev/home/`):**
+  - At 320, 390, 768, 1024 and 1440 px: no horizontal overflow, all targets at least 24 px, full-page screenshots.
+  - Empty state shows the hero only.
+  - Section order is correct.
+  - Keyboard tabs work.
+  - Carousel buttons disable at the ends.
+  - No codes in the HTML.
+- **Browser (production build):**
+  - Hero only, from the empty development database (read-only).
+  - Title and description are correct; no JSON-LD.
+  - `/dev/home/` returns 404.
+  - Planned routes (including `/deal/…/`, `/blog/`, `/research/`) return 404.
+  - Only `/` and `#content` links exist; no buttons.
+
+### Defects found by the tests and fixed
+
+1. **Ranking value score was rank-based.** With two offers, 25% vs 20% became 1 vs 0, so a restricted, older offer beat a clean, freshly verified one. It is now proportional to the group maximum (D-052).
+2. **`truncateAtWord` dropped a word** that ended exactly at the limit. Fixed.
+3. **Target sizes below 24 px.** "Read full review" links were 20 px tall and compact guide title links 17 px tall. Both are now at least 24 px.
+
+### Accessibility
+
+- axe WCAG 2.2 A/AA: 0 violations on the production home (390 and 1440 px), on `/dev/home/` in both the full and empty states (390 and 1440 px), and on the Phase 2 showcase.
+- Best-practice findings on `/dev/home/` only:
+  - `region`: the dev-only "synthetic sample data" banner sits outside a landmark.
+  - `landmark-unique` at 1440 px: the same header finding as the Phase 2 showcase.
+- Production home: no best-practice findings.
+
+### Performance (Playwright measurement, not Lighthouse)
+
+Production home with the empty database:
+
+| Run | TTFB | FCP | LCP | CLS | Requests | Transfer |
+|---|---|---|---|---|---|---|
+| 390 px, throttled | 154 ms | 1468 ms | 1468 ms | 0 | 13 | 226.5 KB (JS 160.3) |
+| 1440 px, unthrottled | 7 ms | 132 ms | 132 ms | 0 | 13 | 226.5 KB |
+
+Lighthouse is a manual owner run (D-043). The complete homepage can only be measured with real data or through the dev preview; dev-mode numbers are not representative.
+
+### Not run
+
+- The import CLI against the development database: the dry-run check was blocked by the session's safety rules. The same plan/apply code is covered by the integration tests on `*_test`.
+- Lighthouse (manual).
+
+## Phase 3: owner review round 2 (2026-12-14, assistant-run, Node.js 24.24.0)
+
+All results below were produced in this session with Node.js 24.24.0 (npm 11.21.3) from `C:\Users\Hp\node-v24.24.0-win-x64\...` placed first on PATH. Changes: D-053.
+
+### Results
+
+| Check | Command | Result |
+|---|---|---|
+| Lint | `npm run lint` | clean (exit 0). `.next-e2e/**` added to the ignores: before that, all 7,055 findings were in that generated folder |
+| Typecheck | `npm run typecheck` | clean |
+| Unit + component + integration | `npm run test:all` | **289/289** passed, 17 files |
+| Production build | `npm run build` | exit 0. Routes: `/` (partial prerender), `/_not-found`, `/api/nav/stores`, `/api/search/stores`, `/icon.svg`. No `/dev/*` route |
+| Browser tests | `npx playwright test` (Edge) | **69/69** passed (dev 54, prod 15) |
+| Dependencies | `npm audit` | 0 vulnerabilities |
+| Database schema | `npm run db:check` | "Schema matches code" |
+| Requirements file | `git diff docs/MASTER_PROMPT.md` | unchanged |
+
+### New or changed tests (round 2)
+
+- **Unit:** `activityTone` (success / danger / warning / neutral / info); count formatting (exact below 1,000,000); fixtures: one source, with the same numbers in every section, the production eligibility rules, icons matching product titles, long names and ≥5 discount types; How We Verify: every status and step, numbers taken from the rules, no automation or guarantee claims.
+- **Component:** `ShowMoreList` (hidden-on-mobile classes, `aria-expanded`/`aria-controls`, toggling); a failed check uses the red style, not green; the out-of-date badge is amber; the statistics show exact counts; How We Verify headings; Show more buttons in the full preview.
+- **Integration (test database):** "Popular verified stores" and "Stores by category" report the same live counts for the same store; a store with 40 coupons (30 verified) is counted in full.
+- **Browser (dev preview):**
+  - 390px shows the mobile counts (4/3/4/3/4/5), and Show more works by keyboard (Enter, focus kept, `aria-expanded` updated).
+  - 1440px shows everything (5 activity rows) with no Show more button.
+  - 320px: the search placeholder fits (text width measured against the input's content box), and long store names stay inside their cards.
+  - The footer A–Z is hidden on the homepage and present on `/dev/components/`.
+  - No console or hydration errors.
+- **Browser (production):** the approved title and description; no canonical link or JSON-LD while noindex; no synthetic preview text anywhere and no console errors; `/dev/home/` and `/dev/components/` return 404.
+
+### Defects found and fixed in round 2
+
+- **Failed checks were green:** the class helper concatenates rather than merges classes, so the success background won. Fixed with explicit tone mapping, and covered by a component test.
+- **320px placeholder clipped:** "Search stores" measured 104.2px against 102px of room. Fixed with a smaller hero icon and padding below 640px (now passes).
+- **Stale CSS in a long-running `next dev`:** a dev server started before the new components existed served CSS without their new utility classes (`max-md:hidden`, the `:has()` rule). As a result, 4 browser tests failed against it, and the page looked broken at 390px. The production build CSS contained the rules. Not an application defect; **restart `next dev` after pulling these changes.** Tests now use their own dev server and build folder (`.next-e2e`, port 3100).
+
+### Database scalability (isolated benchmark database)
+
+`npm run bench:home` seeds **labelled BENCH FIXTURE data** into `worthacent_bench_test`. The script refuses any database name that does not end in `_test` or that equals `MONGODB_DB`. The run used 2,000 stores, 19,161 coupons, 6,710 verification records, 5,000 votes, 3,000 deals, 2,000 click events and 500 reviews. It measures `loadHomeData()` (median of 5 runs), every database command (MongoDB command monitoring), explain plans and payload size. The benchmark database was **dropped** afterwards (`npm run bench:home -- --drop`). The development database was only read, never written.
+
+| | Before (round 1 queries) | After (round 2) |
+|---|---|---|
+| `loadHomeData` median (min–max) | 2,470 ms (2,409–2,537) | **1,380 ms** (1,014–1,776) |
+| Database commands per load | 36 | 35 |
+| Store aggregates | OR plan, 16,744 docs examined for 835 | IXSCAN `store_active`, 915 examined for 835 |
+| Featured-coupon candidates | 7,406 docs examined, in-memory SORT | IXSCAN `best_candidates`, 68 examined for 60 |
+| Statistics | `$lookup` per coupon (critical path) | grouped by store first, one `$lookup` per store |
+| Homepage data payload | 32 KB | 32 KB |
+
+- Every homepage query uses an index scan. Plans after the change: verified ranking `verified_ranking`, featured stores `home_featured` (stores), category `category_listing`, deals `featured_latest` / `latest`, activity `latest_published` / `live_feed` / `recent_feedback`, reviews `latest_approved`.
+- **No N+1:** store documents are fetched in one batched query per render, shared across sections by a per-render memo. Category tabs make one indexed query per tab (at most 16, in parallel).
+- The remaining slowest commands are the coupon aggregates (507 / 372 / 328 ms over a remote connection). The statistics count grows with the number of active coupons. The homepage cache (refreshed every 5 minutes) means one request pays this at most once per period. **Recommendation:** precomputed counters before the catalogue passes roughly 100,000 active coupons.
+- The `home_featured` **coupons** index is no longer used by the homepage. Removing it needs owner approval.
+
+### Performance (Playwright + Edge measurement, NOT Lighthouse)
+
+The method is the same as `tests/e2e/prod/performance.spec.ts`: 390px uses 150 ms RTT, 1.6 Mbps and 4× CPU; 1440px is unthrottled. The cache is disabled for each run, and the figures are medians.
+
+| Page | View | TTFB | FCP = LCP | CLS | HTML transferred (decoded) | Total transferred | DOM nodes |
+|---|---|---|---|---|---|---|---|
+| Production, **empty** dev database (5 runs) | 390 throttled | 158 ms | 1,172 ms | 0 | 9.5 KB (45 KB) | 227 KB | 79 |
+| | 1440 | 27 ms | 288 ms | 0 | | 227 KB | |
+| Production, **populated** isolated benchmark database (5 runs) | 390 throttled | 162 ms | 1,864 ms | 0 | 26.7 KB (348 KB) | 244 KB | 1,607 |
+| | 1440 | 29 ms | 628 ms | 0 | | 244 KB | |
+| **Dev preview** `/dev/home/`, `next dev` (3 runs) | 390 throttled | 920 ms | 3,820 ms | 0.003 | 58.6 KB (522 KB) | 969 KB (JS 853) | 2,125 |
+| | 1440 | 746 ms | 1,496 ms | 0.002 | | 998 KB | |
+
+- **The empty-database numbers are not populated performance.** The populated row is the measurement to compare against: production build, benchmark data, `next start` on a separate port, and a warmed homepage cache. The time-to-first-byte figures are therefore cached responses. A cold, uncached render adds the `loadHomeData` time measured above.
+- **Dev-mode overhead:** unminified development JavaScript (853 KB vs 161 KB), React development checks, the dev tools overlay and on-demand compilation. Do not judge performance from `/dev/home/`.
+- Decoded HTML is 348 KB when populated, because the server markup also carries the React payload for every item, including those hidden on mobile behind Show more. It compresses to 26.7 KB. It is a candidate to review in Phase 10 if Lighthouse flags DOM size.
+- **To schedule before launch:** Lighthouse (manual, D-043) on the production build with the real imported catalogue, and again on the deployed site.
+
+### Not run
+
+- The import CLI against the development database (blocked by the session's safety rules; the owner can run the dry run with `docs/IMPORT_GUIDE.md` → "Safe dry run, step by step").
+- Lighthouse (manual owner run, D-043).
+
+### Manual Lighthouse instructions (owner, D-043)
+
+Run Lighthouse against a **production build**, never against `next dev` (dev mode adds about 5× the JavaScript).
+
+1. Stop your own `next dev` on port 3000 if it is running (Ctrl+C), because it shares the `.next` folder with the build. The review server on port 3001 uses a separate folder (`.next-e2e`) and can keep running. In PowerShell from the project folder, run `npm.cmd run build` and then `npm.cmd run start`. The site is served at `http://localhost:3000/`.
+2. Open **Microsoft Edge** in an **InPrivate** window (Ctrl+Shift+N), so extensions such as Grammarly cannot affect the result. Go to `http://localhost:3000/`.
+3. Open DevTools (F12) → **Lighthouse** panel (use **»** if it is hidden).
+4. Mode **Navigation**; Device **Mobile**; Categories: Performance, Accessibility, Best Practices, SEO. Click **Analyze page load**. Repeat with Device **Desktop**.
+5. Run each device **3 times** and note the median. Save each report with the ⋮ menu → **Save as HTML**.
+6. **Expected while the site is noindexed:** the SEO category reports "Page is blocked from indexing". This is the intended temporary noindex (D-048, D-053), not a defect.
+7. **Targets** (MASTER_PROMPT §25): LCP ≤ 2.5 s, INP ≤ 200 ms (Lighthouse reports Total Blocking Time as the lab proxy), CLS ≤ 0.1. Record the four category scores, LCP, TBT and CLS for each run.
+8. **Interpretation:** with the empty development database the homepage shows only the hero, so the score is **not** populated performance. The meaningful run is after the owner imports genuine data (dry run first, apply only with approval), and again on the deployed site before launch (Phase 10/12).
+
+## Phase 3: real reference data preview (2026-12-14, assistant-run, Node.js 24.24.0)
+
+Changes: D-055. All results were measured in this session with Node.js 24.24.0.
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **313/313** (20 files). New: holiday calendar (OPM 2026–2030 federal dates and observed days, Easter 2024–2030, observances, Black Friday and Cyber Monday, Eastern-time "today", formatting); reference data (import-tool validation, Etsy held, no commercial claims in descriptions, no offer sections, safe SVGs, the 13 recorded logos only); profile store cards, the logo error fallback, decorative logos, chip logos and the dated Holidays dropdown. |
+| Production build | exit 0. No `/dev/*` route. The output contains no merchant logo file and no reference data. |
+| `npx playwright test` (Edge) | **78/78** (dev 63, prod 15). |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code". No database writes. |
+| `docs/MASTER_PROMPT.md` | unchanged |
+
+**New browser tests on `/dev/home/reference/`:**
+- At 320, 390, 768, 1024 and 1440 px: no horizontal overflow, targets of at least 24 px, every visible logo rendered (after scrolling, for lazy loading), no failed SVG response, and a full-page screenshot.
+- No placeholder text, and no counts, "verified", "% off", prices or reviews in the main content. Etsy is absent.
+- Category tabs show real categories and profile cards.
+- The Stores, Categories and Holidays menus show real data; each of the 8 holiday entries has a name and a weekday date. Menu screenshots are saved.
+- axe WCAG 2.2 A/AA: 0 violations at 390 and 1440 px.
+- No console or hydration errors.
+
+**Production tests:** `/dev/home/reference/` returns 404, and the production homepage HTML contains no reference-preview text or logo paths.
+
+**Screenshots** (`docs/screenshots/phase3/`): `reference-preview-{320,390,768,1024,1440}.png` and `reference-menu-{stores,categories,holidays}-1440.png`.
+
+## Phase 3: official brand assets (2026-12-14, assistant-run, Node.js 24.24.0)
+
+Changes: D-056. All results were measured in this session with Node.js 24.24.0.
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **323/323** (21 files). New `tests/unit/brand.test.ts` (9): every configured asset exists in `public/` and is byte-identical to the supplied pack; `public/` holds nothing else; logos are 4:1 RGBA PNGs at the declared widths; icon, touch-icon, sharing-image and organization-logo dimensions; `favicon.ico` is a real ICO with 16–256 px images; Open Graph and X defaults; the brand identity and Organization JSON-LD (stable `@id`, absolute 512 px logo, no extra fields); no `icon.svg`, `LogoMark` or text wordmark left in `src/`. Component tests: the logo's accessible name, `alt=""`, `srcset`, `sizes`, `width`/`height`, eager or lazy loading, and the dark variant. |
+| Production build | exit 0. The `/icon.svg` route is gone. |
+| `npx playwright test` (Edge) | **96/96** (dev 75, prod 21). |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code". Read-only, no writes. |
+| `docs/MASTER_PROMPT.md` | unchanged |
+
+**Browser tests added:**
+- **Dev, `tests/e2e/dev/brand.spec.ts`:**
+  - At 320, 390, 768, 1024 and 1440 px: the header logo box is 160×40 (below 640 px) or 168×42; the image is loaded and 4:1; at least 8 px separates it from every other header control; no horizontal overflow; a header screenshot.
+  - No layout shift inside the header while the page loads (PerformanceObserver).
+  - The mobile menu logo at 320 and 390 px; the footer logo (lazy, 176×44) at 390 and 1440 px.
+  - The real-reference preview and the component showcase (light and dark variants, axe clean).
+  - A 1× screen loads `logo-400x100.png` and a 3× screen loads `logo-600x150.png`.
+- **Production, `tests/e2e/prod/production.spec.ts`:**
+  - All 18 brand URLs return 200 with `image/png` or `image/x-icon`; `/icon.svg` and the default SVGs return 404.
+  - The rendered `<head>` of `/` and of the 404 page has exactly the expected icon, Apple touch icon, `og:image` (absolute, width, height, type, alt), `twitter:card` and `twitter:image` tags, and no manifest or SVG icon.
+  - The header and footer logos at all five widths: loaded, 4:1, linking to `/`.
+  - The old test that required `/icon.svg` was replaced. The 404 test now uses the new name "WorthACent homepage".
+
+**Defect found and fixed:** a 176×44 header logo made the signed-in desktop search 219 px instead of 224 px at 1280 and 1440 px (existing showcase test). The header logo is now 168×42 from 640 px.
+
+**Rendered `<head>` evidence** (`next start`, `curl http://localhost:3300/`):
+```html
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" href="/brand/favicons/favicon-16x16.png" type="image/png" sizes="16x16"/>
+<link rel="icon" href="/brand/favicons/favicon-32x32.png" type="image/png" sizes="32x32"/>
+<link rel="icon" href="/brand/favicons/favicon-48x48.png" type="image/png" sizes="48x48"/>
+<link rel="icon" href="/brand/favicons/favicon-64x64.png" type="image/png" sizes="64x64"/>
+<link rel="icon" href="/brand/favicons/favicon-256x256.png" type="image/png" sizes="256x256"/>
+<link rel="apple-touch-icon" href="/brand/apple/apple-touch-icon-180x180.png" type="image/png" sizes="180x180"/>
+<link rel="apple-touch-icon" href="/brand/apple/apple-touch-icon-167x167.png" type="image/png" sizes="167x167"/>
+<link rel="apple-touch-icon" href="/brand/apple/apple-touch-icon-152x152.png" type="image/png" sizes="152x152"/>
+<link rel="apple-touch-icon" href="/brand/apple/apple-touch-icon-120x120.png" type="image/png" sizes="120x120"/>
+<meta property="og:image" content="https://worthacent.com/brand/social/og-image-1200x630.png"/>
+<meta property="og:image:type" content="image/png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="WorthACent logo"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://worthacent.com/brand/social/og-image-1200x630.png"/>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="preload" as="image" imageSrcSet="/brand/logos/light/logo-400x100.png 400w, /brand/logos/light/logo-600x150.png 600w, /brand/logos/light/logo-1200x300.png 1200w" imageSizes="(min-width: 640px) 168px, 160px" fetchPriority="high"/>
+```
+There is no JSON-LD (it waits for launch, D-053) and no canonical link.
+
+**Screenshots** (`docs/screenshots/phase3/brand/`): `header-{320,390,768,1024,1440}.png`, `mobile-menu-{320,390}.png`, `footer-{390,1440}.png`, `showcase-brand-1440.png`, and `browser-favicon.png`. The last is a real Edge window with a temporary empty profile, captured with the Windows PrintWindow API, because headless browsers have no tab strip. The full-page `prod-home-*`, `home-preview-*` and `reference-preview-*` screenshots at all five widths were regenerated in the same run.
+
+**Not verified:** how Facebook, LinkedIn, WhatsApp and X actually render the preview. Their crawlers cannot reach localhost, and the absolute image URL points at the production domain, which is not deployed. Use their preview or debugging tools after deployment.
+
+## Phase 3: wide merchant logos and reference-data consistency (2026-12-14, assistant-run, Node.js 24.24.0)
+
+Changes: D-057. All results were measured in this session with Node.js 24.24.0. The dev browser tests ran against the review server on port 3001 (`PW_DEV_URL=http://localhost:3001`), because it holds the `.next-e2e` folder that the test dev server would otherwise use.
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **351/351** (21 files). New: the wide logo box (square, wide and initials share one full-width 56 px box; `object-contain`); profile cards use it while offer cards keep the 44 px tile; 17 dev-only logo files, each safety-scanned, with Lenovo and Newegg absent; holiday ordering and annual rules for every year 2026–2050 (weekday rules, last Monday of May, fourth Thursday of November, OPM observed days, no date for seasons); the complete 2027 calendar, and New Year's Day 2028 observed on Fri, Dec 31, 2027. |
+| Production build | exit 0. No merchant logo or other SVG in the output. |
+| `npx playwright test` (Edge) | **98/98** (dev 77, prod 21). |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code". Read-only, no writes. |
+| `docs/MASTER_PROMPT.md` | unchanged |
+
+**New browser tests (`tests/e2e/dev/reference-preview.spec.ts`):**
+- At 1440 and 390 px, every category tab: all visible profile cards have one logo box size (56 px tall, widths equal within 1 px), each logo is `object-contain` and loaded; PUMA, Sephora, Wayfair, Staples, Nike and Walmart show logos; Lenovo and Newegg show initials.
+- Search suggestions (desktop header and mobile search), the mobile menu and the footer show the same real merchants and categories, with no "Sample" or "Example" text.
+
+**Defects found in the new tests and fixed (test code only):** cards hidden behind "Show N more" were measured at 0 px (now expanded first); the first Escape in mobile search clears the text rather than closing the dialog (the test now reopens the page).
+
+**Screenshots** (`docs/screenshots/phase3/`): `reference-logos-{sportswear-shoes,electronics,beauty,home-furniture,office-supplies}-1440.png`, `reference-logos-beauty-390.png`, `reference-search-1440.png`, `reference-mobile-search-390.png`, `reference-mobile-menu-390.png`. The full-page `reference-preview-*`, `home-preview-*` and `prod-home-*` screenshots and the menu screenshots were regenerated.
+
+## Phase 3: real website content (2026-12-15, assistant-run, Node.js 24.24.0)
+
+Changes: D-058. All results were measured in this session with Node.js 24.24.0 (npm 11.21.3). The dev browser tests ran against the review server on port 3001 (`PW_DEV_URL=http://localhost:3001`). The production browser tests ran on `next start` (port 3200), using the build made after the last source change.
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **364/364** (22 files). 13 new tests: 10 integration and 3 component. |
+| Production build | exit 0. Routes: `/`, `/_not-found`, `/api/nav/categories`, `/api/nav/stores`, `/api/search/stores`. |
+| `npx playwright test` (Edge) | **98/98** (dev 77, prod 21), no retries |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code". Read-only, no writes. |
+| `docs/MASTER_PROMPT.md` | unchanged |
+
+**New integration tests (`tests/integration/real-content.test.ts`).** These run in the isolated `*_test` database only, using the owner's research file.
+- **File checks.** The file holds 19 merchants (Etsy excluded), 9 main categories and 24 subcategories. Every merchant is a draft with an `https://` website, a description and no logo URL. The file holds no offer data. The publish file has the same records, with status as the only change.
+- **Dry run.** It plans 33 categories and 19 stores and writes nothing.
+- **Drafts stay hidden** after the import: no homepage category tabs, menus or search results.
+- **Publishing.** `--update` with the publish file changes only `status`. Descriptions and category links are kept. No coupons or verification records exist afterwards.
+- **Category tabs.** With the default settings the homepage shows exactly two tabs: Sportswear & Shoes (5 stores) and Electronics (8 stores).
+  - Each card is a profile card with the merchant's own description.
+  - No card shows a count, verification figure or logo.
+  - Every section that needs offers stays hidden.
+- **Categories menu endpoint.** It returns 9 published categories with their published subcategories, in admin order, with no-store caching. Unpublishing a subcategory or a category removes it.
+- **Stores menu and search** return the real published merchants ("n" → New Balance, Newegg, Nike; "seph" → Sephora).
+- **Footer.** The footer's featured-store list is empty until the owner marks stores as featured. The category list is limited to 5, without subcategories.
+
+Two applying steps write 52 records, each with an audit entry, one round trip at a time. Against the remote test cluster this took more than the 30-second default, so those two tests have a 180-second limit. No assertion was relaxed.
+
+**New component tests (`tests/component/layout.test.tsx`).**
+- The Categories menu without preview data loads `/api/nav/categories/`, shows the published tree, and offers "Try again" after an error.
+- The Holidays menu without preview data shows the next 8 calculated dates. For 2027-11-20 the list starts with Thanksgiving (Thu, Nov 25), Black Friday and Cyber Monday.
+
+**Not run, and why.** There is no production browser test of `/api/nav/categories/`. Calling it on `next start` would write a rate-limit record to the development database, so the handler is covered by the integration tests on the test database instead.
+
+**Defect found and fixed (test code only).** One assertion in the new integration file named a collection that does not exist (`verification_records` instead of `coupon_verifications`), so it could not fail. Typecheck caught it. The assertion was corrected, and the file and the full suite were re-run: 10/10 and 364/364.
+
+## Phase 3: owner decisions D-059, final run (2026-12-15, assistant-run, Node.js 24.24.0)
+
+Changes:
+- The default category-tab minimum is now 2.
+- The real-merchant preview follows the production tab rules: admin order, stores by name, 2–8 per tab, and a store linked only to a subcategory also counts for its parent.
+- `?logos=initials` shows the preview with initials only, as production does.
+- The integration test now pins exactly what each import step writes.
+
+Every check below ran on the final code.
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **366/366** (22 files) |
+| Production build | exit 0 |
+| `npx playwright test` (Edge) | **99/99** (dev 78, prod 21), no retries |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code" |
+| `docs/MASTER_PROMPT.md` | unchanged |
+
+**New or changed tests**
+- **Integration (`real-content.test.ts`):**
+  - Step 1 (draft import) returns exactly `created 52, updated 0, skipped 0, storesRecomputed 19, auditEntries 52`.
+  - Step 2 (publish) returns exactly `created 0, updated 52, skipped 0, storesRecomputed 19, auditEntries 52`.
+  - Re-running the publish file changes nothing.
+  - With the default minimum of 2, the homepage shows 7 tabs in admin order, with store counts 5, 8, 3, 3, 2, 2 and 2. Marketplaces and Office Supplies stay hidden.
+- **Unit (`reference-data.test.ts`, 2 new):**
+  - The preview shows the same 7 tabs and counts as production. Best Buy counts for Home Improvement through its Appliances subcategory.
+  - The initials view sends no logo.
+- **Browser (`reference-preview.spec.ts`):**
+  - Checks the exact tab list and that the one-store tabs are absent.
+  - New: the initials view at 1440 and 390 px has no merchant logo image and no horizontal overflow.
+  - New screenshots: `reference-initials-1440.png` and `reference-initials-390.png`.
+
+**Defect found by the browser tests and fixed.** The preview counted a store only under categories it was linked to directly, so it left out the Home Improvement tab that production shows (Best Buy is linked only to Home Improvement › Appliances). Fixed in the dev-only preview data. Production code was already correct, as the integration test shows. Before the fix the browser run was 98/99 (1 failure); after it, 99/99.
+
+**Screenshots** (`docs/screenshots/phase3/`), regenerated in this run:
+- `reference-initials-{1440,390}.png`;
+- `reference-preview-{320,390,768,1024,1440}.png`;
+- `reference-logos-{sportswear-shoes,electronics,beauty,home-furniture,pet-supplies}-1440.png`;
+- `reference-logos-beauty-390.png`;
+- the menu, search and mobile-menu screenshots.
+
+`reference-logos-office-supplies-1440.png` was removed, because that tab no longer qualifies.
+
+## Phase 3: D-060 changes and the reported "Export LogoMark doesn't exist" error (2026-12-15, assistant-run, Node.js 24.24.0)
+
+**Changes (D-060):**
+- How We Verify recheck text: "eligible, independent shoppers", with correct wording for a threshold of 1. The numbers still come from the configured settings.
+- Dev-preview label changed to "Approved wording … hidden in production".
+- Footer trademark line added.
+- Featured-candidates file `data/research/merchant-candidates-featured.json` (not applied).
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **368/368** (22 files) |
+| Production build | exit 0 |
+| `npx playwright test` (Edge) | **100/100** (dev 78, prod 22), no retries |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code" |
+| `docs/MASTER_PROMPT.md` | unchanged |
+
+**New tests**
+- **Unit:** recheck wording for thresholds 3 and 1; configured numbers replace the defaults.
+- **Integration:**
+  - Run too early, the featured file would also change `status`, and its dry run shows that.
+  - After publishing it changes only `featuredOnHome` and `featuredOrder` (8 updated, 8 audit entries).
+  - The footer's featured list is Nike, adidas, Best Buy, Newegg, Walmart.
+  - Featured status alone adds no chips, popular stores, featured merchants, statistics or activity.
+- **Production browser:** the footer shows the tagline, affiliate line, trademark line and current year. It has no legal entity name and no external links.
+
+**"Export LogoMark doesn't exist in target module" (owner's terminal): not a current defect.**
+- `src/components/layout/site-footer.tsx` imports `Logo`, which `logo.tsx` exports. No `.ts`/`.tsx` file references `LogoMark`. The only mention is a test asserting that it is gone.
+- The quoted line (`site-footer.tsx:7`, `import { LogoMark } from "./logo"`) is the file as committed in Phase 2 (`03ce66f`).
+- The error is in the port-3000 dev server's log (`.next/dev/logs/next-development.log`). That log was last written on 2026-12-14 at 20:58. Its timestamps count from server start (18:37), and the error at +02:21 is its last entry, at 20:58.
+- **Cause:** that server recompiled during the D-056 brand change, while `logo.tsx` no longer exported `LogoMark` and the footer still imported it. The server stopped right after, so its terminal still shows that message.
+- Nothing runs on port 3000 now. The review server (port 3001) logged no such error today. Its only errors are Grammarly and LastPass hydration attribute mismatches (`data-gr-ext-installed`, `data-new-gr-c-s-check-loaded`, `data-lastpass-icon-root`, `data-lastpass-icon-for`), as documented earlier.
+- The homepage, `/dev/home/`, `/dev/home/reference/`, `/dev/components/` and a 404 page all return the expected status. Each footer renders the official logo link and the trademark line.
+- **No application code was changed for this.**
+
+## Phase 3: after the owner's publication of the researched merchants (2026-12-15, assistant-run, Node.js 24.24.0)
+
+**Publication (owner-run, approved).** The owner's terminal shows the publish apply with "created 0, updated 52, skipped 0. Audit entries 52. Store stats recomputed: 19.", every row `(status)`. Two later re-runs reported all 52 `unchanged`.
+
+**Read-only database inspection (`worthacent_dev`):**
+- 19 stores and 33 categories, all `published`, matching the approved file: names, websites, domains, descriptions, category links, parents and order.
+- No duplicates. No logo URLs. No featured stores. Statistics all zero.
+- 52 `import.create` and 52 `import.update` audit entries. Every update records only `status` draft → published.
+- 0 coupons, deals, verification records, votes, reviews, submissions, clicks, affiliate links and redirects.
+
+**Real homepage (Edge, 1440 and 390 px).** The 7 tabs in admin order:
+- Sportswear & Shoes 5, Electronics 8, Beauty 3, Home & Furniture 3, Home Improvement 2, Department Stores 2, Pet Supplies 2.
+- Marketplaces and Office Supplies hidden.
+- Cards show initials, website and description, with no counts, verification or links.
+- No menus, search, A–Z or footer store links. No console errors.
+- Screenshots: `docs/screenshots/phase3/home-real-data-{1440,390}.png`.
+
+**Defects found and fixed**
+1. **Production tests passed without the data.** In one run, the `next start` server used by the production tests could not resolve the database host (`querySrv ECONNREFUSED`). The homepage fell back to the hero only (by design), so the tests passed without exercising the published data.
+   - A temporary production server on port 3300 (started and stopped by the assistant) served the 7 tabs on every request.
+   - A rerun connected normally and showed the real problems below.
+   - Each validation run is now checked for this error. Earlier production runs used an empty database, where both cases render the same page, so they were unaffected.
+2. **Five production tests still assumed an empty database.** They now accept either the hero-only page or exactly the "Stores by category" section with the 7 qualifying tabs. Unchanged: no logo images, no counts or verification wording, no links except the logo and the skip link, and only "Show N more" buttons besides the tabs.
+3. **Layout shift (CLS 0.327, target ≤ 0.1)** on the throttled mobile load: the streamed section pushed down a footer that was already painted. Fixed with a loading skeleton that reserves space (D-061). Measured afterwards with the published data:
+
+| Load | CLS | LCP | Before the fix |
+|---|---|---|---|
+| Mobile 390 px, throttled | 0 | 840 ms | CLS 0.327 |
+| Desktop 1440 px | 0 | 132 ms | n/a |
+
+**Final run on the final code**
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **369/369** (22 files; new: the loading-state component test) |
+| Production build | exit 0 |
+| `npx playwright test` (Edge) | **100/100** (dev 78, prod 22), 0 database connection errors |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code" |
+| `docs/MASTER_PROMPT.md` | unchanged |
+
+## Phase 3: closing (2026-12-15)
+
+The owner accepted the final run above (Node.js 24.24.0: 369/369 Vitest, 100/100 Playwright, lint and typecheck clean, build exit 0, audit 0, schema matches) and approved closing Phase 3 (D-062). No code changed after that run; the closing changes are documentation only.
+
+**Secrets check before the checkpoint:** only `.env.example` is tracked; `.gitignore` ignores `.env*` except `.env.example`. A scan of every tracked and untracked, non-ignored file for MongoDB URIs with credentials and `HASH_SECRET` values matched only two unit tests, which use fake values (`u:p@cluster.example.net`, `alice:s3cr3t@cluster0.example.net`) to test configuration parsing and log redaction.
+
+**Deferred (D-062):** comprehensive Lighthouse testing, until the core customer journey exists. The manual instructions above still apply.

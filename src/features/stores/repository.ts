@@ -7,7 +7,12 @@ import { buildStoreSearchKeys, directoryBucket, escapeRegex, normalizeDomain, no
 import { EMPTY_STORE_STATS, storeDocSchema, type StoreDoc } from "@/features/stores/model";
 
 export type NewStore = Pick<StoreDoc, "name" | "slug" | "websiteUrl" | "status"> &
-  Partial<Pick<StoreDoc, "description" | "categoryIds" | "aliases" | "policies" | "seo" | "logoMediaId" | "affiliateLinkId">>;
+  Partial<
+    Pick<
+      StoreDoc,
+      "description" | "categoryIds" | "aliases" | "policies" | "seo" | "logoMediaId" | "logoUrl" | "affiliateLinkId" | "featuredOnHome" | "featuredOrder"
+    >
+  >;
 
 /** Fields safe to send to public pages. */
 const PUBLIC_PROJECTION = {
@@ -16,6 +21,7 @@ const PUBLIC_PROJECTION = {
   slug: 1,
   domain: 1,
   logoMediaId: 1,
+  logoUrl: 1,
   description: 1,
   categoryIds: 1,
   policies: 1,
@@ -43,7 +49,7 @@ export async function createStore(db: Db, input: NewStore, now = new Date()): Pr
       aliases,
       searchKeys: buildStoreSearchKeys(input.name, aliases, domain),
       directoryBucket: directoryBucket(input.name),
-      featuredOnHome: false,
+      featuredOnHome: input.featuredOnHome ?? false,
       stats: { ...EMPTY_STORE_STATS },
       createdAt: now,
       updatedAt: now,
@@ -108,4 +114,13 @@ export async function searchPublishedStoresByPrefix(db: Db, query: string, limit
       delete store.searchKeys;
       return store as PublicStore;
     });
+}
+
+/** Published stores the owner marked "featured on home", in featured order: the footer's "Popular stores" (D-058). */
+export async function listFeaturedPublishedStores(db: Db, limit = 5): Promise<{ name: string; slug: string }[]> {
+  return col(db, "stores")
+    .find({ status: "published", featuredOnHome: true }, { projection: { _id: 0, name: 1, slug: 1 }, hint: "home_featured" })
+    .sort({ featuredOrder: 1, name: 1 })
+    .limit(Math.min(Math.max(limit, 1), 20))
+    .toArray() as Promise<{ name: string; slug: string }[]>;
 }

@@ -2,8 +2,9 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HeaderDesktop } from "@/components/layout/header-desktop";
 import { HeaderMobile } from "@/components/layout/header-mobile";
+import { CategoriesPanel, HolidaysPanel } from "@/components/layout/nav-panels";
 import { FooterGroup } from "@/components/layout/footer-group";
-import { Logo } from "@/components/layout/logo";
+import { BrandLogoImage, Logo } from "@/components/layout/logo";
 import { Dialog } from "@/components/ui/dialog";
 import { SAMPLE_PREVIEW, SAMPLE_PREVIEW_SIGNED_IN } from "@/app/dev/components/_showcase/sample-data";
 import { useState } from "react";
@@ -22,9 +23,34 @@ describe("production navigation (no planned routes)", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("the logo links home with an accessible name", () => {
+  it("the logo links home with one accessible name and the official image", () => {
     render(<Logo />);
-    expect(screen.getByRole("link", { name: "WorthACent home" }).getAttribute("href")).toBe("/");
+    const link = screen.getByRole("link", { name: "WorthACent homepage" });
+    expect(link.getAttribute("href")).toBe("/");
+    const img = link.querySelector("img")!;
+    // Decorative inside the named link: no second announcement.
+    expect(img.getAttribute("alt")).toBe("");
+    expect(img.getAttribute("srcset")).toBe(
+      "/brand/logos/light/logo-400x100.png 400w, /brand/logos/light/logo-600x150.png 600w, /brand/logos/light/logo-1200x300.png 1200w",
+    );
+    expect(img.getAttribute("sizes")).toBe("(min-width: 640px) 168px, 160px");
+    expect([img.getAttribute("width"), img.getAttribute("height")]).toEqual(["400", "100"]);
+    // Above the fold: never lazy.
+    expect(img.getAttribute("loading")).toBe("eager");
+    expect(img.getAttribute("fetchpriority")).toBe("high");
+  });
+
+  it("the footer logo is lazy and the dark variant uses the dark files", () => {
+    const { container } = render(
+      <>
+        <Logo size="footer" />
+        <BrandLogoImage tone="dark" size="footer" />
+      </>,
+    );
+    const [footer, dark] = Array.from(container.querySelectorAll("img"));
+    expect(footer?.getAttribute("loading")).toBe("lazy");
+    expect(footer?.getAttribute("sizes")).toBe("176px");
+    expect(dark?.getAttribute("src")).toBe("/brand/logos/dark/logo-400x100.png");
   });
 });
 
@@ -191,5 +217,41 @@ describe("Phase 2 review changes", () => {
     const trigger = screen.getByRole("button", { name: /Sample User With A Long Display Name/ });
     fireEvent.click(trigger);
     expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
+  });
+});
+
+describe("production menu data (D-058)", () => {
+  it("Categories panel without a preview loads /api/nav/categories/ and shows the published tree", async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ results: [{ name: "Beauty", slug: "beauty", children: [{ name: "Makeup", slug: "makeup" }] }] }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<CategoriesPanel nav={{ includePlanned: true }} />);
+    expect(screen.getByRole("status").textContent).toContain("Loading categories");
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toBe("/api/nav/categories/");
+    expect((await screen.findByRole("link", { name: "Beauty" })).getAttribute("href")).toBe("/category/beauty/");
+    expect(screen.getByRole("link", { name: "Makeup" }).getAttribute("href")).toBe("/category/beauty/makeup/");
+  });
+
+  it("Categories panel offers a retry after an error", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<CategoriesPanel nav={{ includePlanned: true }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("Holidays panel without a preview shows the calculated upcoming dates", () => {
+    vi.useFakeTimers({ now: new Date("2027-11-20T15:00:00Z"), toFake: ["Date"] });
+    try {
+      render(<HolidaysPanel nav={{ includePlanned: true }} />);
+      const links = screen.getAllByRole("link").map((a) => a.textContent);
+      expect(links.slice(0, 3)).toEqual(["ThanksgivingThu, Nov 25", "Black FridayFri, Nov 26", "Cyber MondayMon, Nov 29"]);
+      expect(links.filter((t) => t !== "All holidays")).toHaveLength(8);
+      expect(screen.getByRole("link", { name: /Black Friday/ }).getAttribute("href")).toBe("/holidays/black-friday/");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

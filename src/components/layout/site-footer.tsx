@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import { DIRECTORY_LETTERS, footerGroups, isRouteShown, letterA11yLabel, letterLabel, routeHref, type NavOptions } from "@/config/navigation";
 import { SITE } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { FooterGroup } from "./footer-group";
-import { LogoMark } from "./logo";
+import { FooterRecordLinks } from "./footer-record-links";
+import { Logo } from "./logo";
 import type { NavPreview } from "./types";
 
 async function CopyrightYear() {
@@ -21,14 +23,17 @@ const footerLink = "inline-flex min-h-11 items-center text-sm text-muted-strong 
  *
  * Global footer, Option A (D-029): light #F5F7F8 band. Built only from real
  * content (PHASE2_PROPOSAL §3): groups with no available links are dropped,
- * "Popular stores" and top categories appear only when records are passed in.
- * `preview` is passed ONLY by the development showcase.
+ * "Popular stores" and top categories appear only when their pages exist, from
+ * published records (D-058). `preview` is passed ONLY by the development showcase.
  */
 export function SiteFooter({ preview }: { preview?: NavPreview }) {
   const nav: NavOptions = { includePlanned: preview !== undefined };
   const groups = footerGroups(nav);
   const storeLinks = isRouteShown("store", nav) ? (preview?.stores.slice(0, 5) ?? []) : [];
   const categoryLinks = isRouteShown("category", nav) ? (preview?.categories.slice(0, 5) ?? []) : [];
+  // Production: real records, once the store and category pages exist.
+  const liveStores = !preview && isRouteShown("store", nav);
+  const liveCategories = !preview && isRouteShown("category", nav);
   const lettersShown = isRouteShown("storesLetter", nav);
   const disclosureShown = isRouteShown("affiliateDisclosure", nav);
 
@@ -37,12 +42,7 @@ export function SiteFooter({ preview }: { preview?: NavPreview }) {
       <Container className="py-10">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,16rem)_1fr] lg:gap-12">
           <div>
-            <p className="flex items-center gap-2 text-lg font-semibold text-heading">
-              <LogoMark size={28} />
-              <span>
-                Worth<span className="text-brand-700">ACent</span>
-              </span>
-            </p>
+            <Logo size="footer" />
             <p className="mt-2 text-sm font-medium text-heading">{SITE.tagline}</p>
             <p className="mt-2 text-sm text-muted-strong">{SITE.description}</p>
           </div>
@@ -61,6 +61,16 @@ export function SiteFooter({ preview }: { preview?: NavPreview }) {
                           </li>
                         ))
                       : null}
+                    {g.title === "Stores" && liveStores ? (
+                      <Suspense>
+                        <FooterRecordLinks kind="stores" className={footerLink} />
+                      </Suspense>
+                    ) : null}
+                    {g.title === "Categories" && liveCategories ? (
+                      <Suspense>
+                        <FooterRecordLinks kind="categories" className={footerLink} />
+                      </Suspense>
+                    ) : null}
                     {g.title === "Categories"
                       ? categoryLinks.map((c) => (
                           <li key={c.slug}>
@@ -85,7 +95,9 @@ export function SiteFooter({ preview }: { preview?: NavPreview }) {
         </div>
 
         {lettersShown ? (
-          <nav aria-label="Browse stores by letter" className="mt-8 border-t border-border pt-6">
+          // Hidden on a page that already shows the homepage "Browse stores A–Z" section
+          // (#home-az-title), so the same directory never appears twice in a row (owner, Phase 3 review).
+          <nav aria-label="Browse stores by letter" className="mt-8 border-t border-border pt-6 [body:has(#home-az-title)_&]:hidden">
             <h2 className="text-sm font-semibold text-heading">Browse stores</h2>
             <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 md:flex md:flex-wrap">
               {DIRECTORY_LETTERS.map((l) => (
@@ -116,6 +128,8 @@ export function SiteFooter({ preview }: { preview?: NavPreview }) {
               </>
             ) : null}
           </p>
+          {/* Approved wording (D-060). The legal company name and social links stay hidden until confirmed (D-036). */}
+          <p>All third-party trademarks, logos, and brand names belong to their respective owners.</p>
           <p>
             © <CopyrightYear /> WorthACent
           </p>

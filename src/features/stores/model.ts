@@ -9,6 +9,7 @@ import {
   seoSchema,
   slugSchema,
 } from "@/lib/db/model-helpers";
+import { isApprovedImageUrl } from "@/config/images";
 
 export const DIRECTORY_BUCKET_PATTERN = /^(?:[a-z]|0-9)$/;
 
@@ -56,6 +57,8 @@ export const storeDocSchema = z
     websiteUrl: destinationUrlSchema,
     affiliateLinkId: objectIdSchema.optional(),
     logoMediaId: objectIdSchema.optional(),
+    /** External logo on an owner-approved host only (P3-6, config/images.ts). */
+    logoUrl: destinationUrlSchema.refine((u) => isApprovedImageUrl(u), "logo host is not on the approved image host list").optional(),
     description: z.string().max(5000).optional(),
     categoryIds: z.array(objectIdSchema).max(20),
     aliases: z.array(z.string().trim().min(1).max(120)).max(30),

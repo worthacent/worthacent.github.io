@@ -17,6 +17,11 @@ export const ROUTES = {
   category: { href: "/category/{slug}/", available: false }, // Phase 5
   subcategory: { href: "/category/{slug}/{subcategory}/", available: false }, // Phase 5
   deals: { href: "/deals/", available: false }, // Phase 6
+  deal: { href: "/deal/{slug}/", available: false }, // Phase 6
+  storeReviews: { href: "/store/{slug}/reviews/", available: false }, // Phase 7
+  blog: { href: "/blog/", available: false }, // Phase 8 (D-047)
+  blogPost: { href: "/blog/{slug}/", available: false }, // Phase 8 (D-047)
+  research: { href: "/research/", available: false }, // Phase 8 (D-047)
   holidays: { href: "/holidays/", available: false }, // Phase 6
   holiday: { href: "/holidays/{slug}/", available: false }, // Phase 6
   search: { href: "/search/", available: false }, // Phase 5

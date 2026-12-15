@@ -9,6 +9,7 @@ import {
   type CouponVoteDoc,
 } from "@/features/verification/model";
 import { summarizeVerification, type StoredSummary } from "@/features/verification/rules";
+import { recomputeStoreStats } from "@/features/stores/stats";
 
 /** Records that count as verification (see rules.ts). */
 const TRUSTED_FILTER: Filter<CouponVerificationDoc> = {
@@ -28,6 +29,8 @@ export async function addVerificationRecord(db: Db, input: NewVerification, now 
   const doc = couponVerificationDocSchema.parse({ ...input, _id: new ObjectId(), createdAt: now });
   await col(db, "coupon_verifications").insertOne(doc);
   const summary = await recomputeCouponVerification(db, doc.couponId);
+  // Keeps the store's ordering counters current (homepage, Phase 3).
+  await recomputeStoreStats(db, doc.storeId, now);
   return { id: doc._id, summary };
 }
 

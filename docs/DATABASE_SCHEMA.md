@@ -41,6 +41,8 @@ Indexes:
 - `{status, directoryBucket, name}` for the A–Z directory
 - `{status, categoryIds, "stats.activeCoupons": -1}` for category pages
 - `{status, featuredOnHome, featuredOrder}` for homepage cards
+- `{status, "stats.verifiedCoupons": -1, "stats.lastVerifiedAt": -1}` (`verified_ranking`): homepage "Popular verified stores" candidates (Phase 3, D-052)
+- Phase 3 field: `logoUrl?`, an https URL on an owner-approved image host only (`src/config/images.ts`, empty today). `stats` is recomputed from records by `recomputeStoreStats()` after imports and verification writes; numbers SHOWN on the homepage are computed live at query time (D-052).
 - `searchKeys` (multikey), used by anchored prefix autocomplete
 - text index on `{name, aliases, description}` with weights, for the results page
 
@@ -54,12 +56,14 @@ Indexes: `{parentId, slug}` (u). Subcategory slugs are unique within their paren
 Indexes:
 - `offerId` (u)
 - `{storeId, status, expiresAt}` for the store page listing
-- `{status, featured, "verification.status", expiresAt}` for homepage "Today's best"
+- `{status, featured, "verification.status", expiresAt}` (`home_featured`): designed for homepage "Today's best". **No longer used by the homepage since D-053**; kept until the owner approves removing it
+- `{status, "verification.status", featured: -1, "verification.lastSuccessAt": -1}` (`best_candidates`): homepage featured-coupon candidates, read in index order with no in-memory sort (Phase 3 round 2, D-053)
 - `{storeId, codeNormalized}` for duplicate detection (see rules)
 - `{status, expiresAt}` for the expiry sweep
+- `{status, createdAt: -1}` (`latest_published`): homepage activity, newly published coupons (Phase 3)
 
 ### `deals`
-`publicId` (u), `slug` (u), `storeId`, `categoryIds[]`, `productName`, `title`, `description`, `reasons?`, `images[]` (media refs + alt), `price{originalMinor?, saleMinor?, currency}`, `discountPercent?` (**computed only** when both prices are valid and original > sale), `couponId?`, `destinationUrl`, `affiliateLinkId?`, `labels[]`, `startsAt?`, `expiresAt?`, `status`, `featured`, `submissionId?`, `createdBy`, timestamps.
+`publicId` (u), `slug` (u), `storeId`, `categoryIds[]`, `productName`, `title`, `description`, `reasons?`, `images[]` (`{mediaId?, url?, alt}`: exactly one of `mediaId` or an approved-host `url`, Phase 3), `price{originalMinor?, saleMinor?, currency}`, `discountPercent?` (**computed only** when both prices are valid and original > sale), `couponId?`, `destinationUrl`, `affiliateLinkId?`, `labels[]`, `startsAt?`, `expiresAt?`, `status`, `featured`, `submissionId?`, `createdBy`, timestamps.
 Indexes: `slug` (u), `publicId` (u), `{status, createdAt: -1}`, `{status, storeId, createdAt: -1}`, `{status, categoryIds, createdAt: -1}`, `{status, featured, createdAt: -1}`, `{status, expiresAt}`.
 
 ### `reviews`
@@ -104,6 +108,13 @@ Indexes: `{status, type, createdAt}`, `{submitterId, createdAt: -1}`.
 | `daily_statistics` | `{date, metric, storeId?}` (u). Aggregates used for charts and historical analytics. |
 | `rate_limits` | `_id` = `{key}:{windowStart}`, `count`, `expiresAt` (TTL, ≤24 h). Keys are HMACs only (session, or daily-rotating IP HMAC; D-023). A record past `expiresAt` is ignored in code even before TTL removes it. |
 | auth collections | As defined by the chosen provider |
+
+## Phase 3 additions (D-052)
+- `reviews`: index `{status, createdAt: -1}` (`latest_approved`) for the homepage reviews section.
+- `coupon_votes`: index `{flagged, updatedAt: -1}` (`recent_feedback`) for the activity panel (feedback is labelled "not a verification").
+- `settings` key `homepage`: section thresholds, item limits, activity window, ranking weights, group order and up to 3 pinned offer IDs. Validated by `homepageSettingsSchema`; invalid or missing values fall back to the defaults (D-044).
+- `audit_logs`: imports write `import.create` / `import.update` with actor `import-cli`; coupon codes are never logged.
+- Applied to the development database with `npm run db:init` on 2026-12-14 (indexes created, `stores` and `deals` validators updated; nothing dropped). `db:check`: schema matches code.
 
 ## Duplicate coupon detection
 - **Same store and same normalized code** among coupons that are `published`/`pending` and not expired: blocked on admin create, and flagged as `duplicateOfId` on submissions.

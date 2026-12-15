@@ -26,3 +26,35 @@ export async function listPublishedCategories(db: Db, parentId?: ObjectId): Prom
     .limit(200)
     .toArray();
 }
+
+export type CategoryTreeNode = { name: string; slug: string; children: { name: string; slug: string }[] };
+
+/**
+ * Published top-level categories with their published subcategories, both in
+ * admin-defined order: the Categories menu and footer (D-058). A subcategory
+ * whose parent is not published is never listed.
+ */
+export async function listPublishedCategoryTree(db: Db, opts: { limit?: number; childLimit?: number } = {}): Promise<CategoryTreeNode[]> {
+  const limit = Math.min(Math.max(opts.limit ?? 24, 1), 100);
+  const childLimit = Math.min(Math.max(opts.childLimit ?? 8, 0), 50);
+  const categories = col(db, "categories");
+  const top = await categories
+    .find({ status: "published", parentId: { $exists: false } }, { projection: { name: 1, slug: 1 } })
+    .sort({ order: 1, name: 1 })
+    .limit(limit)
+    .toArray();
+  if (top.length === 0) return [];
+  const children = childLimit === 0 ? [] : await categories
+    .find({ status: "published", parentId: { $in: top.map((c) => c._id) } }, { projection: { name: 1, slug: 1, parentId: 1 } })
+    .sort({ order: 1, name: 1 })
+    .limit(limit * childLimit)
+    .toArray();
+  return top.map((c) => ({
+    name: c.name,
+    slug: c.slug,
+    children: children
+      .filter((k) => k.parentId?.equals(c._id))
+      .slice(0, childLimit)
+      .map((k) => ({ name: k.name, slug: k.slug })),
+  }));
+}

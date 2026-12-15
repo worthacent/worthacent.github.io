@@ -19,6 +19,8 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       { key: { status: 1, directoryBucket: 1, name: 1 }, name: "directory_az" },
       { key: { status: 1, categoryIds: 1, "stats.activeCoupons": -1 }, name: "category_listing" },
       { key: { status: 1, featuredOnHome: 1, featuredOrder: 1 }, name: "home_featured" },
+      // Homepage "Popular verified stores" candidates (Phase 3, D-052).
+      { key: { status: 1, "stats.verifiedCoupons": -1, "stats.lastVerifiedAt": -1 }, name: "verified_ranking" },
       { key: { searchKeys: 1 }, name: "search_prefix" },
       {
         key: { name: "text", aliases: "text", description: "text" },
@@ -38,8 +40,15 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       { key: { offerId: 1 }, name: "offerId_unique", unique: true },
       { key: { storeId: 1, status: 1, expiresAt: 1 }, name: "store_active" },
       { key: { status: 1, featured: 1, "verification.status": 1, expiresAt: 1 }, name: "home_featured" },
+      // Homepage "Today's best coupons" candidates, hinted by queries.ts (owner review §9, D-053):
+      // equality on status and verification status, then the sort (featured, last success),
+      // which also serves the freshness range. Measured: 7,406 documents examined and an
+      // in-memory sort with the older home_featured index.
+      { key: { status: 1, "verification.status": 1, featured: -1, "verification.lastSuccessAt": -1 }, name: "best_candidates" },
       { key: { storeId: 1, codeNormalized: 1 }, name: "duplicate_code", partialFilterExpression: { codeNormalized: { $type: "string" } } },
       { key: { status: 1, expiresAt: 1 }, name: "expiry_sweep" },
+      // Homepage activity: newly published coupons (Phase 3, D-052).
+      { key: { status: 1, createdAt: -1 }, name: "latest_published" },
     ],
     deals: [
       { key: { slug: 1 }, name: "slug_unique", unique: true },
@@ -56,6 +65,8 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       // NOT unique yet: whether a user may write one review per store or more
       // is a moderation-rule decision (O-13).
       { key: { storeId: 1, userId: 1 }, name: "store_user" },
+      // Homepage community reviews: newest approved first (Phase 3, D-052).
+      { key: { status: 1, createdAt: -1 }, name: "latest_approved" },
     ],
     coupon_verifications: [
       { key: { couponId: 1, verifiedAt: -1 }, name: "coupon_history" },
@@ -66,6 +77,8 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       // Duplicate-vote prevention: one vote per voter per coupon.
       { key: { couponId: 1, voterKey: 1 }, name: "coupon_voter_unique", unique: true },
       { key: { couponId: 1, vote: 1, flagged: 1, updatedAt: -1 }, name: "coupon_tally" },
+      // Homepage activity: recent community feedback, labelled as feedback, never as verification (Phase 3, D-052).
+      { key: { flagged: 1, updatedAt: -1 }, name: "recent_feedback" },
     ],
     click_events: [
       { key: { createdAt: 1 }, name: "retention_ttl", expireAfterSeconds: options.clickRetentionDays * 86_400 },

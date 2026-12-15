@@ -1,0 +1,119 @@
+{
+  "about": "Offer research for the owner's review (D-058). NOT an import file: the import tool does not read this format. Every offer is Not verified and Unpublished. 'read_from_official_page' offers were read on the merchant's own page on the date checked; 'unconfirmed_leads' were seen only in search-engine result text and were NOT confirmed on the merchant's page. No code, discount or date below was guessed; a field the source did not state is null.",
+  "date_checked": "2026-12-15",
+  "read_from_official_page": [
+    {
+      "merchant": "Best Buy",
+      "title": "Gift-Ready Deals: Save up to 50% on select gifts",
+      "code": null,
+      "discount": "Up to 50% off select gifts",
+      "terms": "Limited quantities. No rainchecks. Exclusions apply.",
+      "expiration": "2026-12-17 11:59 p.m. CT (as stated on the page)",
+      "source_url": "https://www.bestbuy.com/top-deals",
+      "date_checked": "2026-12-15",
+      "verification_status": "Not verified",
+      "publication": "Unpublished",
+      "notes": "Sale, no code needed. Individual product prices were not recorded."
+    },
+    {
+      "merchant": "Best Buy",
+      "title": "$25 bonus reward with purchase of $500 or more",
+      "code": null,
+      "discount": "$25 bonus reward (reward certificate, not a price reduction)",
+      "terms": "Qualifying purchase of $500 or more; other terms not read in full.",
+      "expiration": null,
+      "source_url": "https://www.bestbuy.com/top-deals",
+      "date_checked": "2026-12-15",
+      "verification_status": "Not verified",
+      "publication": "Unpublished",
+      "notes": "End date not separately stated on the page; membership requirement not confirmed."
+    },
+    {
+      "merchant": "PUMA",
+      "title": "50% off select styles",
+      "code": null,
+      "discount": "50% off select styles",
+      "terms": "As published on PUMA's sale terms page.",
+      "expiration": "2026-12-15 3:00 a.m. ET (ENDED)",
+      "source_url": "https://us.puma.com/us/en/puma/sale-terms-and-conditions",
+      "date_checked": "2026-12-15",
+      "verification_status": "Not verified",
+      "publication": "Unpublished",
+      "notes": "Valid 3:00 a.m. ET 2026-12-10 through 3:00 a.m. ET 2026-12-15. Expired: do not publish."
+    },
+    {
+      "merchant": "PUMA",
+      "title": "20% off for email or SMS sign-up",
+      "code": null,
+      "discount": "20% off",
+      "terms": "Unique one-time code sent on sign-up (no public code). Excludes new releases, NITRO, select Soccer, Running, Basketball and Motorsport styles, clearance and licensed jerseys. Cannot be combined with other offers.",
+      "expiration": null,
+      "source_url": "https://us.puma.com/us/en/puma/sale-terms-and-conditions",
+      "date_checked": "2026-12-15",
+      "verification_status": "Not verified",
+      "publication": "Unpublished",
+      "notes": "Sign-up offer; no code can be published."
+    },
+    {
+      "merchant": "Under Armour",
+      "title": "Military and first responder discount",
+      "code": null,
+      "discount": "20% off",
+      "terms": "Verification with ID.me. Cannot be combined with other promotional codes, sitewide promotions or gift card purchases.",
+      "expiration": null,
+      "source_url": "https://www.underarmour.com/en-us/t/troop-id-instructions.html",
+      "date_checked": "2026-12-15",
+      "verification_status": "Not verified",
+      "publication": "Unpublished",
+      "notes": "Eligibility-based program, not a public code. The same page describes a 20% teacher and educator discount."
+    },
+    {
+      "merchant": "Under Armour",
+      "title": "The Holiday Countdown Event: up to 50% off thousands of gifts",
+      "code": null,
+      "discount": "Up to 50% off",
+      "terms": "Banner states \"No code needed.\" Other terms not shown.",
+      "expiration": null,
+      "source_url": "https://www.underarmour.com/en-us/t/troop-id-instructions.html",
+      "date_checked": "2026-12-15",
+      "verification_status": "Not verified",
+      "publication": "Unpublished",
+      "notes": "Site banner; dates not stated."
+    }
+  ],
+  "no_current_offer_found": [
+    { "merchant": "Nike", "source_url": "https://www.nike.com/help/a/promo-code-terms", "finding": "General promo-code terms only (codes typically expire three months after issue; not valid on SNKRS or past orders). No current public offer on the page." },
+    { "merchant": "Target", "source_url": "https://www.target.com/l/target-circle-week/sale/-/N-7196oZ5tdv0", "finding": "Page states \"Target Circle Deal Days has ended.\"" },
+    { "merchant": "Newegg", "source_url": "https://promotions.newegg.com/neemail/latestlp/index-landing-p.html", "finding": "Landing page terms are dated 04/27/2022: expired." },
+    { "merchant": "eBay", "source_url": "https://www.ebay.com/deals", "finding": "Seller listings only; no eBay-issued promotion on the page." }
+  ],
+  "could_not_read": [
+    { "merchant": "Sephora", "source_url": "https://www.sephora.com/beauty/beauty-offers", "result": "HTTP 403" },
+    { "merchant": "New Balance", "source_url": "https://www.newbalance.com/faqs/pricing-promotions/", "result": "HTTP 403" },
+    { "merchant": "adidas", "source_url": "https://www.adidas.com/us/promotions", "result": "HTTP 403" },
+    { "merchant": "Lenovo", "source_url": "https://www.lenovo.com/us/en/d/deals/lenovo-coupon-codes/", "result": "HTTP 403" },
+    { "merchant": "Staples", "source_url": "https://www.staples.com/sbd/cre/coupons", "result": "HTTP 403" },
+    { "merchant": "The Home Depot", "source_url": "https://www.homedepot.com/SpecialBuy/SpecialBuyOfTheDay", "result": "HTTP 403" },
+    { "merchant": "B&H Photo", "source_url": "https://www.bhphotovideo.com/deals-promotions-coupons", "result": "HTTP 403" },
+    { "merchant": "eBay (coupons page)", "source_url": "https://www.ebay.com/b/eBay-Coupons/bn_7109765183", "result": "HTTP 403" },
+    { "merchant": "Chewy", "source_url": "https://www.chewy.com/b/autoship-save-15682", "result": "HTTP 429" },
+    { "merchant": "Wayfair", "source_url": "https://www.wayfair.com/daily-sales", "result": "HTTP 429" },
+    { "merchant": "Walmart", "source_url": "https://www.walmart.com/shop/deals/holiday-ready", "result": "CAPTCHA (not bypassed)" },
+    { "merchant": "HP", "source_url": "https://www.hp.com/us-en/shop/cv/coupons-promo", "result": "Timed out twice" },
+    { "merchant": "Ulta Beauty", "source_url": "https://www.ulta.com/promotion/all", "result": "HTTP 200 but script-only page; no offer text readable" }
+  ],
+  "unconfirmed_leads": {
+    "warning": "Seen only in search-engine result text, NOT on the merchant's page. Never publish or mark Verified from this list. Each must be checked on the official page (in a browser) before it is entered.",
+    "items": [
+      { "merchant": "HP", "as_reported": "Code HOLIDAY25, 25% off select products, Dec 13-19, 2026", "check_at": "https://www.hp.com/us-en/shop/cv/coupons-promo" },
+      { "merchant": "Sephora", "as_reported": "Code GIFTNOW, free same-day delivery for Beauty Insider members, ends 12/24 at 12 p.m. PT", "check_at": "https://www.sephora.com/beauty/beauty-offers" },
+      { "merchant": "eBay", "as_reported": "Code SHOPGIFTS20, 20% off select fashion and tech, ends 12/20 PT", "check_at": "https://www.ebay.com/b/eBay-Coupons/bn_7109765183" },
+      { "merchant": "Staples", "as_reported": "Print code 81531, 60% off custom holiday cards and more, expires 12/19/26", "check_at": "https://www.staples.com/sbd/cre/coupons" },
+      { "merchant": "Ulta Beauty", "as_reported": "Big Holiday Beauty Sale, up to 40% off, Dec 1-24", "check_at": "https://www.ulta.com/promotion/all" },
+      { "merchant": "New Balance", "as_reported": "Holiday sale, up to 40% off select styles, Nov 19 - Dec 28, 2026", "check_at": "https://www.newbalance.com/faqs/pricing-promotions/" },
+      { "merchant": "Chewy", "as_reported": "35% off first Autoship order (maximum $20)", "check_at": "https://www.chewy.com/b/autoship-save-15682" },
+      { "merchant": "Lenovo", "as_reported": "Up to $100 off for email sign-up", "check_at": "https://www.lenovo.com/us/en/d/deals/lenovo-coupon-codes/" },
+      { "merchant": "Wayfair", "as_reported": "Promo-code policy terms (no specific offer)", "check_at": "https://www.wayfair.com/coupon-codes-policy" }
+    ]
+  }
+}

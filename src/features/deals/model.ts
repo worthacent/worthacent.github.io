@@ -10,6 +10,7 @@ import {
   slugSchema,
   userRefSchema,
 } from "@/lib/db/model-helpers";
+import { isApprovedImageUrl } from "@/config/images";
 
 /**
  * Discount percentage, only when both prices are known and the sale price is
@@ -22,6 +23,20 @@ export function computeDiscountPercent(originalMinor?: number, saleMinor?: numbe
   if (originalMinor <= 0 || saleMinor < 0 || saleMinor >= originalMinor) return undefined;
   return Math.floor(((originalMinor - saleMinor) / originalMinor) * 100);
 }
+
+/**
+ * A deal image: a stored media item (O-7, later) OR an https URL on an
+ * owner-approved host (P3-6, config/images.ts). Exactly one of the two. Alt text
+ * is required and describes the product.
+ */
+export const dealImageSchema = z
+  .object({
+    mediaId: objectIdSchema.optional(),
+    url: destinationUrlSchema.refine((u) => isApprovedImageUrl(u), "image host is not on the approved image host list").optional(),
+    alt: z.string().trim().min(1).max(200),
+  })
+  .strict()
+  .refine((i) => (i.mediaId === undefined) !== (i.url === undefined), { message: "set exactly one of mediaId or url" });
 
 export const dealPriceSchema = z
   .object({
@@ -42,9 +57,7 @@ export const dealDocSchema = z
     title: z.string().trim().min(1).max(150),
     description: z.string().max(5000).optional(),
     reasons: z.string().max(2000).optional(),
-    images: z
-      .array(z.object({ mediaId: objectIdSchema, alt: z.string().min(1).max(200) }).strict())
-      .max(10),
+    images: z.array(dealImageSchema).max(10),
     price: dealPriceSchema.optional(),
     discountPercent: z.number().int().min(1).max(99).optional(),
     couponId: objectIdSchema.optional(),

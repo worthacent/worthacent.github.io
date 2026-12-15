@@ -14,7 +14,11 @@
     "db:check": "tsx --conditions=react-server scripts/db-check.ts",
     "db:init": "tsx --conditions=react-server scripts/db-init.ts",
     "test:component": "node scripts/vitest.mjs run --project component",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "data:import": "tsx --conditions=react-server scripts/data-import.ts",
+    "data:recompute-stats": "tsx --conditions=react-server scripts/data-recompute-stats.ts",
+    "data:home-settings": "tsx --conditions=react-server scripts/data-home-settings.ts",
+    "bench:home": "tsx --conditions=react-server scripts/bench-home.ts"
   },
   "dependencies": {
     "lucide-react": "1.91.0",

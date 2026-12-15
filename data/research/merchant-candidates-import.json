@@ -1,0 +1,531 @@
+{
+  "categories": [
+    {
+      "name": "Sportswear & Shoes",
+      "slug": "sportswear-shoes",
+      "parent_slug": "",
+      "order": "0",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Sneakers",
+      "slug": "sneakers",
+      "parent_slug": "sportswear-shoes",
+      "order": "0",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Running",
+      "slug": "running",
+      "parent_slug": "sportswear-shoes",
+      "order": "10",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Activewear",
+      "slug": "activewear",
+      "parent_slug": "sportswear-shoes",
+      "order": "20",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Sports Equipment",
+      "slug": "sports-equipment",
+      "parent_slug": "sportswear-shoes",
+      "order": "30",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Electronics",
+      "slug": "electronics",
+      "parent_slug": "",
+      "order": "10",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Computers & Laptops",
+      "slug": "computers-laptops",
+      "parent_slug": "electronics",
+      "order": "0",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Cameras & Photography",
+      "slug": "cameras-photography",
+      "parent_slug": "electronics",
+      "order": "10",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Headphones & Audio",
+      "slug": "headphones-audio",
+      "parent_slug": "electronics",
+      "order": "20",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Printers & Ink",
+      "slug": "printers-ink",
+      "parent_slug": "electronics",
+      "order": "30",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Computer Components",
+      "slug": "computer-components",
+      "parent_slug": "electronics",
+      "order": "40",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Beauty",
+      "slug": "beauty",
+      "parent_slug": "",
+      "order": "20",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Makeup",
+      "slug": "makeup",
+      "parent_slug": "beauty",
+      "order": "0",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Skincare",
+      "slug": "skincare",
+      "parent_slug": "beauty",
+      "order": "10",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Fragrance",
+      "slug": "fragrance",
+      "parent_slug": "beauty",
+      "order": "20",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Hair Care",
+      "slug": "hair-care",
+      "parent_slug": "beauty",
+      "order": "30",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Home & Furniture",
+      "slug": "home-furniture",
+      "parent_slug": "",
+      "order": "30",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Furniture",
+      "slug": "furniture",
+      "parent_slug": "home-furniture",
+      "order": "0",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Home Decor",
+      "slug": "home-decor",
+      "parent_slug": "home-furniture",
+      "order": "10",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Kitchen & Dining",
+      "slug": "kitchen-dining",
+      "parent_slug": "home-furniture",
+      "order": "20",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Home Improvement",
+      "slug": "home-improvement",
+      "parent_slug": "",
+      "order": "40",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Tools",
+      "slug": "tools",
+      "parent_slug": "home-improvement",
+      "order": "0",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Appliances",
+      "slug": "appliances",
+      "parent_slug": "home-improvement",
+      "order": "10",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Garden & Outdoor",
+      "slug": "garden-outdoor",
+      "parent_slug": "home-improvement",
+      "order": "20",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Department Stores",
+      "slug": "department-stores",
+      "parent_slug": "",
+      "order": "50",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Marketplaces",
+      "slug": "marketplaces",
+      "parent_slug": "",
+      "order": "60",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Pet Supplies",
+      "slug": "pet-supplies",
+      "parent_slug": "",
+      "order": "70",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Dog Supplies",
+      "slug": "dog-supplies",
+      "parent_slug": "pet-supplies",
+      "order": "0",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Cat Supplies",
+      "slug": "cat-supplies",
+      "parent_slug": "pet-supplies",
+      "order": "10",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Office Supplies",
+      "slug": "office-supplies",
+      "parent_slug": "",
+      "order": "80",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Office Furniture",
+      "slug": "office-furniture",
+      "parent_slug": "office-supplies",
+      "order": "0",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Ink & Toner",
+      "slug": "ink-toner",
+      "parent_slug": "office-supplies",
+      "order": "10",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    },
+    {
+      "name": "Paper & Notebooks",
+      "slug": "paper-notebooks",
+      "parent_slug": "office-supplies",
+      "order": "20",
+      "status": "draft",
+      "description": "",
+      "icon": ""
+    }
+  ],
+  "stores": [
+    {
+      "name": "Nike",
+      "slug": "nike",
+      "website_url": "https://www.nike.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "sportswear-shoes|sportswear-shoes/sneakers|sportswear-shoes/running|sportswear-shoes/activewear|sportswear-shoes/sports-equipment",
+      "description": "Athletic footwear, apparel and equipment for running, training, basketball and other sports.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "adidas",
+      "slug": "adidas",
+      "website_url": "https://www.adidas.com/us",
+      "status": "draft",
+      "aliases": "Adidas",
+      "category_slugs": "sportswear-shoes|sportswear-shoes/sneakers|sportswear-shoes/running|sportswear-shoes/activewear|sportswear-shoes/sports-equipment",
+      "description": "Sports footwear, apparel and accessories, including running, soccer and lifestyle sneakers.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "PUMA",
+      "slug": "puma",
+      "website_url": "https://us.puma.com/",
+      "status": "draft",
+      "aliases": "Puma",
+      "category_slugs": "sportswear-shoes|sportswear-shoes/sneakers|sportswear-shoes/activewear",
+      "description": "Sports and lifestyle footwear, apparel and accessories.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Under Armour",
+      "slug": "under-armour",
+      "website_url": "https://www.underarmour.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "sportswear-shoes|sportswear-shoes/activewear|sportswear-shoes/running",
+      "description": "Performance apparel, footwear and accessories for training and sports.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "New Balance",
+      "slug": "new-balance",
+      "website_url": "https://www.newbalance.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "sportswear-shoes|sportswear-shoes/sneakers|sportswear-shoes/running",
+      "description": "Athletic footwear and apparel, including running and lifestyle shoes.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Walmart",
+      "slug": "walmart",
+      "website_url": "https://www.walmart.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "department-stores|electronics|home-furniture|pet-supplies",
+      "description": "Retailer selling groceries, household goods, electronics, clothing, toys and more, online and in stores.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Target",
+      "slug": "target",
+      "website_url": "https://www.target.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "department-stores|home-furniture|beauty|electronics",
+      "description": "Retailer selling home goods, clothing, beauty products, electronics, groceries and more, online and in stores.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "eBay",
+      "slug": "ebay",
+      "website_url": "https://www.ebay.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "marketplaces",
+      "description": "Online marketplace where individual and business sellers list new and used items, at auction or at a fixed price.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Best Buy",
+      "slug": "best-buy",
+      "website_url": "https://www.bestbuy.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "electronics|electronics/computers-laptops|electronics/headphones-audio|home-improvement/appliances",
+      "description": "Consumer electronics retailer selling computers, TVs, phones, appliances, video games and smart-home products.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "HP",
+      "slug": "hp",
+      "website_url": "https://www.hp.com/us-en/shop/",
+      "status": "draft",
+      "aliases": "HP Store",
+      "category_slugs": "electronics|electronics/computers-laptops|electronics/printers-ink",
+      "description": "HP's online store for HP laptops, desktops, printers, ink and accessories.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Lenovo",
+      "slug": "lenovo",
+      "website_url": "https://www.lenovo.com/us/en/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "electronics|electronics/computers-laptops",
+      "description": "Lenovo's online store for laptops, desktops, tablets, monitors and accessories.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Newegg",
+      "slug": "newegg",
+      "website_url": "https://www.newegg.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "electronics|electronics/computer-components|electronics/computers-laptops",
+      "description": "Online retailer of computer hardware, components, peripherals and consumer electronics.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "B&H Photo",
+      "slug": "bh-photo",
+      "website_url": "https://www.bhphotovideo.com/",
+      "status": "draft",
+      "aliases": "B&H|B&H Photo Video",
+      "category_slugs": "electronics|electronics/cameras-photography|electronics/headphones-audio|electronics/computers-laptops",
+      "description": "New York retailer of cameras, photo and video equipment, audio gear and computers.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Sephora",
+      "slug": "sephora",
+      "website_url": "https://www.sephora.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "beauty|beauty/makeup|beauty/skincare|beauty/fragrance|beauty/hair-care",
+      "description": "Beauty retailer selling makeup, skincare, fragrance and hair care from many brands.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Ulta Beauty",
+      "slug": "ulta-beauty",
+      "website_url": "https://www.ulta.com/",
+      "status": "draft",
+      "aliases": "Ulta",
+      "category_slugs": "beauty|beauty/makeup|beauty/skincare|beauty/fragrance|beauty/hair-care",
+      "description": "Beauty retailer selling cosmetics, skincare, fragrance and hair care, with salon services in its stores.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Wayfair",
+      "slug": "wayfair",
+      "website_url": "https://www.wayfair.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "home-furniture|home-furniture/furniture|home-furniture/home-decor|home-furniture/kitchen-dining",
+      "description": "Online retailer of furniture, home decor, housewares and home improvement products.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "The Home Depot",
+      "slug": "the-home-depot",
+      "website_url": "https://www.homedepot.com/",
+      "status": "draft",
+      "aliases": "Home Depot",
+      "category_slugs": "home-improvement|home-improvement/tools|home-improvement/appliances|home-improvement/garden-outdoor",
+      "description": "Home improvement retailer selling tools, building materials, appliances and garden supplies.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Chewy",
+      "slug": "chewy",
+      "website_url": "https://www.chewy.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "pet-supplies|pet-supplies/dog-supplies|pet-supplies/cat-supplies",
+      "description": "Online retailer of pet food, supplies and pharmacy products for dogs, cats and other pets.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    },
+    {
+      "name": "Staples",
+      "slug": "staples",
+      "website_url": "https://www.staples.com/",
+      "status": "draft",
+      "aliases": "",
+      "category_slugs": "office-supplies|office-supplies/office-furniture|office-supplies/ink-toner|office-supplies/paper-notebooks|electronics",
+      "description": "Office supply retailer selling office products, furniture, technology and print services.",
+      "featured_on_home": "false",
+      "featured_order": "",
+      "logo_url": ""
+    }
+  ]
+}

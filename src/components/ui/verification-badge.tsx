@@ -4,7 +4,8 @@ import { Badge, type BadgeTone } from "./badge";
 
 const STATES: Record<DisplayVerificationState, { tone: BadgeTone; text: string; Icon: typeof BadgeCheck }> = {
   verified: { tone: "verified", text: "Verified", Icon: BadgeCheck },
-  stale: { tone: "neutral", text: "Verification out of date", Icon: Clock },
+  // Amber = outdated verification (owner, Phase 3 review).
+  stale: { tone: "featured", text: "Verification out of date", Icon: Clock },
   unverified: { tone: "neutral", text: "Not verified yet", Icon: CircleHelp },
   failed: { tone: "danger", text: "Failed verification", Icon: CircleX },
   expired: { tone: "danger", text: "Expired", Icon: Clock },

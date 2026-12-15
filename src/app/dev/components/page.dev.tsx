@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { BrandLogoImage, Logo } from "@/components/layout/logo";
 import { Alert } from "@/components/ui/alert";
 import { AnchorTabs } from "@/components/ui/anchor-tabs";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,7 @@ const COLORS = [
 
 const SECTIONS = [
   { id: "header", label: "Header" },
+  { id: "brand", label: "Brand" },
   { id: "colors", label: "Colors" },
   { id: "type", label: "Typography" },
   { id: "buttons", label: "Buttons" },
@@ -101,6 +103,23 @@ export default function ComponentShowcase() {
               <SiteHeader preview={SAMPLE_PREVIEW_SIGNED_IN} sticky={false} />
             </div>
             <div className="h-80" aria-hidden="true" />
+          </Section>
+
+          <Section id="brand" title="Brand">
+            <p className="mb-4 max-w-2xl text-sm text-muted-strong">
+              Official logo from the supplied brand pack (raster PNG, 4:1). <code>Logo</code> links to the homepage and is used by
+              every header, menu and footer; <code>BrandLogoImage</code> is the image alone.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <figure className="rounded-card border border-border bg-white p-6">
+                <Logo size="footer" priority={false} />
+                <figcaption className="mt-3 text-sm text-muted-strong">Light backgrounds (logos/light)</figcaption>
+              </figure>
+              <figure className="rounded-card bg-[#011a39] p-6">
+                <BrandLogoImage size="footer" tone="dark" />
+                <figcaption className="mt-3 text-sm text-white">Dark backgrounds (logos/dark)</figcaption>
+              </figure>
+            </div>
           </Section>
 
           <Section id="colors" title="Colors">

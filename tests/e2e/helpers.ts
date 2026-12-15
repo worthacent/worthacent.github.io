@@ -2,7 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
 export const WIDTHS = [320, 390, 768, 1024, 1440] as const;
-export const SHOTS = "docs/screenshots/phase2";
+/** Phase 2 screenshots stay as committed; later runs write to the current phase folder. */
+export const SHOTS = "docs/screenshots/phase3";
 export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** WCAG 2.x A/AA axe scan. Returns violations so the caller can assert and the report can list them. */

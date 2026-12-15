@@ -68,7 +68,7 @@ export function HeaderMobile({ nav, preview }: { nav: NavOptions; preview?: NavP
             <div className="flex h-full flex-col">
               <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
                 <span onClickCapture={closeMenu}>
-                  <Logo />
+                  <Logo priority={false} />
                 </span>
                 <button
                   type="button"

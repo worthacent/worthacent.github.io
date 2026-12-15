@@ -1,0 +1,318 @@
+{
+  "categories": [
+    {
+      "name": "Sportswear & Shoes",
+      "slug": "sportswear-shoes",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Sneakers",
+      "slug": "sneakers",
+      "parent_slug": "sportswear-shoes",
+      "status": "published"
+    },
+    {
+      "name": "Running",
+      "slug": "running",
+      "parent_slug": "sportswear-shoes",
+      "status": "published"
+    },
+    {
+      "name": "Activewear",
+      "slug": "activewear",
+      "parent_slug": "sportswear-shoes",
+      "status": "published"
+    },
+    {
+      "name": "Sports Equipment",
+      "slug": "sports-equipment",
+      "parent_slug": "sportswear-shoes",
+      "status": "published"
+    },
+    {
+      "name": "Electronics",
+      "slug": "electronics",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Computers & Laptops",
+      "slug": "computers-laptops",
+      "parent_slug": "electronics",
+      "status": "published"
+    },
+    {
+      "name": "Cameras & Photography",
+      "slug": "cameras-photography",
+      "parent_slug": "electronics",
+      "status": "published"
+    },
+    {
+      "name": "Headphones & Audio",
+      "slug": "headphones-audio",
+      "parent_slug": "electronics",
+      "status": "published"
+    },
+    {
+      "name": "Printers & Ink",
+      "slug": "printers-ink",
+      "parent_slug": "electronics",
+      "status": "published"
+    },
+    {
+      "name": "Computer Components",
+      "slug": "computer-components",
+      "parent_slug": "electronics",
+      "status": "published"
+    },
+    {
+      "name": "Beauty",
+      "slug": "beauty",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Makeup",
+      "slug": "makeup",
+      "parent_slug": "beauty",
+      "status": "published"
+    },
+    {
+      "name": "Skincare",
+      "slug": "skincare",
+      "parent_slug": "beauty",
+      "status": "published"
+    },
+    {
+      "name": "Fragrance",
+      "slug": "fragrance",
+      "parent_slug": "beauty",
+      "status": "published"
+    },
+    {
+      "name": "Hair Care",
+      "slug": "hair-care",
+      "parent_slug": "beauty",
+      "status": "published"
+    },
+    {
+      "name": "Home & Furniture",
+      "slug": "home-furniture",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Furniture",
+      "slug": "furniture",
+      "parent_slug": "home-furniture",
+      "status": "published"
+    },
+    {
+      "name": "Home Decor",
+      "slug": "home-decor",
+      "parent_slug": "home-furniture",
+      "status": "published"
+    },
+    {
+      "name": "Kitchen & Dining",
+      "slug": "kitchen-dining",
+      "parent_slug": "home-furniture",
+      "status": "published"
+    },
+    {
+      "name": "Home Improvement",
+      "slug": "home-improvement",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Tools",
+      "slug": "tools",
+      "parent_slug": "home-improvement",
+      "status": "published"
+    },
+    {
+      "name": "Appliances",
+      "slug": "appliances",
+      "parent_slug": "home-improvement",
+      "status": "published"
+    },
+    {
+      "name": "Garden & Outdoor",
+      "slug": "garden-outdoor",
+      "parent_slug": "home-improvement",
+      "status": "published"
+    },
+    {
+      "name": "Department Stores",
+      "slug": "department-stores",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Marketplaces",
+      "slug": "marketplaces",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Pet Supplies",
+      "slug": "pet-supplies",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Dog Supplies",
+      "slug": "dog-supplies",
+      "parent_slug": "pet-supplies",
+      "status": "published"
+    },
+    {
+      "name": "Cat Supplies",
+      "slug": "cat-supplies",
+      "parent_slug": "pet-supplies",
+      "status": "published"
+    },
+    {
+      "name": "Office Supplies",
+      "slug": "office-supplies",
+      "parent_slug": "",
+      "status": "published"
+    },
+    {
+      "name": "Office Furniture",
+      "slug": "office-furniture",
+      "parent_slug": "office-supplies",
+      "status": "published"
+    },
+    {
+      "name": "Ink & Toner",
+      "slug": "ink-toner",
+      "parent_slug": "office-supplies",
+      "status": "published"
+    },
+    {
+      "name": "Paper & Notebooks",
+      "slug": "paper-notebooks",
+      "parent_slug": "office-supplies",
+      "status": "published"
+    }
+  ],
+  "stores": [
+    {
+      "name": "Nike",
+      "slug": "nike",
+      "website_url": "https://www.nike.com/",
+      "status": "published"
+    },
+    {
+      "name": "adidas",
+      "slug": "adidas",
+      "website_url": "https://www.adidas.com/us",
+      "status": "published"
+    },
+    {
+      "name": "PUMA",
+      "slug": "puma",
+      "website_url": "https://us.puma.com/",
+      "status": "published"
+    },
+    {
+      "name": "Under Armour",
+      "slug": "under-armour",
+      "website_url": "https://www.underarmour.com/",
+      "status": "published"
+    },
+    {
+      "name": "New Balance",
+      "slug": "new-balance",
+      "website_url": "https://www.newbalance.com/",
+      "status": "published"
+    },
+    {
+      "name": "Walmart",
+      "slug": "walmart",
+      "website_url": "https://www.walmart.com/",
+      "status": "published"
+    },
+    {
+      "name": "Target",
+      "slug": "target",
+      "website_url": "https://www.target.com/",
+      "status": "published"
+    },
+    {
+      "name": "eBay",
+      "slug": "ebay",
+      "website_url": "https://www.ebay.com/",
+      "status": "published"
+    },
+    {
+      "name": "Best Buy",
+      "slug": "best-buy",
+      "website_url": "https://www.bestbuy.com/",
+      "status": "published"
+    },
+    {
+      "name": "HP",
+      "slug": "hp",
+      "website_url": "https://www.hp.com/us-en/shop/",
+      "status": "published"
+    },
+    {
+      "name": "Lenovo",
+      "slug": "lenovo",
+      "website_url": "https://www.lenovo.com/us/en/",
+      "status": "published"
+    },
+    {
+      "name": "Newegg",
+      "slug": "newegg",
+      "website_url": "https://www.newegg.com/",
+      "status": "published"
+    },
+    {
+      "name": "B&H Photo",
+      "slug": "bh-photo",
+      "website_url": "https://www.bhphotovideo.com/",
+      "status": "published"
+    },
+    {
+      "name": "Sephora",
+      "slug": "sephora",
+      "website_url": "https://www.sephora.com/",
+      "status": "published"
+    },
+    {
+      "name": "Ulta Beauty",
+      "slug": "ulta-beauty",
+      "website_url": "https://www.ulta.com/",
+      "status": "published"
+    },
+    {
+      "name": "Wayfair",
+      "slug": "wayfair",
+      "website_url": "https://www.wayfair.com/",
+      "status": "published"
+    },
+    {
+      "name": "The Home Depot",
+      "slug": "the-home-depot",
+      "website_url": "https://www.homedepot.com/",
+      "status": "published"
+    },
+    {
+      "name": "Chewy",
+      "slug": "chewy",
+      "website_url": "https://www.chewy.com/",
+      "status": "published"
+    },
+    {
+      "name": "Staples",
+      "slug": "staples",
+      "website_url": "https://www.staples.com/",
+      "status": "published"
+    }
+  ]
+}

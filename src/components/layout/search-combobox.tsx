@@ -52,7 +52,8 @@ export function SearchCombobox({
   onClose,
   className,
 }: {
-  variant?: "desktop" | "mobile";
+  /** "hero": the large homepage search with a Find Codes button (Phase 3). */
+  variant?: "desktop" | "mobile" | "hero";
   includePlanned?: boolean;
   sampleStores?: NavStore[];
   autoFocus?: boolean;
@@ -114,6 +115,7 @@ export function SearchCombobox({
   }, [query, sampleStores]);
 
   const mobile = variant === "mobile";
+  const hero = variant === "hero";
   // In the full-screen mobile search the results area is always visible.
   const showList = (open || mobile) && query.length > 0 && (status === "done" || status === "error" || status === "loading");
 
@@ -121,6 +123,13 @@ export function SearchCombobox({
     setOpen(false);
     onNavigate?.();
     router.push(href);
+  };
+
+  /** Enter and Find Codes: the highlighted suggestion, else the search page (once it exists), else the top suggestion. */
+  const submit = () => {
+    const target = options[active] ?? (searchPage && value.trim() ? options.at(-1) : options[0]);
+    if (target) go(target.href);
+    else setOpen(true);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -132,8 +141,7 @@ export function SearchCombobox({
       setActive((i) => (i + delta + options.length) % options.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const target = options[active] ?? (searchPage && value.trim() ? options.at(-1) : options[0]);
-      if (target) go(target.href);
+      submit();
     } else if (e.key === "Escape") {
       if (showList) {
         e.preventDefault();
@@ -161,15 +169,18 @@ export function SearchCombobox({
     <form
       role="search"
       aria-label="Stores"
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
       className={cn("relative", mobile && "flex h-full min-h-0 flex-col p-4", className)}
     >
       <div className="flex items-center gap-2">
-      <div className="relative flex-1">
+      <div className="relative min-w-0 flex-1">
         <label htmlFor={`${baseId}-input`} className="sr-only">
           Search stores
         </label>
-        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted" />
+        <Search aria-hidden="true" className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted", hero ? "left-3 size-5 sm:left-4 sm:size-6" : "left-3 size-5")} />
         <input
           ref={inputRef}
           id={`${baseId}-input`}
@@ -194,7 +205,10 @@ export function SearchCombobox({
           onBlur={() => window.setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
           className={cn(
-            "h-11 w-full rounded-control border border-border-control bg-bg-alt pr-11 pl-10 text-base text-body placeholder:text-muted-strong",
+            "w-full rounded-control border border-border-control bg-bg-alt text-base text-body placeholder:text-muted-strong",
+            // Room for the clear button only while there is text, so the placeholder is never clipped (320px).
+            value ? "pr-11" : "pr-3",
+            hero ? "h-14 bg-white pl-10 sm:pl-13 sm:text-lg" : "h-11 pl-10",
             "focus:border-brand-700 focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-brand-500",
             "[&::-webkit-search-cancel-button]:appearance-none",
           )}
@@ -214,6 +228,16 @@ export function SearchCombobox({
           </button>
         ) : null}
       </div>
+      {hero ? (
+        <button
+          type="submit"
+          className="inline-flex h-14 min-w-14 shrink-0 items-center justify-center rounded-control bg-brand-700 px-4 text-base font-semibold text-white hover:bg-brand-900 min-[360px]:px-5 sm:px-7"
+        >
+          {/* Below 360px the label is visually replaced by an icon; the accessible name stays "Find Codes". */}
+          <Search aria-hidden="true" className="size-6 min-[360px]:hidden" />
+          <span className="max-[359px]:sr-only">Find Codes</span>
+        </button>
+      ) : null}
       {mobile && onClose ? (
         <button
           type="button"

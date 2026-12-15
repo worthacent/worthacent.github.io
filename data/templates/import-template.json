@@ -1,0 +1,74 @@
+{
+  "categories": [
+    {
+      "name": "",
+      "slug": "",
+      "parent_slug": "",
+      "order": "",
+      "status": "",
+      "description": "",
+      "icon": ""
+    }
+  ],
+  "stores": [
+    {
+      "name": "",
+      "slug": "",
+      "website_url": "",
+      "status": "",
+      "aliases": "",
+      "category_slugs": "",
+      "description": "",
+      "featured_on_home": "",
+      "featured_order": "",
+      "logo_url": ""
+    }
+  ],
+  "coupons": [
+    {
+      "offer_id": "",
+      "store_slug": "",
+      "title": "",
+      "offer_type": "",
+      "code": "",
+      "discount_percent": "",
+      "discount_amount": "",
+      "currency": "",
+      "min_spend": "",
+      "description": "",
+      "restrictions": "",
+      "eligibility": "",
+      "products": "",
+      "applies_to": "",
+      "stacking": "",
+      "destination_url": "",
+      "starts_at": "",
+      "expires_at": "",
+      "status": "",
+      "featured": "",
+      "staff_pick": ""
+    }
+  ],
+  "deals": [
+    {
+      "slug": "",
+      "store_slug": "",
+      "title": "",
+      "product_name": "",
+      "destination_url": "",
+      "price_original": "",
+      "price_sale": "",
+      "currency": "",
+      "description": "",
+      "reasons": "",
+      "image_url": "",
+      "image_alt": "",
+      "labels": "",
+      "category_slugs": "",
+      "starts_at": "",
+      "expires_at": "",
+      "status": "",
+      "featured": ""
+    }
+  ]
+}

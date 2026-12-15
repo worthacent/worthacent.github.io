@@ -64,14 +64,41 @@ Legend:
 - [x] **Owner's final visual approval** of Phase 2, including the five refinements and mobile search (D-043)
 - [ ] Pending wording in D-036 (entity name, trademark line)
 - [x] Local git checkpoint for Phase 2, requested by the owner 2026-12-14. Not pushed or deployed
-## Phase 3 — Homepage  ·  first `'use cache'` usage (D-019). **Proposal APPROVED 2026-12-12 (D-044 to D-048). **IN PROGRESS from 2026-12-14** (Phase 2 gate passed). H1 approved by the owner: "Find Coupon Codes, Promo Codes & Shopping Deals".**
-- [ ] Import tool, CSV and JSON, with templates (D-045)
-- [ ] Settings, indexes, store-stats recompute, section queries, configurable ranking
-- [ ] All §8 sections as production components, gated by data thresholds (D-044) and route availability
-- [ ] Development-only full homepage preview with labeled synthetic fixtures (D-046)
-- [ ] How We Verify draft text presented for approval (P3-5)
-- [ ] Descriptive H1 (D-048), metadata, JSON-LD
-- [ ] Report: full-page desktop and mobile screenshots, functionality tests, accessibility, Lighthouse, database validation
+## Phase 3 — Homepage  ·  first `'use cache'` usage (D-019). **Proposal APPROVED 2026-12-12 (D-044 to D-048). Started 2026-12-14. **COMPLETE 2026-12-15 (D-062): approved by the owner; local checkpoint created.** H1 approved by the owner: "Find Coupon Codes, Promo Codes & Shopping Deals".**
+- [x] Import tool, CSV and JSON, with templates (D-045): `npm run data:import`, `data/templates/`, `docs/IMPORT_GUIDE.md`
+- [x] Settings, indexes, store-stats recompute, section queries, configurable ranking (D-052); indexes applied to the dev database
+- [x] All §8 sections as production components, gated by data thresholds (D-044) and route availability
+- [x] Development-only full homepage preview with labeled synthetic fixtures (D-046): `/dev/home/`, `/dev/home/?state=empty`
+- [x] How We Verify draft text presented for approval (P3-5)
+- [x] Descriptive H1 (D-048), metadata; JSON-LD implemented but off until the canonical host is decided
+- [x] Report: screenshots (`docs/screenshots/phase3/`), tests, accessibility, performance, database validation. Lighthouse: manual owner run (D-043)
+- [x] **Owner review round 2 (D-053):** approved metadata (canonical and JSON-LD at launch only), status colours, mobile initial counts with Show more, footer A–Z hidden on the homepage, single fixture catalogue, How We Verify revision 2 (awaiting approval), query and index improvements measured on an isolated benchmark database, 320px search fix. Node 24.24.0: 289/289 Vitest, 69/69 Playwright, build, audit 0, schema matches
+- [x] **Merchant branding and affiliate research (D-054):** research report, image asset register and draft merchant import files (not imported). 0 logos and 0 product photos implemented, because permission is not confirmed
+- [x] **Real reference data preview (D-055):** `/dev/home/reference/` with 19 real merchants, 33 real categories, computed US holidays in the Holidays menu, and 13 checked logos (dev only). Research files updated (not imported). Node 24.24.0: 313/313 Vitest, 78/78 Playwright, build, audit 0, schema matches
+- [x] **Official brand assets (D-056):** the supplied logo replaces the temporary ¢ mark and wordmark in every header, the mobile menu, the footer, the 404 and error pages, the previews and the showcase (`Logo`, `src/config/brand.ts`). Official favicons (ICO and PNG 16–256), Apple touch icons (180 primary), the default 1200×630 sharing image (Open Graph and X) and the 512×512 Organization logo configuration. `app/icon.svg` and the default create-next-app SVGs removed. No manifest or PWA. Node 24.24.0: 323/323 Vitest, 96/96 Playwright, build, audit 0, schema matches
+- [x] **Wide merchant logos and consistency (D-057):** `MerchantLogo wide`; PUMA, Sephora, Wayfair and Staples added to the dev-only preview (17 logos; production 0); Lenovo and Newegg pending; reference data consistent across menus, search, footer and sections; holiday ordering tested 2026–2050 and the 2027 calendar pinned. Node 24.24.0: 351/351 Vitest, 98/98 Playwright, build, audit 0, schema matches
+- [x] **Real website content (D-058):**
+  - **Homepage category tabs:** read published stores. Stores without offers show factual profile cards.
+  - **Categories menu:** database-backed endpoint `/api/nav/categories/`.
+  - **Holidays menu:** calculated calendar.
+  - **Footer:** links from published records.
+  - **Hide-until-built** kept throughout.
+  - **Data:** publish file and offer research (`docs/OFFER_RESEARCH.md`), Not verified and Unpublished.
+  - **Docs:** publishing workflow in `IMPORT_GUIDE.md`, and completion audit baseline `docs/PROJECT_COMPLETION_AUDIT.md`.
+  - **Node 24.24.0:** 364/364 Vitest, 98/98 Playwright, build, audit 0, schema matches.
+- [x] **Owner decisions (D-059):** category-tab minimum 2 (configurable); canonical `https://worthacent.com/`; initials in production until logo rights are confirmed; researched offers unpublished and never verified without qualifying evidence; legal details hidden. Preview aligned with the production tab rules; `?logos=initials`. Node 24.24.0: 366/366 Vitest, 99/99 Playwright, build, audit 0, schema matches
+- [x] **Owner decisions (D-060):** How We Verify revision 2 approved with corrections (eligible, independent shoppers; configured numbers), still hidden until its processes exist; footer trademark line; 8 featured candidates prepared, not applied. Node 24.24.0: 368/368 Vitest, 100/100 Playwright, build, audit 0, schema matches
+- [x] **Owner draft-import dry run** on `worthacent_dev`: 33 categories and 19 stores to create, 52 valid, no errors, nothing written (2026-12-15)
+- [x] **Owner approved applying the draft import** to `worthacent_dev` (33 categories, 19 stores, drafts only), 2026-12-15. The owner runs it. Publishing and the featured file are not approved
+- [x] **Draft import applied by the owner** to `worthacent_dev`, 2026-12-15 17:51 PKT (12:51 UTC): created 52, audit entries 52. Two later re-runs skipped all 52. Read-only inspection: 19 stores and 33 categories, all draft, match the approved file, no duplicates, no coupons, deals or verification records
+- [x] **Publish dry run by the owner** (approved), 2026-12-15 18:12 PKT: 33 categories and 19 stores `update (status)`, 0 create, 0 errors, nothing written
+- [x] **Owner approved applying the publication** in `worthacent_dev` (status only), 2026-12-15. The owner runs it
+- [x] **Publication applied by the owner** (52 status-only updates, 52 audit entries). Read-only inspection: all 52 published, matching the approved file. Real homepage shows 7 category tabs with profile cards
+- [x] **Layout-shift fix (D-061):** homepage loading skeleton; CLS 0.327 → 0 with published data. Production tests updated for the published-data state. Node 24.24.0: 369/369 Vitest, 100/100 Playwright, build, audit 0, schema matches
+- [x] **Owner's final approval (D-062)**, 2026-12-15. Local Phase 3 checkpoint created; not pushed or deployed
+- [~] Featured-store file: **deferred** until genuine offers are available (D-062)
+- [~] Manual Lighthouse run: **deferred** until the core customer journey exists (D-062)
+- Noncritical limitations carried forward: listed in D-062
 ## Phase 4 — Store pages and coupons  ·  G-6 to G-10, Q-5, Q-6. Set `TRUSTED_PROXY_HOPS` only after ARCHITECTURE §12
 ## Phase 5 — Directory and search
 ## Phase 6 — Deals and seasonal pages

@@ -1,0 +1,68 @@
+{
+  "stores": [
+    {
+      "name": "Nike",
+      "slug": "nike",
+      "website_url": "https://www.nike.com/",
+      "status": "published",
+      "featured_on_home": "true",
+      "featured_order": "10"
+    },
+    {
+      "name": "adidas",
+      "slug": "adidas",
+      "website_url": "https://www.adidas.com/us",
+      "status": "published",
+      "featured_on_home": "true",
+      "featured_order": "20"
+    },
+    {
+      "name": "Best Buy",
+      "slug": "best-buy",
+      "website_url": "https://www.bestbuy.com/",
+      "status": "published",
+      "featured_on_home": "true",
+      "featured_order": "30"
+    },
+    {
+      "name": "Newegg",
+      "slug": "newegg",
+      "website_url": "https://www.newegg.com/",
+      "status": "published",
+      "featured_on_home": "true",
+      "featured_order": "40"
+    },
+    {
+      "name": "Walmart",
+      "slug": "walmart",
+      "website_url": "https://www.walmart.com/",
+      "status": "published",
+      "featured_on_home": "true",
+      "featured_order": "50"
+    },
+    {
+      "name": "Ulta Beauty",
+      "slug": "ulta-beauty",
+      "website_url": "https://www.ulta.com/",
+      "status": "published",
+      "featured_on_home": "true",
+      "featured_order": "60"
+    },
+    {
+      "name": "Chewy",
+      "slug": "chewy",
+      "website_url": "https://www.chewy.com/",
+      "status": "published",
+      "featured_on_home": "true",
+      "featured_order": "70"
+    },
+    {
+      "name": "Wayfair",
+      "slug": "wayfair",
+      "website_url": "https://www.wayfair.com/",
+      "status": "published",
+      "featured_on_home": "true",
+      "featured_order": "80"
+    }
+  ]
+}

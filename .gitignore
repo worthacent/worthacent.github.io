@@ -15,6 +15,8 @@
 
 # next.js
 /.next/
+# separate dev build folder used by the browser tests (next.config.ts)
+/.next-e2e/
 /out/
 
 # production
@@ -47,3 +49,4 @@ next-env.d.ts
 
 # Owner's local duplicate of docs/screenshots/ (D-051)
 /docs/screenshots.zip
+/docs/screenshots/*.zip

@@ -1,0 +1,335 @@
+# WorthACent: Project Completion Audit
+
+**Date:** 2026-12-15. **Type:** read-only audit. No application code, database content or `MASTER_PROMPT.md` was changed to produce it.
+
+**Compared against:** `docs/MASTER_PROMPT.md` (§1–§38), `docs/PROJECT_REQUIREMENTS.md`, `docs/DECISIONS.md` (D-001 to D-058) and `docs/DEVELOPMENT_PROGRESS.md`. These were checked against the actual source tree (`src/`, 10,503 lines in `.ts`/`.tsx`), `scripts/`, `tests/` (4,711 lines) and the build output.
+
+**Repository state at audit time:**
+- Phases 1 and 2 are committed locally (`85c3e69`, `03ce66f`), not pushed.
+- All Phase 3 work, D-044 to D-058, is uncommitted and awaiting owner approval.
+
+## Baseline and update rule
+
+This report is the **development progress baseline of 2026-12-15**, adopted by the owner. After each phase the owner approves, it is updated with the **same phase weights and evidence rules** (§2), so progress is measured consistently. Each update reports four measures separately:
+
+| Measure | Baseline (2026-12-15) | What it means |
+|---|---|---|
+| Overall development completion | ≈ 30% | Effort-weighted implementation, including tested backend work not yet visible |
+| Working customer-facing functionality | ≈ 3% | What a shopper can actually use on the production build today: the homepage hero, logo and footer. Data sections show only once real records are published. |
+| Production readiness | ≈ 5% | Whether the site could launch: data, pages, legal, indexing, hosting, backups |
+| Remaining launch blockers | 11 groups (§9) | Items that must be resolved before launch |
+
+### Update 1: Phase 3 closed (2026-12-15, D-062)
+
+Same weights and evidence rules. Changes since the baseline: Phase 3 approved and committed locally; 19 stores and 33 categories published in `worthacent_dev` by the owner; How We Verify revision 2 and the footer wording approved (How We Verify still hidden); the homepage loading state fixed CLS (D-061). Featured stores and Lighthouse are deferred (D-062).
+
+| Measure | Baseline | After Phase 3 | Why it changed |
+|---|---|---|---|
+| Overall development completion | ≈ 30% | **≈ 30%** (29.3 → 30.0) | Phase 2 98 → 100%, Phase 3 85 → 92%. The rest of Phase 3 depends on later phases (guides, verified data) |
+| Working customer-facing functionality | ≈ 3% | **≈ 4%** | The homepage shows real published merchants in 7 category tabs. Shoppers still cannot open a store, see an offer or reach a merchant |
+| Production readiness | ≈ 5% | **≈ 5%** | The content is published in the development database only. No hosting, legal pages, indexing or production data |
+| Remaining launch blockers | 11 groups | **10 groups** | Blocker 9 (pending Phase 3 approvals) is resolved; blocker 2 is reduced to genuine offers |
+
+## 1. Summary
+
+| Measure | Result |
+|---|---|
+| **Overall project completion (effort-weighted implementation)** | **≈ 30%** |
+| **Production deployment readiness** | **≈ 5%** |
+| Frontend | ≈ 22% |
+| Backend | ≈ 20% |
+| Database | ≈ 50% |
+| Functional features | ≈ 12% |
+| Admin dashboard | ≈ 5% |
+| SEO, AEO and GEO | ≈ 15% |
+| Security and privacy | ≈ 35% |
+| Testing and quality assurance | ≈ 30% |
+
+**What a visitor can use in production today:** only the homepage.
+- The hero and H1 are static.
+- Data sections appear only when real published records meet their thresholds.
+- The development database holds no published merchant records, because the owner has not applied an import. So production currently shows the hero, header logo and footer only.
+- Search, menus, A–Z and footer store links are built but hidden, because their destination pages do not exist (hide-until-built, D-032).
+
+**Implementation progress is not production readiness.** About 30% of the build effort is done, but almost nothing a shopper needs to use the site exists yet:
+- store pages;
+- the coupon reveal flow;
+- affiliate redirects;
+- accounts;
+- an admin area;
+- legal pages;
+- deployment.
+
+## 2. Weighting methodology
+
+1. **Effort weights.** Each of the 12 development phases in MASTER_PROMPT §33 has an effort weight (percentage of total project effort). The weight reflects how many screens, server endpoints, data flows, security surfaces and test cases the phase needs, not its position in the list.
+   - Authentication with community features and administration are the largest, because each needs many forms, authorization rules and moderation states.
+   - Foundation is smaller, because it is mostly configuration and schema.
+2. **Evidence-based completion.** Each phase gets a completion percentage from the requirement table in §5:
+   - files that exist and are connected;
+   - tests that exercise them;
+   - whether the feature works against the database end to end.
+3. **What earns credit.**
+   - Placeholder interfaces, synthetic dev-preview data and features that only exist in `/dev/*` pages earn **no** completion credit.
+   - Backend pieces with tests, but no route or interface, earn partial credit in proportion to their share of the feature.
+   - Hidden production components earn credit only for the part that is built and tested.
+4. **Overall percentage** = Σ (phase weight × phase completion).
+5. **Category percentages** (frontend, backend and so on) are computed separately. Each re-weights the same evidence by the share of that layer's work in the whole project. For example, frontend counts every public, account and admin screen the project needs.
+6. **Production readiness** is scored separately. It asks whether a shopper could use the live site, and needs: real published data, store pages, legal pages, indexing decisions, hosting, backups and post-deployment tests.
+7. Requirements in MASTER_PROMPT §34 (advanced features) and the unapproved coupon health score (O-12) are **excluded from the denominator** (deferred beyond launch).
+
+Percentages are rounded estimates with roughly ±3 points of judgement. They are not measurements.
+
+## 3. Completion by phase
+
+| Phase | Weight | Completion | Weighted | Evidence summary |
+|---|---|---|---|---|
+| 1. Foundation | 6% | 100% | 6.0 | Committed and owner-approved. 14 collections with validators and indexes, `db:init`/`db:check`, env validation, repositories, rate limiting. |
+| 2. Branding and global layout | 6% | 100% | 6.0 | Committed and approved (D-043). Official brand assets (D-056) and footer wording (D-060) approved; committed with Phase 3. |
+| 3. Homepage | 9% | 92% | 8.3 | Approved and committed (D-062). Real merchants published; category tabs live. How We Verify approved but hidden. Guides depend on Phase 8. Lighthouse deferred. No genuine offers yet. |
+| 4. Merchant pages and coupons | 14% | 12% | 1.7 | Backend only: coupon and offer-ID lookups, vote and verification repositories, click-event repository, URL validation, homepage coupon card. **No** `/store/[slug]/` route, reveal modal, two-tab flow or redirect route. |
+| 5. Directory and search | 8% | 22% | 1.8 | Autocomplete API and combobox fully tested. Letter and category-tree APIs tested. **No** directory, A–Z, category or search-results pages. |
+| 6. Deals and seasonal pages | 7% | 10% | 0.7 | Deal model, `createDeal`, homepage deal cards, holiday calendar. **No** deals directory, deal pages, holiday pages or special-discount pages. |
+| 7. Authentication and community | 15% | 3% | 0.5 | Review and submission models only. No users collection, auth provider (O-4), forms or moderation. |
+| 8. Administration | 16% | 9% | 1.4 | CLI substitutes only: import tool (`data:import`), homepage settings (`data:home-settings`), audit-log append. **No** admin UI, roles or authorization. |
+| 9. Verification and analytics | 6% | 30% | 1.8 | Verification rules and records, vote storage, stats recompute, activity query and UI (gated). No vote endpoint, verification workflow or historical analytics. |
+| 10. SEO and optimization | 5% | 20% | 1.0 | Metadata, OG/Twitter, Organization/WebSite JSON-LD (off until launch), noindex, indexes and caching. **No** robots.txt, sitemaps, canonical tags on dynamic pages or Lighthouse run. |
+| 11. Final testing | 4% | 15% | 0.6 | Automated infrastructure and 364 + 98 tests exist for the built features. The final cross-browser, security and performance phase has not started. |
+| 12. Deployment | 4% | 5% | 0.2 | Production build passes on Node 24.24.0 and HSTS is configured. Hosting (O-8), backups, domain and SSL not started. |
+| **Total** | **100%** | | **≈ 30.0 → 30%** (baseline 29.3) | |
+
+## 4. Category percentages
+
+| Category | Completion | Basis |
+|---|---|---|
+| Frontend | ≈ 22% | **Done:** design system, 30+ UI primitives, header, mobile navigation, footer, homepage, 404 and error pages. **Not started:** store page, directory, A–Z, category, search results, deals, deal, holiday, special pages; auth pages; user dashboard; submission and review forms; legal pages; blog and research; the whole admin UI. |
+| Backend | ≈ 20% | **Built:** 4 public GET endpoints (search, letter, categories, plus the homepage server loaders), import CLI, stats recompute, settings. **Missing:** reveal and redirect, votes API, submissions, reviews, auth, admin mutations, sitemaps, cache invalidation hooks. |
+| Database | ≈ 50% | 14 of about 23 planned collections, with validators, named indexes and drift checks. Deferred to their phases: users, auth, saved items, notifications, media, articles, authors, SEO metadata, daily statistics. Repositories cover create and read; update, delete and moderation paths are missing. **No real records applied.** |
+| Functional features | ≈ 12% | End-to-end working against a database: homepage sections, autocomplete, nav APIs, import and publish workflow. Most §10–§20 features are absent. |
+| Admin dashboard | ≈ 5% | No `/admin/` routes. Only CLI equivalents for bulk import, homepage settings and audit append. |
+| SEO, AEO and GEO | ≈ 15% | Correct indexing posture (noindex pre-launch), home metadata, brand identity JSON-LD, semantic headings, affiliate line. Missing: robots.txt, sitemaps, canonicals, breadcrumbs JSON-LD, Offer and ItemList markup, FAQ and answer-first content, methodology page, author pages. |
+| Security and privacy | ≈ 35% | **Strong where built:** security headers, HMAC-only IP rate limiting with trusted-proxy parsing, Zod validation, safe errors, URL validation, no raw IP stored, audit logs. **Missing:** CSP, authentication and sessions, CSRF, password policy, upload validation, open-redirect route tests, privacy policy and consent. |
+| Testing and QA | ≈ 30% | Mature infrastructure: Vitest unit, component and integration on an isolated `*_test` database; Playwright on Edge in dev and prod; axe accessibility checks. Coverage is complete for what exists, but most features (and their tests) do not exist yet. Lighthouse not run. |
+| Production deployment readiness | ≈ 5% | Build passes on the target Node LTS and the noindex guard is in place. Nothing else from §31 / Phase 12 is done. |
+
+## 5. Requirement table
+
+**Status key:**
+- **FIT:** fully implemented and tested.
+- **AWA:** implemented but awaiting approval.
+- **PART:** partially implemented.
+- **UI:** UI only.
+- **BE:** backend only.
+- **DEV:** development sample data only.
+- **NS:** not started.
+- **DEF:** deferred beyond initial launch.
+
+### Phase 1: Foundation
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R1 | Next.js 16 App Router, TS strict, Tailwind 4, ESLint, `src/` structure | 100 | FIT | `package.json`, `tsconfig.json`, `eslint.config.mjs`, `next.config.ts` | Remove the temporary Vitest launcher workaround (D-027) when upstream is fixed | none | lint, typecheck and build pass on Node 24 |
+| R2 | MongoDB connection and validated environment | 100 | FIT | `src/lib/db/client.ts`, `src/lib/env.ts`, `.env.example` | none | O-8 for the production URI | client reused; secrets never logged |
+| R3 | Collections, `$jsonSchema` validators, indexes, `db:init`/`db:check` | 100 | FIT | `src/lib/db/{collections,validators,indexes,init}.ts`, `scripts/db-init.ts`, `scripts/db-check.ts` | Add the 9 deferred collections in their phases | Phases 7–10 | `db:check` reports "Schema matches code" (passed 2026-12-15) |
+| R4 | Repositories for all collections | 55 | BE | `src/features/*/repository.ts` | Update, delete and moderation paths; reviews, submissions and affiliate repositories | Phases 4, 7, 8 | Every collection has tested CRUD guarded by authorization |
+
+### Phase 2: Branding and global layout
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R5 | Design system and UI primitives | 100 | FIT | `src/app/globals.css`, `src/components/ui/*`, `docs/DESIGN_SYSTEM.md` | none | none | Showcase renders; axe clean |
+| R6 | Official brand assets (logo, favicons, OG image) | 95 | AWA | `src/config/brand.ts`, `src/components/layout/logo.tsx`, `public/brand/` | Owner approval and commit | Phase 3 approval | Head tags verified on `next start` (done) |
+| R7 | Desktop header (Stores, Categories, Deals, Holidays, search, account, Submit +) | 90 | AWA | `src/components/layout/header-desktop.tsx`, `nav-panels.tsx` | Becomes visible as Phases 4–7 create destinations. Account and Submit need auth. | Phases 4–7 | All menus show real data with no dead links |
+| R8 | Mobile navigation and full-screen search | 100 | FIT | `src/components/layout/header-mobile.tsx` | none | none | Approved D-043; responsive tests pass |
+| R9 | Footer (Option A) with real store and category links | 90 | AWA | `src/components/layout/site-footer.tsx`, `footer-record-links.tsx`, `src/features/navigation/footer-data.ts` | Legal links once the pages exist; D-036 wording | R69, O-16 | Footer shows only links to existing pages |
+| R10 | Central navigation config and hide-until-built | 100 | FIT | `src/config/navigation.ts` | Flip `available` as each page ships | each phase | No production link to a missing route (tested) |
+
+### Phase 3: Homepage
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R11 | Search-first hero and H1 | 85 | AWA | `src/components/home/hero.tsx`, `src/app/(site)/page.tsx` | Search box appears once store pages exist | R24 | Hero search returns published stores |
+| R12 | Website statistics band | 80 | AWA | `src/components/home/stats-band.tsx`, `src/features/home/view.ts` | Needs real verified data to pass thresholds | R54, real data | Shows only computed, real figures |
+| R13 | Popular verified stores | 80 | AWA | `store-card.tsx`, `src/features/home/queries.ts` | Real verified offers | R54, data | Only stores with trusted verification |
+| R14 | Today's best coupons (no codes on cards) | 80 | AWA | `coupon-card.tsx`, `queries.ts` | Real offers; card links need store pages | R24, R27 | Codes never sent to the client (tested) |
+| R15 | Stores by category tabs (profile cards, D-058) | 95 | FIT | `category-tabs.tsx`, `queries.ts` `loadCategories` | Owner applies and publishes the data | owner approval | Two tabs appear with the default thresholds (integration-tested) |
+| R16 | Hottest picks and latest deals | 75 | AWA | `deal-card.tsx`, `product-visual.tsx`, `queries.ts` | Real deals; deal pages | R35, R36 | Only published, unexpired deals |
+| R17 | Community reviews section | 55 | PART | `review-card.tsx`, `queries.ts` (section 9) | No way to create reviews yet | R43 | Shows only moderated real reviews |
+| R18 | How We Verify section | 70 | AWA | `src/config/how-we-verify.ts` (`HOW_WE_VERIFY_APPROVED = false`) | Owner approval of revision 2 text | owner | Approved text shown; links to the methodology page |
+| R19 | Shopping guides and research | 15 | UI | `guide-card.tsx`; `loadHomeData` returns `guides: []` | Articles and authors CMS | R49 | Shows real published articles only |
+| R20 | Browse stores A–Z section | 70 | AWA | `sections.tsx`, `/api/nav/stores/` | Letter pages | R33 | Every letter links to a real page |
+| R21 | Caching, query budget, performance | 75 | AWA | `src/features/home/cached.ts`, indexes, `scripts/bench-home.ts` | Manual Lighthouse run (D-043) | owner | LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 measured |
+| R22 | Bulk import tool (CSV and JSON, dry run, update, audit) | 95 | FIT | `src/features/import/*`, `scripts/data-import.ts`, `docs/IMPORT_GUIDE.md` | An admin UI equivalent (R52) | none | Dry run writes nothing; apply audited (tested) |
+| R23 | Real merchant and category data | 75 | FIT | `data/research/merchant-candidates-*.json`, `docs/MERCHANT_AFFILIATE_RESEARCH.md` | Owner dry run, apply and publish; logos 0 in production (rights) | owner; image rights | 19 merchants and 33 categories published in the database |
+| R23a | Dev previews with synthetic and reference data | n/a | DEV | `src/app/dev/home/*`, `src/app/dev/components/*` | none (excluded from the build) | none | Never compiled into production (tested) |
+
+### Phase 4: Merchant pages and coupons
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R24 | Dynamic store route `/store/[slug]/` | 10 | BE | `findPublishedStoreBySlug` in `src/features/stores/repository.ts` | The page, metadata, 404 handling and caching | R23 | Published store renders; drafts return 404 |
+| R25 | Merchant sidebar (§10) | 0 | NS | none | Everything | R24 | Matches §10 with real data only |
+| R26 | Coupon cards and filtering on store pages | 15 | UI | `src/components/home/coupon-card.tsx` | Filters (codes and deals, verified), store-page layout | R24 | Filters work server-side and are not indexed |
+| R27 | Reveal flow: two tabs, `?offer=` modal, canonical | 8 | BE | `findActiveCouponByOfferId` in `src/features/coupons/repository.ts`, `components/ui/dialog.tsx` | Modal, two-tab gesture, popup-blocker fallback, canonical | R24, R29 | §12 behaviour verified in Playwright |
+| R28 | Manual copy with confirmation and fallback | 0 | NS | none | Everything | R27 | No auto-copy; "Code copied to clipboard." shown |
+| R29 | Affiliate redirect with click logging | 15 | BE | `src/features/clicks/repository.ts`, `src/lib/security/url.ts`, `src/features/affiliates/model.ts` | Redirect route; destination only from the database; retention job | O-9 | No open redirect; click ≠ redemption |
+| R30 | Guest "Did it work?" voting | 35 | BE | `recordCouponVote`, `src/features/verification/vote-rate-limit.ts` | API route and UI | R24 | Rate-limited, deduplicated, no raw IP (repository tested) |
+
+### Phase 5: Directory and search
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R31 | Search autocomplete (API and combobox) | 90 | FIT | `src/app/api/search/stores/route.ts`, `search-combobox.tsx`, `public-api.ts` | Becomes visible once store pages exist | R24 | Rate-limited; published only (tested) |
+| R32 | Search results page | 10 | BE | `search_text` index in `src/lib/db/indexes.ts` | Page, pagination, noindex | R24 | Internal search pages noindexed |
+| R33 | Store directory and A–Z letter pages | 15 | BE | `/api/nav/stores/`, `listPublishedStoresByBucket` | Pages, pagination, metadata | R24 | Each letter page lists published stores |
+| R34 | Category and subcategory pages | 15 | BE | `/api/nav/categories/`, `listPublishedCategoryTree` | Pages, filters, metadata | R24 | Two-level tree; drafts hidden (tested) |
+
+### Phase 6: Deals and seasonal pages
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R35 | Deals directory and filtering | 10 | PART | `src/features/deals/{model,repository}.ts`, `deal-card.tsx` | Page, filters, pagination | O-7 (images) | Only live deals; filters not indexed |
+| R36 | Individual deal pages | 0 | NS | none | Everything | R35 | Product markup only for a genuine product |
+| R37 | Holiday and seasonal pages | 15 | PART | `src/features/holidays/calendar.ts` (tested 2026–2050) | Pages and content model | R23 | Pages only with real content |
+| R38 | Special discount pages (student, military and so on) | 0 | NS | none | Everything | content decisions | Only real programmes listed |
+
+### Phase 7: Authentication and community
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R39 | Authentication (sign-up, sign-in, reset, sessions) | 0 | NS | none (no users collection) | Everything | O-4, O-6 | Secure cookies, hashing, rate limits |
+| R40 | User dashboard and saved items | 0 | NS | none | Everything | R39 | Private and noindexed |
+| R41 | Submit a Coupon form | 5 | BE | `src/features/submissions/model.ts` | Form, validation, API, moderation queue | R39, O-5, O-13 | Fields per §18; pending until approved |
+| R42 | Submit a Hot Deal form | 5 | BE | same | Form, image upload | O-7, O-14 | Required fields as decided |
+| R43 | Reviews (write, display, moderate) | 10 | PART | `src/features/reviews/model.ts`, homepage review query | Form, store-page display, moderation | R39, O-13 | No fake ratings; AggregateRating only when eligible |
+| R44 | Moderation workflow | 5 | BE | submissions model status fields | Queue, actions, audit | R45 | 8-step workflow per §18 |
+
+### Phase 8: Administration
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R45 | Admin shell, roles and authorization | 0 | NS | none | Everything | R39 | Server-enforced RBAC; noindex |
+| R46 | Store, coupon, deal and category management | 8 | BE | `create*` repository functions, import `--update` | CRUD UI, cache invalidation (`updateTag("home")`) | R45 | Edits audited and visible immediately |
+| R47 | Review and user management | 0 | NS | none | Everything | R39, R45 | |
+| R48 | Affiliate management | 5 | BE | `src/features/affiliates/model.ts` | UI, link rules | O-9 | No unapproved tracking links |
+| R49 | Content management (articles, authors) | 0 | NS | none | Collections, editor, public pages | R45 | Genuine authors only |
+| R50 | Homepage management | 40 | BE | `src/features/home/settings.ts`, `scripts/data-home-settings.ts` | Admin UI | R45 | Thresholds editable in admin |
+| R51 | SEO settings | 0 | NS | none | Everything | R45 | |
+| R52 | Bulk imports in admin | 70 | BE | `src/features/import/*` (CLI) | Upload UI with the dry-run report | R45, O-7 | Same safeguards as the CLI |
+| R53 | Audit logs | 40 | BE | `src/features/admin/audit-repository.ts` | Viewer UI; logging for every admin action | R45 | Every admin mutation logged |
+
+### Phase 9: Verification and analytics
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R54 | Verification records, rules, success percentage | 80 | BE | `src/features/verification/{rules,repository,model}.ts` | Admin and staff verification workflow | R45 | Approved thresholds 30/3/5 (tested) |
+| R55 | Live activity feed | 60 | PART | `activity-panel.tsx`, `queries.ts` | Real events | R30, R54 | Real events only; no codes |
+| R56 | Historical analytics and daily statistics | 0 | NS | none | Collection, jobs, charts | data volume | Shown only when data exists |
+| R57 | Coupon health score | n/a | DEF | none | Needs O-12 approval | O-12 | Excluded from the percentage |
+
+### Phase 10: SEO and optimization
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R58 | Dynamic metadata, Open Graph and Twitter | 55 | PART | `src/app/layout.tsx`, `src/config/brand.ts`, `home-meta.ts` | Per-page metadata for every new route | each page | Unique title and description per page |
+| R59 | Canonicals, sitemaps, robots.txt, redirects | 5 | PART | noindex in `src/config/site.ts`; `redirects` collection only | `robots.ts`, `sitemap.ts`, canonicals, redirect middleware | canonical host decision | `?offer=` canonicalised and excluded |
+| R60 | Structured data (§24) | 20 | PART | `src/features/home/jsonld.ts` (Organization and WebSite, off until launch) | BreadcrumbList, CollectionPage, ItemList, Offer, Article | pages | Markup matches visible content |
+| R61 | AEO and GEO content (answer-first, FAQ, methodology, authors) | 10 | PART | descriptive H1; affiliate line in the footer | Store summaries, FAQs, methodology and author pages | R24, R49, R69 | Content verified and server-rendered |
+| R62 | Accessibility (§26) | 50 | PART | axe checks in `tests/e2e`, skip link, focus ring, reduced motion | Apply to every new screen | each page | WCAG 2.2 AA checks pass |
+| R63 | Performance (§25) | 45 | PART | caching, indexes, bounded queries, self-hosted font | Lighthouse; revalidation for new pages | each page | Core Web Vitals targets met |
+
+### Security, privacy and legal
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R64 | Security headers and CSP | 60 | PART | `next.config.ts` (nosniff, frame-deny, referrer, permissions, HSTS) | Content-Security-Policy | page scripts final | Headers verified on `next start` |
+| R65 | Rate limiting and IP privacy | 90 | FIT | `src/lib/security/{rate-limit,request-rate-limit,client-ip,hashing}.ts` | Apply to future write endpoints | none | No raw IP stored; window boundaries tested |
+| R66 | Input validation and NoSQL-injection protection | 50 | PART | Zod models, `src/lib/db/validators.ts`, import validation | Validation for every future form and API | Phases 4–8 | All user input validated server-side |
+| R67 | Auth security, CSRF, sessions, uploads, SSRF | 0 | NS | none | Everything | O-4, O-7 | Per §27 |
+| R68 | Open-redirect protection | 30 | PART | `src/lib/security/url.ts` | Redirect route that uses database destinations only | R29 | Query parameters never select the destination |
+| R69 | Legal pages (About, Contact, Privacy, Terms, Affiliate disclosure, Methodology, Guidelines) | 5 | PART | affiliate sentence in the footer only | All pages | O-16 | Real business details only |
+| R70 | Consent management | 0 | NS | none | Depends on the analytics chosen | O-18 | |
+
+### Testing, deployment and documentation
+
+| # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
+|---|---|---|---|---|---|---|---|
+| R71 | Automated test infrastructure | 85 | FIT | `vitest.config.mts`, `playwright.config.ts`, `tests/*` | Cross-browser projects (only Edge today) | none | Suite green on Node 24 |
+| R72 | Final functional, browser, security and performance testing (Phase 11) | 5 | PART | prod e2e smoke (`tests/e2e/prod`) | Full Phase 11 programme | all features | §32 checklists executed |
+| R73 | Deployment, backups, domain, SSL, post-deploy tests | 0 | NS | none | Everything | O-8 | Approved by the owner |
+| R74 | Documentation set (§36) | 65 | PART | 14 docs present | Missing `API_DOCUMENTATION.md`, `SEO_REQUIREMENTS.md`, `DEPLOYMENT_GUIDE.md`; `README.md` still says "Phase 1" | none | All §36 files current |
+| R75 | §34 advanced features | n/a | DEF | none | Not to be built without approval | owner | Excluded |
+
+## 6. Requirement counts
+
+| Status | Count |
+|---|---|
+| Fully implemented and tested | 10 |
+| Implemented but awaiting approval | 13 |
+| Partially implemented, UI only or backend only | 36 |
+| Development sample data only | 1 (dev previews; not counted as a feature) |
+| Not started | 14 |
+| Deferred beyond initial launch | 2 |
+| **Total tracked requirements** | **76** (73 scored, plus 1 dev-only and 2 deferred) |
+
+- **Completed** (fully implemented and tested): 10.
+- **Partially completed** (awaiting approval plus partial): 49.
+- **Pending** (not started): 14.
+
+## 7. Latest test evidence
+
+Measured on 2026-12-15, Node 24.24.0:
+- Lint: clean.
+- Typecheck: clean.
+- `test:all`: **364/364** (22 files).
+- Production build: exit 0 (routes `/`, `/_not-found`, `/api/nav/categories`, `/api/nav/stores`, `/api/search/stores`).
+- `npm audit`: 0 vulnerabilities.
+- `db:check`: "Schema matches code".
+- `MASTER_PROMPT.md`: unchanged.
+- Playwright, rerun after the D-058 changes on 2026-12-15: **98/98** (dev 77, prod 21).
+- Lighthouse: **not run** (manual owner step, D-043).
+
+## 8. Estimated remaining effort
+
+These are estimates for one experienced full-stack developer working with the current review cadence. They are not measurements.
+
+| Work | Estimate |
+|---|---|
+| Phase 3 close-out | done (Lighthouse deferred to after Phase 4) |
+| Phase 4: store pages, reveal flow, redirects, voting | 3–4 weeks |
+| Phase 5: directory, A–Z, categories, search results | 2–3 weeks |
+| Phase 6: deals and seasonal pages | 2 weeks |
+| Phase 7: auth, dashboard, submissions, reviews, moderation | 4–5 weeks |
+| Phase 8: admin dashboard (11 modules) | 4–6 weeks |
+| Phase 9: verification workflow and analytics | 1.5–2 weeks |
+| Phase 10: SEO completion, sitemaps, structured data, CSP | 1–1.5 weeks |
+| Legal pages (once business details exist) | 0.5 week |
+| Phase 11: final testing and fixes | 1.5–2 weeks |
+| Phase 12: deployment | 1 week |
+| **Total** | **≈ 21–28 developer-weeks** |
+
+Owner decision time is excluded.
+
+## 9. Critical launch blockers
+
+1. **Owner decisions still open:**
+   - O-4 authentication provider;
+   - O-5 guest submissions;
+   - O-6 email service;
+   - O-7 image storage;
+   - O-8 hosting plan;
+   - O-9 affiliate networks;
+   - O-13 moderation rules;
+   - O-14 deal-form fields;
+   - O-16 legal business information;
+   - O-18 consent.
+2. **No genuine offers.** 19 merchants and 33 categories are published in the development database (owner-applied, 2026-12-15); none in production. No genuine offers have been entered. Offer research (`docs/OFFER_RESEARCH.md`) is unverified and unpublished.
+3. **Core shopper flow missing:** store pages (R24), the coupon reveal and copy flow (R27, R28) and affiliate redirects (R29).
+4. **Affiliate programme approvals** are not obtained. No affiliate links may be used before approval.
+5. **Merchant logo rights:** 0 production logos (`APPROVED_IMAGE_HOSTS` is empty).
+6. **Legal pages** do not exist (R69). Privacy policy and affiliate disclosure are required before launch.
+7. **Indexing:** robots.txt, sitemaps, canonicals and the canonical host decision are missing. `SITE.indexable` must stay `false` until they exist.
+8. **CSP** is not configured.
+9. ~~**Approvals pending**~~ **Resolved (D-060, D-062):** Phase 3 approved and committed; How We Verify text, brand assets and footer wording approved.
+10. **Admin area** does not exist, so content can be managed only with the CLI. Acceptable for a soft launch only if the owner approves that.
+11. **Deployment, backups, SSL and post-deployment testing** have not started (Phase 12).

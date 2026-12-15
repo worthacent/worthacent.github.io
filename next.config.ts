@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+import { APPROVED_IMAGE_HOSTS } from "./src/config/images";
 
 /**
  * Baseline security headers for every response.
@@ -29,6 +30,10 @@ const baseConfig: NextConfig = {
   // Every page URL ends in "/" (DECISIONS.md D-005).
   trailingSlash: true,
   poweredByHeader: false,
+  // External images only from owner-approved hosts (P3-6). Empty until approved.
+  images: {
+    remotePatterns: APPROVED_IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname, pathname: "/**" })),
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
@@ -50,9 +55,18 @@ const baseConfig: NextConfig = {
 const PROD_PAGE_EXTENSIONS = ["tsx", "ts", "jsx", "js"];
 const DEV_PAGE_EXTENSIONS = ["dev.tsx", ...PROD_PAGE_EXTENSIONS];
 
+/**
+ * Development only: the browser tests start their own `next dev` with
+ * NEXT_DEV_DIST_DIR=.next-e2e, a separate build folder (and lock), so they can
+ * run while the owner's own `next dev` uses .next. Production builds always use .next.
+ */
+const devDistDir = process.env.NEXT_DEV_DIST_DIR;
+
 export default function nextConfig(phase: string): NextConfig {
+  const dev = phase === PHASE_DEVELOPMENT_SERVER;
   return {
     ...baseConfig,
-    pageExtensions: phase === PHASE_DEVELOPMENT_SERVER ? DEV_PAGE_EXTENSIONS : PROD_PAGE_EXTENSIONS,
+    pageExtensions: dev ? DEV_PAGE_EXTENSIONS : PROD_PAGE_EXTENSIONS,
+    ...(dev && devDistDir && /^\.next-[a-z0-9-]+$/.test(devDistDir) ? { distDir: devDistDir } : {}),
   };
 }
