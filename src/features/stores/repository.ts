@@ -172,3 +172,14 @@ export async function findPublishedStoreForOutbound(db: Db, by: { id: ObjectId }
   }
   return col(db, "stores").findOne<OutboundStore>({ _id: by.id, status: "published" }, { projection: OUTBOUND_PROJECTION });
 }
+
+/** Store choices for community forms: published stores, A–Z (bounded). */
+export async function listPublishedStoreOptions(db: Db, limit = 2000): Promise<{ name: string; slug: string; domain?: string }[]> {
+  const rows = await col(db, "stores")
+    .find({ status: "published" }, { projection: { name: 1, slug: 1, domain: 1 } })
+    .sort({ name: 1 })
+    .collation({ locale: "en", strength: 2 })
+    .limit(limit)
+    .toArray();
+  return rows.map((r) => ({ name: r.name, slug: r.slug, ...(r.domain ? { domain: r.domain } : {}) }));
+}

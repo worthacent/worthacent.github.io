@@ -706,27 +706,24 @@ export async function loadDealsForCategories(ctx: Ctx, categoryIds: ObjectId[], 
 /* ------------------------------------------------------------------ */
 
 /**
- * Reviewer display names come from user accounts, which arrive in Phase 7
- * (O-4). Until then no name can be shown, so no review is shown: a review is
- * never displayed with an invented or missing reviewer.
+ * Reviewer display names: the member's display name, stored on the review as
+ * authorName and kept in step when they rename (Phase 7, D-071). A review
+ * without a name is never shown (no invented or missing reviewer).
  */
-async function reviewerNames(): Promise<Map<string, string>> {
-  return new Map();
-}
 
 export async function loadReviews(ctx: Ctx): Promise<ReviewCardData[]> {
   const { db, settings } = ctx;
   const rows = await col(db, "reviews")
-    .find({ status: "approved" }, { projection: { storeId: 1, userId: 1, rating: 1, title: 1, body: 1, createdAt: 1 } })
+    .find({ status: "approved" }, { projection: { storeId: 1, authorName: 1, rating: 1, title: 1, body: 1, createdAt: 1 } })
     .sort({ status: 1, createdAt: -1 })
     .limit(settings.limits.reviews * 3)
     .toArray();
   if (!rows.length) return [];
-  const [stores, names] = await Promise.all([publishedStores(ctx, rows.map((r) => r.storeId)), reviewerNames()]);
+  const stores = await publishedStores(ctx, rows.map((r) => r.storeId));
   return rows
     .map((r) => {
       const s = stores.get(r.storeId.toHexString());
-      const name = names.get(String(r.userId));
+      const name = r.authorName;
       if (!s || !name) return null;
       return {
         id: r._id.toHexString(),

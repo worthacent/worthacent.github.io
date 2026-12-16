@@ -1,6 +1,7 @@
 import "server-only";
 import type { IndexDescription } from "mongodb";
 import type { CollectionName } from "@/lib/db/collections";
+import { NOTIFICATION_RETENTION_DAYS } from "@/features/notifications/model";
 
 /**
  * Index definitions (docs/DATABASE_SCHEMA.md). Every index has an explicit
@@ -68,9 +69,12 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
     reviews: [
       { key: { storeId: 1, status: 1, createdAt: -1 }, name: "store_reviews" },
       { key: { userId: 1, createdAt: -1 }, name: "user_reviews" },
-      // NOT unique yet: whether a user may write one review per store or more
-      // is a moderation-rule decision (O-13).
+      // Superseded by store_user_unique (one review per user per store, D-071). Kept
+      // because db:init never drops an index; removal needs owner approval.
       { key: { storeId: 1, userId: 1 }, name: "store_user" },
+      { key: { storeId: 1, userId: 1 }, name: "store_user_unique", unique: true },
+      // Moderation queue: oldest pending first.
+      { key: { status: 1, createdAt: 1 }, name: "moderation_queue" },
       // Homepage community reviews: newest approved first (Phase 3, D-052).
       { key: { status: 1, createdAt: -1 }, name: "latest_approved" },
     ],
@@ -100,6 +104,8 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
     submissions: [
       { key: { status: 1, type: 1, createdAt: 1 }, name: "moderation_queue" },
       { key: { submitterId: 1, createdAt: -1 }, name: "submitter_history" },
+      // Duplicate prevention (D-071): one PENDING submission per offer key.
+      { key: { dedupeKey: 1 }, name: "pending_dedupe_unique", unique: true, partialFilterExpression: { status: "pending" } },
     ],
     settings: [],
     rate_limits: [{ key: { expiresAt: 1 }, name: "window_ttl", expireAfterSeconds: 0 }],
@@ -108,5 +114,30 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       { key: { actorId: 1, createdAt: -1 }, name: "actor_history" },
     ],
     redirects: [{ key: { fromPath: 1 }, name: "fromPath_unique", unique: true }],
+    // ── Phase 7 (D-071) ──
+    users: [{ key: { email: 1 }, name: "email_unique", unique: true }],
+    sessions: [
+      { key: { token: 1 }, name: "token_unique", unique: true },
+      { key: { userId: 1 }, name: "user_sessions" },
+      // Expired sessions are deleted automatically.
+      { key: { expiresAt: 1 }, name: "expiry_ttl", expireAfterSeconds: 0 },
+    ],
+    accounts: [
+      { key: { userId: 1 }, name: "user_accounts" },
+      { key: { providerId: 1, accountId: 1 }, name: "provider_account_unique", unique: true },
+    ],
+    verifications: [
+      { key: { identifier: 1 }, name: "identifier_lookup" },
+      // Expired reset tokens are deleted automatically.
+      { key: { expiresAt: 1 }, name: "expiry_ttl", expireAfterSeconds: 0 },
+    ],
+    saved_items: [
+      { key: { userId: 1, kind: 1, targetId: 1 }, name: "user_item_unique", unique: true },
+      { key: { userId: 1, createdAt: -1 }, name: "user_saved" },
+    ],
+    notifications: [
+      { key: { userId: 1, createdAt: -1 }, name: "user_notifications" },
+      { key: { createdAt: 1 }, name: "retention_ttl", expireAfterSeconds: NOTIFICATION_RETENTION_DAYS * 86_400 },
+    ],
   };
 }

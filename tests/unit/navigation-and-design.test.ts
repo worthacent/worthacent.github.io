@@ -37,15 +37,15 @@ describe("navigation config (D-032)", () => {
       ...footerGroups().flatMap((g) => g.links.map((l) => l.id)),
     ];
     for (const id of shown) expect(unavailable).not.toContain(id);
-    // Phase 6: Stores, Categories, Deals and Holidays; the Savings footer group (no submit link yet).
+    // Phase 7: the Submit + menu, the account menu and the "Submit a coupon" footer link.
     expect(primaryNav().map((l) => l.id)).toEqual(["stores", "categories", "deals", "holidays"]);
-    expect(submitLinks()).toEqual([]);
-    expect(accountLinks()).toEqual([]);
+    expect(submitLinks().map((l) => l.id)).toEqual(["submitDeal", "submitReview", "submitCoupon"]);
+    expect(accountLinks().map((l) => l.id)).toEqual(["account", "accountProfile", "accountSaved", "accountCoupons", "accountDeals", "accountReviews", "accountNotifications"]);
     expect(footerGroups().map((g) => g.title)).toEqual(["Stores", "Categories", "Savings"]);
-    expect(footerGroups().find((g) => g.title === "Savings")!.links.map((l) => l.id)).toEqual(["deals", "holidays", "studentDiscounts", "militaryDiscounts"]);
+    expect(footerGroups().find((g) => g.title === "Savings")!.links.map((l) => l.id)).toEqual(["deals", "holidays", "studentDiscounts", "militaryDiscounts", "submitCoupon"]);
   });
 
-  it("only the home, store (Phase 4), directory, category, search (Phase 5), deal, holiday and special discount (Phase 6) pages are marked available", () => {
+  it("only pages built in Phases 1–7 are marked available (blog, research and legal pages stay hidden)", () => {
     expect(Object.entries(ROUTES).filter(([, r]) => r.available).map(([id]) => id)).toEqual([
       "home",
       "stores",
@@ -56,11 +56,24 @@ describe("navigation config (D-032)", () => {
       "subcategory",
       "deals",
       "deal",
+      "storeReviews",
       "holidays",
       "holiday",
       "studentDiscounts",
       "militaryDiscounts",
       "search",
+      "signIn",
+      "account",
+      "accountProfile",
+      "register",
+      "accountSaved",
+      "accountCoupons",
+      "accountDeals",
+      "accountReviews",
+      "accountNotifications",
+      "submitDeal",
+      "submitReview",
+      "submitCoupon",
     ]);
   });
 

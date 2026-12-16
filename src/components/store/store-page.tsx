@@ -1,7 +1,8 @@
 import { ExternalLink, Star } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { isRouteShown, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, isRouteShown, routeHref, type NavOptions } from "@/config/navigation";
+import { SaveButton } from "@/components/community/save-button";
 import type { StorePageView } from "@/features/store-page/types";
 import { amountLabelClient } from "@/features/store-page/format";
 import { categoryPath as categoryHref } from "@/features/directory/seo";
@@ -99,6 +100,19 @@ export function StorePage({
           >
             Visit {name} <ExternalLink aria-hidden="true" className="size-4" />
           </a>
+          <div className="mt-3 flex flex-wrap items-start gap-2">
+            <SaveButton kind="store" id={store.slug} label={name} />
+            {isRouteShown("submitReview", nav) ? (
+              <Link href={nav.includePlanned ? "/submit-review/" : `/submit-review/?store=${store.slug}`} className={buttonClasses("ghost", "md")}>
+                Write a review
+              </Link>
+            ) : null}
+          </div>
+          {store.rating && isRouteShown("storeReviews", nav) ? (
+            <Link href={entityHref("storeReviews", { slug: store.slug }, nav)} className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline underline-offset-2">
+              Read {plural(store.rating.count, "review")}
+            </Link>
+          ) : null}
         </section>
 
         <div className="min-w-0 space-y-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">

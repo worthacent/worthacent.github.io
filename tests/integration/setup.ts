@@ -32,3 +32,9 @@ if (!process.env.HASH_SECRET) {
 if (!process.env.MONGODB_URI) {
   throw new Error("MONGODB_URI is not configured. Add it to .env.local (or .env.test.local) to run integration tests.");
 }
+
+// Phase 7 (D-071): test-only account settings. Emails go to the in-memory outbox: nothing is sent.
+process.env.BETTER_AUTH_SECRET = "test-only-better-auth-secret-0123456789abcdefghij";
+process.env.BETTER_AUTH_URL = "http://127.0.0.1:3999";
+process.env.EMAIL_TRANSPORT = "outbox";
+delete process.env.BETTER_AUTH_TELEMETRY;

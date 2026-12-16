@@ -10,6 +10,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { VerificationBadge } from "@/components/ui/verification-badge";
 import { GetDealLink, ShowCodeLink } from "./offer-links";
+import { SaveButton } from "@/components/community/save-button";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const date = (iso: string) => formatDate(new Date(iso));
@@ -123,6 +124,7 @@ export function OfferCard({ offer, storeName, highlight = false }: { offer: Offe
                 Get Deal
               </GetDealLink>
             )}
+            <SaveButton kind="coupon" id={offer.offerId} label={`${offer.title}, ${storeName}`} className="mt-2 w-full [&>button]:w-full" />
           </div>
         ) : null}
       </div>

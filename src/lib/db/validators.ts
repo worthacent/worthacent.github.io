@@ -4,7 +4,10 @@ import type { CollectionName } from "@/lib/db/collections";
 import { PUBLICATION_STATUSES } from "@/lib/db/model-helpers";
 import { SUPPORTED_CURRENCIES } from "@/config/market";
 import { APPLIES_TO, COUPON_SOURCES, OFFER_TYPES, STACKING, STORED_VERIFICATION_STATUSES } from "@/features/coupons/model";
-import { REVIEW_STATUSES } from "@/features/reviews/model";
+import { MAX_REVIEW_EDITS, REVIEW_STATUSES } from "@/features/reviews/model";
+import { SAVED_KINDS } from "@/features/saved/model";
+import { NOTIFICATION_TYPES } from "@/features/notifications/model";
+import { ROLES } from "@/lib/auth/roles";
 import { EVIDENCE_STATUSES, VERIFICATION_RESULTS, VERIFICATION_SOURCES, VOTE_VALUES } from "@/features/verification/model";
 import { CLICK_TYPES, DESTINATION_KINDS } from "@/features/clicks/model";
 import { SUBMISSION_STATUSES, SUBMISSION_TYPES } from "@/features/submissions/model";
@@ -199,8 +202,11 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     helpfulUp: int(0),
     helpfulDown: int(0),
     reportCount: int(0),
+    authorName: str(60, 1),
+    editCount: int(0, MAX_REVIEW_EDITS),
     moderatedBy: userRef,
     moderatedAt: date,
+    moderationNotes: str(2000),
     createdAt: date,
     updatedAt: date,
   }),
@@ -263,10 +269,12 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     submitterId: userRef,
     payload: { bsonType: "object" },
     storeId: oid,
+    dedupeKey: str(200, 1),
     duplicateOfId: oid,
     spamSignals: { bsonType: "object" },
     status: strEnum(SUBMISSION_STATUSES),
     moderatorId: userRef,
+    moderatedAt: date,
     moderationNotes: str(2000),
     resultId: oid,
     createdAt: date,
@@ -304,4 +312,66 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     createdAt: date,
     updatedAt: date,
   }),
+
+  // ── Phase 7 (D-071). Better Auth writes users, sessions, accounts and
+  // verifications; these validators are the database-level guard on its output.
+  users: obj(["name", "email", "emailVerified", "createdAt", "updatedAt"], {
+    name: str(60, 1),
+    // Better Auth stores emails lower-cased.
+    email: { bsonType: "string", minLength: 3, maxLength: 254, pattern: "^[^A-Z\\s@]+@[^A-Z\\s@]+$" },
+    emailVerified: bool,
+    image: { bsonType: ["string", "null"], maxLength: 2048 },
+    role: strEnum(ROLES),
+    createdAt: date,
+    updatedAt: date,
+  }),
+
+  sessions: obj(["userId", "token", "expiresAt", "createdAt", "updatedAt"], {
+    userId: oid,
+    token: str(200, 16),
+    expiresAt: date,
+    // Privacy guarantee at the database level: no IP address can be stored.
+    ipAddress: { bsonType: ["string", "null"], maxLength: 0 },
+    userAgent: { bsonType: ["string", "null"], maxLength: 40 },
+    createdAt: date,
+    updatedAt: date,
+  }),
+
+  accounts: obj(["userId", "accountId", "providerId", "createdAt", "updatedAt"], {
+    userId: oid,
+    accountId: str(200, 1),
+    providerId: str(60, 1),
+    password: { bsonType: ["string", "null"], maxLength: 512 },
+    createdAt: date,
+    updatedAt: date,
+  }),
+
+  verifications: obj(["identifier", "value", "expiresAt", "createdAt", "updatedAt"], {
+    identifier: str(512, 1),
+    value: str(2048, 1),
+    expiresAt: date,
+    createdAt: date,
+    updatedAt: date,
+  }),
+
+  saved_items: obj(
+    ["_id", "userId", "kind", "targetId", "createdAt"],
+    { _id: oid, userId: oid, kind: strEnum(SAVED_KINDS), targetId: oid, createdAt: date },
+    false,
+  ),
+
+  notifications: obj(
+    ["_id", "userId", "type", "title", "createdAt"],
+    {
+      _id: oid,
+      userId: oid,
+      type: strEnum(NOTIFICATION_TYPES),
+      title: str(160, 1),
+      body: str(1000),
+      href: internalPath,
+      readAt: date,
+      createdAt: date,
+    },
+    false,
+  ),
 };

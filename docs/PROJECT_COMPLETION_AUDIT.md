@@ -41,6 +41,32 @@ Same weights and evidence rules. Phase 4 is approved (subject to the owner's man
 | Production readiness | ≈ 5% | **≈ 7%** | The core journey code exists and is tested. Still missing: genuine offers, legal pages, consent decision, indexing, hosting and backups |
 | Remaining launch blockers | 10 groups | **9 groups** | Blocker 3 (core shopper flow missing) is resolved in code, pending approval. Blocker 2 (no genuine offers) now blocks the journey |
 
+### Update 6: Phase 7 schema applied and local checkpoint (2026-12-16, D-072, D-073)
+
+Same weights and evidence rules. The owner approved the D-072 schema change; it is applied to the development database with every existing record unchanged, accounts work on the local review server, and the local Phase 7 checkpoint exists (not pushed or deployed). The owner's manual review is pending.
+
+| Measure | After Update 5 | Now | Why it changed |
+|---|---|---|---|
+| Overall development completion | ≈ 64% (64.2) | **≈ 65%** (64.95) | Phase 7 80 → 85% (schema applied, accounts usable on the development database, explicit unpublished-until-approved tests) |
+| Working customer-facing functionality | ≈ 14% | **≈ 17%** | On the review server shoppers can now register, confirm, sign in, save items, submit coupons, deals and reviews, and follow their status; moderators can decide them. Not yet in production (no email provider, no deployment) |
+| Production readiness | ≈ 10% | **≈ 10%** | Unchanged: production email provider, genuine offers, real 404 status, legal pages, consent, robots.txt and sitemaps, hosting and backups are still missing |
+| Remaining launch blockers | 9 groups | **9 groups** | No group resolved |
+
+Phase table changes (§3): Phase 7 → 85% (12.75 weighted).
+
+### Update 5: Phase 7 implemented (2026-12-16, D-071; **pending owner approval**, schema change D-072 proposed)
+
+Same weights and evidence rules. Phase 7 is implemented and validated on Node 24.24.0 but **not yet approved or committed**; the account schema is not applied to the development database (D-072), so accounts are closed there.
+
+| Measure | After Phase 6 | After Phase 7 (pending approval) | Why it changed |
+|---|---|---|---|
+| Overall development completion | ≈ 52% (51.7) | **≈ 64%** (64.2) | Phase 7 3 → 80% (registration with email confirmation, sign-in, sessions and devices, password reset, profile, account deletion, roles, rate limits, coupon, deal and review submission, saved items, member dashboard, notifications, store reviews page, minimal moderation queue); Phase 8 9 → 15% (server-enforced roles, role CLI, moderation queue with audit) |
+| Working customer-facing functionality | ≈ 14% | **≈ 14%** (≈ 17% once D-072 is applied) | Nothing new is usable yet on the development database: account and contribution pages say "Accounts are not available yet" until the schema change is approved. The store pages already link to reviews and "Write a review" |
+| Production readiness | ≈ 9% | **≈ 10%** | Accounts, authorization and moderation exist and are security-tested. Still missing: production email provider, genuine offers, real 404 status, legal pages (now also needed for accounts: privacy policy, terms), consent decision, robots.txt and sitemaps, hosting and backups |
+| Remaining launch blockers | 9 groups | **9 groups** | Blocker 1 is smaller: O-4, O-5, O-6 and O-13 are decided (D-071); a production email provider is added to it. Blocker 10 is smaller: a moderation queue exists |
+
+Phase table changes (§3): Phase 7 → 80% (12.0 weighted); Phase 8 → 15% (2.4 weighted). Phase 7 still lacks: the development database schema (D-072), deal image upload (O-7), email change, review reporting and helpful votes, social login (deferred by the owner), and a production email provider (before deployment).
+
 ### Update 4: Phase 6 closed (2026-12-16, D-068, D-069, D-070)
 
 Same weights and evidence rules. Phase 6 is approved by the owner and committed locally (not pushed or deployed). The D-068 schema change is applied to the development database (D-070).
@@ -125,13 +151,13 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 | 4. Merchant pages and coupons | 14% | 85% | 11.9 | Implemented (D-063), awaiting approval: store pages for 19 merchants, listings, filters, verification, two-tab reveal, popup and clipboard fallbacks, Get Deal, redirects, click tracking, feedback, related stores, FAQs, SEO. Missing: genuine offers, real 404 status, G-6/G-20 confirmation, reviews (Phase 7). |
 | 5. Directory and search | 8% | 85% | 6.8 | Approved and committed (D-067): `/stores/`, A–Z letter pages, `/categories/`, category and subcategory pages, `/search/` with mid-word matching, pagination, empty and no-results states, header menus and footer links. Missing: real 404 status (Phase 10), merchant logos, deal search (Phase 6), scale re-evaluation threshold (D-065). |
 | 6. Deals and seasonal pages | 7% | 85% | 5.95 | Approved and committed (D-070): `/deals/` with filters, sorts and pagination, today's hottest deals, `/deal/{slug}/` with Get Deal through `/out/d/`, attached coupon and expired handling, `/holidays/` and 17 holiday pages, `/student-discounts/`, `/military-discounts/`, deal search, occasions and audiences model. Missing: genuine deals, real 404 status, product images. |
-| 7. Authentication and community | 15% | 3% | 0.5 | Review and submission models only. No users collection, auth provider (O-4), forms or moderation. |
-| 8. Administration | 16% | 9% | 1.4 | CLI substitutes only: import tool (`data:import`), homepage settings (`data:home-settings`), audit-log append. **No** admin UI, roles or authorization. |
+| 7. Authentication and community | 15% | 85% | 12.75 | Implemented (D-071), schema applied (D-073), local checkpoint; owner review pending: Better Auth accounts with email confirmation, sessions and devices, reset, profile, deletion; roles; submissions, reviews, saved items, dashboard, notifications, minimal moderation. Not yet: image upload (O-7), email change, review reporting, production email provider. |
+| 8. Administration | 16% | 15% | 2.4 | Server-enforced roles (user, moderator, admin), `admin:role` CLI and a minimal moderation queue (Phase 7). CLI substitutes: import tool, homepage settings, audit-log append. **No** admin dashboard yet. |
 | 9. Verification and analytics | 6% | 40% | 2.4 | Phase 4: feedback API and UI, trusted history and activity on store pages, click tracking. Verification rules and records, vote storage, stats recompute, activity query and UI (gated). No verification workflow or historical analytics. |
 | 10. SEO and optimization | 5% | 33% | 1.65 | Phase 6: deal and holiday canonical and noindex rules, Product + Offer and FAQPage JSON-LD (gated until launch). Phase 5: directory canonical and noindex policy, BreadcrumbList and ItemList JSON-LD (gated until launch). Phase 4: store canonical (clean URL for reveals), BreadcrumbList and FAQPage JSON-LD, gated until launch. Metadata, OG/Twitter, Organization/WebSite JSON-LD (off until launch), noindex, indexes and caching. **No** robots.txt, sitemaps, canonical tags on dynamic pages or Lighthouse run. |
 | 11. Final testing | 4% | 15% | 0.6 | Automated infrastructure and 364 + 98 tests exist for the built features. The final cross-browser, security and performance phase has not started. |
 | 12. Deployment | 4% | 5% | 0.2 | Production build passes on Node 24.24.0 and HSTS is configured. Hosting (O-8), backups, domain and SSL not started. |
-| **Total** | **100%** | | **≈ 51.7 → 52%** (Phase 5: 46.3; Phase 4: 41.25; Phase 3: 30.0; baseline 29.3) | |
+| **Total** | **100%** | | **≈ 64.95 → 65%** (Phase 7 implementation: 64.2; Phase 6: 51.7; Phase 5: 46.3; Phase 4: 41.25; Phase 3: 30.0; baseline 29.3) | |
 
 ## 4. Category percentages
 
@@ -232,18 +258,18 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 
 | # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
-| R39 | Authentication (sign-up, sign-in, reset, sessions) | 0 | NS | none (no users collection) | Everything | O-4, O-6 | Secure cookies, hashing, rate limits |
-| R40 | User dashboard and saved items | 0 | NS | none | Everything | R39 | Private and noindexed |
-| R41 | Submit a Coupon form | 5 | BE | `src/features/submissions/model.ts` | Form, validation, API, moderation queue | R39, O-5, O-13 | Fields per §18; pending until approved |
-| R42 | Submit a Hot Deal form | 5 | BE | same | Form, image upload | O-7, O-14 | Required fields as decided |
-| R43 | Reviews (write, display, moderate) | 10 | PART | `src/features/reviews/model.ts`, homepage review query | Form, store-page display, moderation | R39, O-13 | No fake ratings; AggregateRating only when eligible |
-| R44 | Moderation workflow | 5 | BE | submissions model status fields | Queue, actions, audit | R45 | 8-step workflow per §18 |
+| R39 | Authentication (sign-up, sign-in, reset, sessions) | 90 | AWA | `src/lib/auth/*`, `src/features/accounts/*`, `src/app/(site)/{login,register,forgot-password,reset-password,verify-email}/` | Production email provider; email change | — | Secure cookies, hashing, rate limits (tested) |
+| R40 | User dashboard and saved items | 90 | AWA | `src/app/(site)/account/*`, `src/features/saved/*`, `src/features/notifications/*` | — | R39 | Private and noindexed (tested) |
+| R41 | Submit a Coupon form | 90 | AWA | `src/app/(site)/submit-coupon/`, `src/features/submissions/*`, `src/features/community/actions.ts` | — | R39 | Fields per §18; pending until approved (tested) |
+| R42 | Submit a Hot Deal form | 75 | PART | `src/app/(site)/submit-deal/`, same | Image upload (O-7) | O-7 | Required fields as decided |
+| R43 | Reviews (write, display, moderate) | 80 | PART | `src/features/reviews/*`, `src/app/(site)/submit-review/`, `src/app/(site)/store/[slug]/reviews/` | Reporting and helpful votes; AggregateRating eligibility (Phase 10) | R39 | No fake ratings; AggregateRating only when eligible |
+| R44 | Moderation workflow | 70 | PART | `src/app/(site)/admin/moderation/`, `decideSubmission`, `moderateReview` | Edit-before-approve, assignment and the full admin tools (Phase 8) | R45 | 8-step workflow per §18 |
 
 ### Phase 8: Administration
 
 | # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
-| R45 | Admin shell, roles and authorization | 0 | NS | none | Everything | R39 | Server-enforced RBAC; noindex |
+| R45 | Admin shell, roles and authorization | 35 | PART | `src/lib/auth/roles.ts`, `src/lib/auth/viewer.ts`, `scripts/admin-role.ts` | Admin shell and navigation (Phase 8) | R39 | Server-enforced RBAC; noindex |
 | R46 | Store, coupon, deal and category management | 8 | BE | `create*` repository functions, import `--update` | CRUD UI, cache invalidation (`updateTag("home")`) | R45 | Edits audited and visible immediately |
 | R47 | Review and user management | 0 | NS | none | Everything | R39, R45 | |
 | R48 | Affiliate management | 5 | BE | `src/features/affiliates/model.ts` | UI, link rules | O-9 | No unapproved tracking links |
@@ -300,16 +326,16 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 | Status | Count |
 |---|---|
 | Fully implemented and tested | 17 |
-| Implemented but awaiting approval | 13 |
+| Implemented but awaiting approval | 16 |
 | Partially implemented, UI only or backend only | 31 |
 | Development sample data only | 1 (dev previews; not counted as a feature) |
-| Not started | 12 |
+| Not started | 9 |
 | Deferred beyond initial launch | 2 |
 | **Total tracked requirements** | **76** (73 scored, plus 1 dev-only and 2 deferred) |
 
 - **Completed** (fully implemented and tested): 17 (Phase 6 added R35–R38).
-- **Partially completed** (awaiting approval plus partial): 44.
-- **Pending** (not started): 12.
+- **Partially completed** (awaiting approval plus partial): 47 (Phase 7: R39–R41 awaiting approval; R42–R45 partial).
+- **Pending** (not started): 9.
 
 ## 7. Latest test evidence
 

@@ -21,6 +21,25 @@ const securityHeaders = [
     : []),
 ];
 
+/** Personal pages (D-071). One-time links put their token in the URL fragment, which is never sent. */
+const PRIVATE_PAGE_SOURCES = [
+  "/login/",
+  "/register/",
+  "/forgot-password/",
+  "/reset-password/",
+  "/verify-email/",
+  "/account/:path*",
+  "/admin/:path*",
+  "/submit-coupon/",
+  "/submit-deal/",
+  "/submit-review/",
+];
+const privatePageHeaders = [
+  { key: "Cache-Control", value: "private, no-store" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+];
+
 const baseConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
@@ -35,7 +54,11 @@ const baseConfig: NextConfig = {
     remotePatterns: APPROVED_IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname, pathname: "/**" })),
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Account, submission and moderation pages are personal: never cached, never indexed (D-071).
+      ...PRIVATE_PAGE_SOURCES.map((source) => ({ source, headers: privatePageHeaders })),
+    ];
   },
   turbopack: {
     rules: {

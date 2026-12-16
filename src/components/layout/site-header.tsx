@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { NavOptions } from "@/config/navigation";
 import { cn } from "@/components/ui/cn";
 import { Container } from "@/components/ui/container";
@@ -5,6 +6,7 @@ import { HeaderDesktop } from "./header-desktop";
 import { HeaderMobile } from "./header-mobile";
 import { Logo } from "./logo";
 import type { NavPreview } from "./types";
+import { NavigationWatcher } from "./use-viewer";
 
 /**
  * Site header (D-033). Production renders only links whose pages exist
@@ -18,6 +20,11 @@ export function SiteHeader({ preview, sticky = true }: { preview?: NavPreview; s
         <Logo />
         <HeaderDesktop nav={nav} preview={preview} />
         <HeaderMobile nav={nav} preview={preview} />
+        {preview === undefined ? (
+          <Suspense fallback={null}>
+            <NavigationWatcher />
+          </Suspense>
+        ) : null}
       </Container>
     </header>
   );

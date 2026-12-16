@@ -15,6 +15,7 @@ import { ProductVisual } from "@/components/home/product-visual";
 import { RelativeTime } from "@/components/home/relative-time";
 import { StoreGrid } from "@/components/directory/directory-store-card";
 import { GetDealLink, ShowCodeLink } from "@/components/store/offer-links";
+import { SaveButton } from "@/components/community/save-button";
 import { AFFILIATE_NOTICE } from "@/components/store/store-page";
 
 export type DealPageLinks = {
@@ -103,6 +104,7 @@ export function DealPage({ data, nav, links }: { data: DealPageData; nav: NavOpt
               <Link href={storeHref} className={buttonClasses("secondary", "lg", "h-auto min-h-12 w-full py-2 text-center whitespace-normal sm:w-auto")}>
                 <Store aria-hidden="true" className="size-4" /> {store.name} coupons
               </Link>
+              <SaveButton kind="deal" id={deal.publicId} label={deal.title} className="[&>button]:min-h-12 [&>button]:w-full sm:[&>button]:w-auto" />
             </div>
           ) : (
             <div className="mt-6">

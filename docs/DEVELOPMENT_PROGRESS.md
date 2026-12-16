@@ -145,7 +145,26 @@ Legend:
 - [x] Node 24.24.0: lint and typecheck clean, 483/483 Vitest, Playwright 204/204 at the checkpoint (final rerun 203/204 with one context set-up timeout, passing on rerun), build, audit 0; `db:check` matches after the approved `db:init`; development database records unchanged (snapshot comparison)
 - [~] Real 404 status for unknown deals, holidays and invalid deal filters: part of the **mandatory Phase 10 fix** (D-064, D-069)
 - [x] **Owner approval (D-070)**, 2026-12-16. Local Phase 6 checkpoint created; not pushed or deployed
-## Phase 7 — Auth and community  ·  O-4, O-5, O-6, O-7, O-13, O-14
+## Phase 7 — Auth and community  ·  O-4, O-5, O-6, O-7, O-13, O-14. **Started 2026-12-16 (D-070). Schema applied to worthacent_dev (D-073); local checkpoint created; owner's manual review pending.**
+- [x] Better Auth 1.7.30 with the official MongoDB adapter; Nodemailer 10.6.7; exact pins, audit 0, telemetry disabled and guarded (D-071)
+- [x] Register, confirm email (required), sign in, sign out, forgot and reset password, profile, change password, delete account
+- [x] Sessions: signed-in devices list (device label only, no IP), sign out one device, all other devices, or everywhere
+- [x] Roles user / moderator / admin enforced on the server; roles only via `npm run admin:role` (no default credentials)
+- [x] Rate limits on every auth and community action (HMAC keys, no raw IPs); Better Auth's IP-based limiter disabled
+- [x] Origin checks on every action, account enumeration protection, hashed single-use reset tokens, tokens only in URL fragments
+- [x] Submit a coupon, submit a hot deal, write or edit a store review (one per store), save coupons, deals and stores
+- [x] Member dashboard: overview, profile and security, saved items, my coupons, my deals, my reviews, notifications
+- [x] Store reviews page `/store/{slug}/reviews/`, rating summary from approved reviews only; review links on store pages
+- [x] Minimal moderation queue `/admin/moderation/`: approve, or reject with a reason; no self-moderation; audited; member notified
+- [x] Email: disabled / development outbox / SMTP (TLS in production); outbox page only in `next dev` from loopback
+- [x] Private pages: no-store, noindex, no-referrer; header shows the member without making cached pages dynamic
+- [x] Isolated browser-test database `worthacent_e2e_test` with clearly labelled TEST FIXTURE stores and a generated moderator password
+- [x] Node 24.24.0: lint and typecheck clean, 525/525 Vitest, Playwright 217/217 (dev 144, prod 61, accounts 12), build, audit 0
+- [x] Responsive 320–1440 px and axe clean on the auth, account, contribution and moderation pages; screenshots in `docs/screenshots/phase7/`
+- [x] worthacent_dev schema change (D-072) applied with owner approval (D-073): `db:check` matches, all existing records unchanged (snapshot comparison); `.env.local` configured; review servers bound to loopback
+- [~] Deferred: deal image upload (O-7), email change, review reporting and helpful votes, social login, production email provider (before deployment)
+- [x] Local Phase 7 checkpoint (D-073); not pushed or deployed
+- [ ] Owner's manual localhost review of Phase 7
 ## Phase 8 — Administration  ·  O-9, O-10. **Also: articles, authors and research (content management), and the public /blog/, /research/ and /author/ pages (D-047). The homepage guides section depends on it**
 ## Phase 9 — Verification and analytics  ·  O-12
 ## Phase 10 — SEO and optimization

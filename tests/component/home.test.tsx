@@ -188,7 +188,7 @@ describe("homepage composition", () => {
     const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(hrefs.length).toBeGreaterThan(0);
     // Store pages (Phase 4), the directories and category pages (Phase 5) and deal pages (Phase 6) exist; guides and reveal URLs stay unlinked.
-    for (const href of hrefs) expect(href).toMatch(/^\/(?:store\/[a-z0-9-]+\/|stores\/(?:[a-z]\/|0-9\/)?|category\/[a-z0-9-]+\/|deals\/|deal\/[a-z0-9-]+\/)$/);
+    for (const href of hrefs) expect(href).toMatch(/^\/(?:store\/[a-z0-9-]+\/(?:reviews\/)?|stores\/(?:[a-z]\/|0-9\/)?|category\/[a-z0-9-]+\/|deals\/|deal\/[a-z0-9-]+\/)$/);
     expect(hrefs).toContain("/deals/");
     expect(hrefs).toContain("/deal/sample-deal-1/");
     expect(hrefs).toContain("/stores/a/");

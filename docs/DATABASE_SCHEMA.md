@@ -116,6 +116,18 @@ Indexes: `{status, type, createdAt}`, `{submitterId, createdAt: -1}`.
 - `audit_logs`: imports write `import.create` / `import.update` with actor `import-cli`; coupon codes are never logged.
 - Applied to the development database with `npm run db:init` on 2026-12-14 (indexes created, `stores` and `deals` validators updated; nothing dropped). `db:check`: schema matches code.
 
+## Phase 7 additions (D-071; applying them to `worthacent_dev` is proposed in D-072)
+The code (`src/lib/db/validators.ts`, `src/lib/db/indexes.ts`) is authoritative; Better Auth uses these collections through its MongoDB adapter but never builds indexes (the app's schema owns them).
+- `users` (Better Auth): `name` (display name), `email` (lowercase), `emailVerified`, `role` (`user|moderator|admin`, default `user`; editor and super-admin roles are for Phase 8), timestamps. Index `email_unique`.
+- `sessions`: `token`, `userId`, `expiresAt`, `ipAddress` (**always empty**: the validator allows only an empty string), `userAgent` (a coarse device label, ≤40 characters, never the raw User-Agent). Indexes `token_unique`, `user_sessions`, `expiry_ttl`.
+- `accounts`: password credential per user (hash only). Indexes `user_accounts`, `provider_account_unique`.
+- `verifications`: one-time tokens for password reset, stored **hashed**, expiring. Indexes `identifier_lookup`, `expiry_ttl`. Email confirmation links are signed and not stored.
+- `saved_items`: `{userId, kind (coupon|deal|store), itemId}`, at most 500 per member. Indexes `user_item_unique`, `user_saved`.
+- `notifications`: moderation decisions for the member; removed after 180 days. Indexes `user_notifications`, `retention_ttl`.
+- `reviews`: new optional `authorName`, `editCount` (≤10), `moderationNotes`; new indexes `store_user_unique` (**one review per member per store**, O-13 decided) and `moderation_queue`. The older non-unique `store_user` index is kept.
+- `submissions`: new optional `dedupeKey` (store plus code, title or link) and `moderatedAt`; new index `pending_dedupe_unique` (unique among pending submissions only). Guest submissions are not allowed (O-5 decided).
+- Account deletion removes the member's sessions, credentials, reviews, saved items, notifications and pending or rejected submissions; published coupons and deals stay, without a name.
+
 ## Duplicate coupon detection
 - **Same store and same normalized code** among coupons that are `published`/`pending` and not expired: blocked on admin create, and flagged as `duplicateOfId` on submissions.
 - Without a code: same store, same `offerType` and `discount.value`, and a title similarity check. Flagged for review, never auto-rejected.

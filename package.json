@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1 --port 3001",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -18,12 +18,15 @@
     "data:import": "tsx --conditions=react-server scripts/data-import.ts",
     "data:recompute-stats": "tsx --conditions=react-server scripts/data-recompute-stats.ts",
     "data:home-settings": "tsx --conditions=react-server scripts/data-home-settings.ts",
-    "bench:home": "tsx --conditions=react-server scripts/bench-home.ts"
+    "bench:home": "tsx --conditions=react-server scripts/bench-home.ts",
+    "admin:role": "tsx --conditions=react-server scripts/admin-role.ts"
   },
   "dependencies": {
+    "better-auth": "1.7.30",
     "lucide-react": "1.91.0",
     "mongodb": "7.10.0",
     "next": "16.5.1",
+    "nodemailer": "10.6.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -39,6 +42,7 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/node": "^24.19.5",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

@@ -9,6 +9,8 @@ import { PrimaryIcon, SubmitIcon } from "./nav-icons";
 import { CategoriesPanel, HolidaysPanel, StoresPanel } from "./nav-panels";
 import { SearchCombobox } from "./search-combobox";
 import type { NavPreview } from "./types";
+import { useViewer } from "./use-viewer";
+import { logoutAction } from "@/features/accounts/actions";
 
 const menuItem =
   "flex min-h-11 items-center gap-3 rounded-control px-3 text-sm text-heading hover:bg-bg-alt hover:text-brand-700";
@@ -24,7 +26,8 @@ export function HeaderDesktop({ nav, preview }: { nav: NavOptions; preview?: Nav
   const account = accountLinks(nav);
   const searchShown = isRouteShown("store", nav);
   const signInShown = isRouteShown("signIn", nav);
-  const user = preview?.user;
+  const viewer = useViewer(!nav.includePlanned);
+  const user = preview?.user ?? viewer;
 
   return (
     <MenuGroup>
@@ -91,15 +94,20 @@ export function HeaderDesktop({ nav, preview }: { nav: NavOptions; preview?: Nav
                     </Link>
                   </li>
                 ))}
+                {user.staff ? (
+                  <li>
+                    <Link href="/admin/moderation/" className={menuItem}>
+                      Moderation queue
+                    </Link>
+                  </li>
+                ) : null}
               </ul>
-              <div className="mt-1 border-t border-border pt-1">
-                {/* Phase 7 turns this into a form that posts to the sign-out action. A signed-in
-                    user exists only in the development showcase until then. */}
-                <button type="button" className={`${menuItem} w-full`}>
+              <form action={nav.includePlanned ? undefined : logoutAction} className="mt-1 border-t border-border pt-1">
+                <button type={nav.includePlanned ? "button" : "submit"} className={`${menuItem} w-full`}>
                   <LogOut aria-hidden="true" className="size-5 text-muted-strong" />
                   Sign out
                 </button>
-              </div>
+              </form>
             </div>
           </DisclosureMenu>
         ) : !user && signInShown ? (

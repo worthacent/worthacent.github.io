@@ -10,11 +10,13 @@ import type { ClickEventDoc } from "@/features/clicks/model";
 import type { AffiliateLinkDoc } from "@/features/affiliates/model";
 import type { SubmissionDoc } from "@/features/submissions/model";
 import type { AuditLogDoc, RateLimitDoc, RedirectDoc, SettingsDoc } from "@/features/admin/model";
+import type { AccountDoc, SessionDoc, UserDoc, VerificationDoc } from "@/features/users/model";
+import type { SavedItemDoc } from "@/features/saved/model";
+import type { NotificationDoc } from "@/features/notifications/model";
 
 /**
  * Collections created in Phase 1. These are deferred to the phase whose
  * decisions define their shape:
- *  users + auth collections (Phase 7, O-4), saved_items and notifications (Phase 7),
  *  media (O-7), articles and authors (content phase), seo_metadata (Phase 10),
  *  daily_statistics (Phase 9).
  */
@@ -33,6 +35,12 @@ export type CollectionTypes = {
   rate_limits: RateLimitDoc;
   audit_logs: AuditLogDoc;
   redirects: RedirectDoc;
+  users: UserDoc;
+  sessions: SessionDoc;
+  accounts: AccountDoc;
+  verifications: VerificationDoc;
+  saved_items: SavedItemDoc;
+  notifications: NotificationDoc;
 };
 
 export type CollectionName = keyof CollectionTypes;
@@ -52,6 +60,12 @@ export const COLLECTION_NAMES = [
   "rate_limits",
   "audit_logs",
   "redirects",
+  "users",
+  "sessions",
+  "accounts",
+  "verifications",
+  "saved_items",
+  "notifications",
 ] as const satisfies readonly CollectionName[];
 
 export function col<N extends CollectionName>(db: Db, name: N): Collection<CollectionTypes[N]> {

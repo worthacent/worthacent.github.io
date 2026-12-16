@@ -36,7 +36,9 @@ test("store links are internal store and category pages or /out/ redirects only"
   await page.goto("/store/best-buy/");
   await waitForHydration(page);
   const hrefs = await page.locator("main a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-  for (const h of hrefs) expect(h).toMatch(/^(\/|\/store\/[a-z0-9-]+\/|\/category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?|\/out\/s\/[0-9A-Za-z]{12}\/|#[a-z-]+)$/);
+  // Phase 7: the store's reviews page and "Write a review" (which asks guests to sign in).
+  for (const h of hrefs) expect(h).toMatch(/^(\/|\/store\/[a-z0-9-]+\/(?:reviews\/)?|\/category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?|\/out\/s\/[0-9A-Za-z]{12}\/|\/submit-review\/\?store=[a-z0-9-]+|#[a-z-]+)$/);
+  for (const h of hrefs.filter((x) => /reviews\/|submit-review/.test(x))) expect((await page.request.get(h)).status(), h).toBe(200);
   // Phase 5: breadcrumbs and the Categories list link to real category pages.
   const categories = [...new Set(hrefs.filter((h) => h.startsWith("/category/")))];
   expect(categories.length).toBeGreaterThan(0);

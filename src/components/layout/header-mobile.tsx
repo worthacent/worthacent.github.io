@@ -11,6 +11,8 @@ import { Logo } from "./logo";
 import { PrimaryIcon, SubmitIcon } from "./nav-icons";
 import { SearchCombobox } from "./search-combobox";
 import type { NavPreview } from "./types";
+import { useViewer } from "./use-viewer";
+import { logoutAction } from "@/features/accounts/actions";
 
 const row =
   "flex min-h-12 items-center gap-3 rounded-control px-3 text-base font-medium text-heading hover:bg-bg-alt";
@@ -27,7 +29,8 @@ export function HeaderMobile({ nav, preview }: { nav: NavOptions; preview?: NavP
   const primary = primaryNav(nav);
   const submit = submitLinks(nav);
   const account = accountLinks(nav);
-  const user = preview?.user;
+  const viewer = useViewer(!nav.includePlanned);
+  const user = preview?.user ?? viewer;
   const signInShown = !user && isRouteShown("signIn", nav);
   const searchShown = isRouteShown("store", nav);
   const hasMenu = primary.length > 0 || submit.length > 0 || signInShown || (user && account.length > 0);
@@ -99,12 +102,20 @@ export function HeaderMobile({ nav, preview }: { nav: NavOptions; preview?: NavP
                           </Link>
                         </li>
                       ))}
+                      {user.staff ? (
+                        <li>
+                          <Link href="/admin/moderation/" className={row}>
+                            Moderation queue
+                          </Link>
+                        </li>
+                      ) : null}
                     </ul>
-                    {/* Phase 7: a form posting to the sign-out action. */}
-                    <button type="button" className={`${row} w-full text-muted-strong`}>
-                      <LogOut aria-hidden="true" className="size-5" />
-                      Sign out
-                    </button>
+                    <form action={nav.includePlanned ? undefined : logoutAction}>
+                      <button type={nav.includePlanned ? "button" : "submit"} className={`${row} w-full text-muted-strong`}>
+                        <LogOut aria-hidden="true" className="size-5" />
+                        Sign out
+                      </button>
+                    </form>
                   </section>
                 ) : signInShown ? (
                   <Link href={routeHref("signIn")} className={buttonClasses("outline", "lg", "mb-4 w-full")}>

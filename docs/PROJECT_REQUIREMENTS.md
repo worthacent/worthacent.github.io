@@ -135,17 +135,17 @@ The **Blocks** column shows the earliest phase that cannot be finished without t
 | O-1 | ~~MongoDB for development~~ | — | **Resolved 2026-12-12:** MongoDB Atlas, database `worthacent_dev`. Tests use a separate `*_test` database. |
 | O-2 | **Branding approval**: colors, Inter, tagline, logo | Phase 2 | **Resolved 2026-12-12 (D-029):** branding approved. The logo is a temporary wordmark until a professional logo exists. |
 | O-3 | ~~Target market and currency~~ | — | **Resolved 2026-12-12:** US, USD, en-US, UTC storage. **Still open: O-3a** (below). |
-| O-4 | Authentication provider (recommendation in ARCHITECTURE.md) | Phase 7 | |
-| O-5 | Guest **submissions** allowed, or login required? | Phase 7 | **Votes resolved 2026-12-12:** guests may vote, with rate limiting, duplicate prevention and spam protection. |
-| O-6 | Email service (verification and password reset) | Phase 7 | Needs a provider and credentials. |
+| O-4 | ~~Authentication provider~~ | — | **Resolved 2026-12-16 (D-071):** Better Auth with its official MongoDB adapter; email and password with required email confirmation; social login deferred. |
+| O-5 | ~~Guest submissions~~ | — | **Resolved 2026-12-16 (D-071):** guests browse and vote (votes resolved 2026-12-12); a confirmed account is required to submit coupons, deals and reviews and to save items. |
+| O-6 | Email service | Before deployment | **Resolved in part 2026-12-16 (D-071):** Nodemailer over standard SMTP; development outbox only on loopback. **Still open:** the production SMTP provider, chosen before deployment. |
 | O-7 | Image storage (logos, deal images, review evidence) | Phase 7/8 | Depends on whether the Hostinger plan has persistent disk. |
 | O-8 | Hostinger plan type and specs (shared Node.js hosting, Cloud or VPS) | Phase 12. It also affects O-7 and scheduled jobs. | |
 | O-9 | Affiliate networks and their link rules | Phase 4 (destination logic works without it), Phase 8 | |
 | O-10 | Merchant and coupon data sources (manual entry, CSV, network feeds) | Phase 8 (import format) | No merchant or coupon data will be invented. Local development uses clearly labeled test fixtures that never reach production. |
 | O-11 | ~~Verification thresholds~~ | — | **Resolved 2026-12-12:** 30 / 3 / 5, admin-editable (see §0). DATABASE_SCHEMA.md §Verification rules 1, 4 and 7 (trusted sources, conflict handling, votes kept separate) were part of the approved draft. |
 | O-12 | Coupon health score: whether to have one, and its formula | Phase 9 (optional) | Not built without approval. |
-| O-13 | Community moderation rules | Phase 7 | |
-| O-14 | Required vs. optional fields on the hot-deal form | Phase 7 | WEP's visual required markers are documented in COMPETITOR_ANALYSIS.md §5. Proposal is Q-1 there. |
+| O-13 | ~~Community moderation rules~~ | — | **Resolved 2026-12-16 (D-071):** everything pending until approved, rejection needs a reason, one review per member per store with controlled editing, Hot and Editor's Pick staff-only, history and notifications for members. |
+| O-14 | Required vs. optional fields on the hot-deal form | Phase 7. **Implemented 2026-12-16 with the Q-1 proposal (WorthEPenny's required fields; image deferred to O-7); owner confirmation of the field list still welcome.** | WEP's visual required markers are documented in COMPETITOR_ANALYSIS.md §5. Proposal is Q-1 there. |
 | O-15 | Exact competitor interactions not yet tested | Phase 2–7 | 15 screenshots received 2026-12-12. Remaining gaps G-1 to G-14 and questions Q-1 to Q-10 are in COMPETITOR_ANALYSIS.md §9–10. |
 | O-16 | Legal business information (entity name, address, contact) | Legal pages (any phase before launch) | |
 | O-17 | **IP-derived identifiers for abuse prevention** (rate-limit keys for guest votes and submissions) | Phase 4 | **Resolved 2026-12-12:** session-based dedupe, no raw IP stored anywhere, 90-day configurable click retention, and a daily-rotating IP HMAC kept ≤24 h for rate limiting only (D-023). Applies to submissions as well when those endpoints are built. |

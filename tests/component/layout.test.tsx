@@ -14,7 +14,7 @@ vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ results: 
 describe("production navigation (no planned routes)", () => {
   // Phase 5: the Stores and Categories menus exist; submit, sign-in, deals and holidays do not yet.
   const BUILT =
-    /^\/(?:stores\/(?:[a-z]\/|0-9\/)?|categories\/|category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?|store\/[a-z0-9-]+\/|search\/(?:\?.*)?|deals\/|deal\/[a-z0-9-]+\/|holidays\/(?:[a-z0-9-]+\/)?|student-discounts\/|military-discounts\/)?$/;
+    /^\/(?:stores\/(?:[a-z]\/|0-9\/)?|categories\/|category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?|store\/[a-z0-9-]+\/|search\/(?:\?.*)?|deals\/|deal\/[a-z0-9-]+\/|holidays\/(?:[a-z0-9-]+\/)?|student-discounts\/|military-discounts\/|login\/|submit-(?:deal|review|coupon)\/)?$/;
 
   it("desktop header shows the Stores, Categories and Holidays menus, the Deals link and the store search, and nothing unbuilt", () => {
     const { container } = render(<HeaderDesktop nav={{}} />);
@@ -23,8 +23,10 @@ describe("production navigation (no planned routes)", () => {
     // Phase 6: Deals is a plain link (no menu).
     expect(screen.getByRole("link", { name: "Deals" }).getAttribute("href")).toBe("/deals/");
     for (const a of container.querySelectorAll("a")) expect(a.getAttribute("href")).toMatch(BUILT);
-    expect(screen.queryByText("Sign in")).toBeNull();
-    expect(screen.queryByText(/submit/i)).toBeNull();
+    // Phase 7: a guest sees Sign in and the Submit + menu (account menu only when signed in).
+    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/login/");
+    expect(screen.getByRole("button", { name: /submit/i })).toBeTruthy();
+    expect(screen.queryByTestId("account-panel")).toBeNull();
     expect([...container.querySelectorAll("input")].map((i) => i.getAttribute("role"))).toEqual(["combobox"]);
     expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe("Search stores");
   });

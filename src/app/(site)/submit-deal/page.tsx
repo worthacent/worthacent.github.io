@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PRIVATE_PAGE_METADATA } from "@/features/accounts/page-helpers";
+import { contributePageData } from "@/features/community/page-data";
+import { ContributeShell, ContributorGate } from "@/components/community/contributor-gate";
+import { DealSubmitForm } from "@/components/community/submit-forms";
+import { AuthLoading } from "@/components/account/auth-shell";
+
+export const metadata: Metadata = { title: "Add a hot deal", ...PRIVATE_PAGE_METADATA };
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default function Page({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense fallback={<AuthLoading />}>
+      <Content searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Content({ searchParams }: { searchParams: SearchParams }) {
+  const { availability, viewer, stores, selected } = await contributePageData((await searchParams).store);
+  return (
+    <ContributeShell title="Add a hot deal" intro="Share a great price on a product. A moderator checks it before it appears.">
+      <ContributorGate availability={availability} viewer={viewer} nextPath="/submit-deal/">
+        <DealSubmitForm stores={stores} selected={selected} />
+      </ContributorGate>
+    </ContributeShell>
+  );
+}

@@ -18,7 +18,7 @@ export const ROUTES = {
   subcategory: { href: "/category/{slug}/{subcategory}/", available: true }, // Phase 5 (D-066)
   deals: { href: "/deals/", available: true }, // Phase 6 (D-069)
   deal: { href: "/deal/{slug}/", available: true }, // Phase 6 (D-069)
-  storeReviews: { href: "/store/{slug}/reviews/", available: false }, // Phase 7
+  storeReviews: { href: "/store/{slug}/reviews/", available: true }, // Phase 7 (D-071)
   blog: { href: "/blog/", available: false }, // Phase 8 (D-047)
   blogPost: { href: "/blog/{slug}/", available: false }, // Phase 8 (D-047)
   research: { href: "/research/", available: false }, // Phase 8 (D-047)
@@ -27,16 +27,18 @@ export const ROUTES = {
   studentDiscounts: { href: "/student-discounts/", available: true }, // Phase 6 (D-069)
   militaryDiscounts: { href: "/military-discounts/", available: true }, // Phase 6 (D-069)
   search: { href: "/search/", available: true }, // Phase 5 (D-065)
-  signIn: { href: "/login/", available: false }, // Phase 7
-  account: { href: "/account/", available: false }, // Phase 7
-  accountSaved: { href: "/account/saved/", available: false }, // Phase 7
-  accountCoupons: { href: "/account/coupons/", available: false }, // Phase 7
-  accountDeals: { href: "/account/deals/", available: false }, // Phase 7
-  accountReviews: { href: "/account/reviews/", available: false }, // Phase 7
-  accountNotifications: { href: "/account/notifications/", available: false }, // Phase 7
-  submitDeal: { href: "/submit-deal/", available: false }, // Phase 7
-  submitReview: { href: "/submit-review/", available: false }, // Phase 7
-  submitCoupon: { href: "/submit-coupon/", available: false }, // Phase 7
+  signIn: { href: "/login/", available: true }, // Phase 7 (D-071)
+  account: { href: "/account/", available: true }, // Phase 7 (D-071)
+  accountProfile: { href: "/account/profile/", available: true }, // Phase 7 (D-071)
+  register: { href: "/register/", available: true }, // Phase 7 (D-071)
+  accountSaved: { href: "/account/saved/", available: true }, // Phase 7 (D-071)
+  accountCoupons: { href: "/account/coupons/", available: true }, // Phase 7 (D-071)
+  accountDeals: { href: "/account/deals/", available: true }, // Phase 7 (D-071)
+  accountReviews: { href: "/account/reviews/", available: true }, // Phase 7 (D-071)
+  accountNotifications: { href: "/account/notifications/", available: true }, // Phase 7 (D-071)
+  submitDeal: { href: "/submit-deal/", available: true }, // Phase 7 (D-071)
+  submitReview: { href: "/submit-review/", available: true }, // Phase 7 (D-071)
+  submitCoupon: { href: "/submit-coupon/", available: true }, // Phase 7 (D-071)
   howWeVerify: { href: "/how-we-verify/", available: false }, // §28, needs owner text
   affiliateDisclosure: { href: "/affiliate-disclosure/", available: false }, // §28
   about: { href: "/about/", available: false }, // §28
@@ -144,11 +146,12 @@ export function footerGroups(opts: NavOptions = {}) {
     .filter((g) => g.links.length > 0);
 }
 
-/** Signed-in account menu (Phase 7 decides the final set; only routes that exist are shown). */
+/** Signed-in account menu (Phase 7, D-071). Staff also see the moderation queue. */
 export function accountLinks(opts: NavOptions = {}) {
   const items: { id: RouteId; label: string }[] = [
     { id: "account", label: "My account" },
-    { id: "accountSaved", label: "Saved offers" },
+    { id: "accountProfile", label: "Profile & security" },
+    { id: "accountSaved", label: "Saved" },
     { id: "accountCoupons", label: "My coupons" },
     { id: "accountDeals", label: "My deals" },
     { id: "accountReviews", label: "My reviews" },

@@ -17,6 +17,7 @@
 /.next/
 # separate dev build folder used by the browser tests (next.config.ts)
 /.next-e2e/
+/.next-accounts/
 /out/
 
 # production

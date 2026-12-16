@@ -938,3 +938,57 @@ The owner approved `db:init` (D-068 scope only) and closing Phase 6 (D-070).
 **Final runs (Node.js 24.24.0):** `npm run test:all` 483/483. `npx playwright test` 203/204: the one failure was a timeout while setting up the browser context, before the test started (`brand.spec.ts`, header at 1024 px); re-running `brand.spec.ts` passed 12/12, and the 1024 px header screenshot shows the logo, Stores, Categories, Deals and Holidays with room to spare. 0 database connection errors.
 
 **Secrets check before the checkpoint (passed):** only `.env.example` is tracked (`.env.local` is ignored); a credential-pattern scan of every staged file found no match; no build output or test artifacts are staged.
+## Phase 7: accounts, community and moderation (2026-12-16, assistant-run, Node.js 24.24.0)
+
+**Final run on the final code** (awaiting owner review; not committed)
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **525/525** (33 files; new: `tests/unit/accounts.test.ts` 20, `tests/integration/accounts.test.ts` 22). Unit and component re-run after the last header change: 375/375 |
+| Production build | exit 0; account pages are partial prerenders with the private part streamed; `/api/account/me` and `/api/account/saved` dynamic |
+| `npx playwright test --project dev --project prod` (Edge) | **205/205** (dev 144, prod 61). GET-only against `worthacent_dev`; prod confirms accounts stay closed there |
+| `npx playwright test --project accounts` (Edge) | **12/12** against an isolated `next dev` on 127.0.0.1:3002 with `worthacent_e2e_test`, the development outbox and per-run random secrets (never printed or stored) |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` (worthacent_dev) | **"Schema does not match code"**, as expected: the 6 account collections are missing and the reviews and submissions validators and 3 indexes differ. This is the proposed change D-072, waiting for approval. Read-only counts: reviews 0, submissions 0 |
+| `docs/MASTER_PROMPT.md` | unchanged |
+
+**What the tests cover**
+- **Unit:** password rules, display-name rules (reserved and email-like names), no role on registration, safe return paths (no open redirect), same-origin check, HMAC rate-limit keys (no email or IP stored), role ranking, device labels, log redaction, the signed-in hint carries no identity, telemetry guard, email settings (outbox refused in production, full SMTP settings required), one-time tokens only in the URL fragment, submission schemas (required fields, store-domain links, duplicate keys, prices, staff-only labels, review length, reject reason).
+- **Integration (isolated `worthacent_test`):** schema and readiness; new accounts are always `user` (a sign-up with a role field cannot escalate); duplicate sign-up answers like a new one and emails the owner; unconfirmed sign-in refused; same error for a wrong password and an unknown email; tampered, expired and reused confirmation links; sessions stored with an empty IP and a device label, and the validator rejects an IP; device list without tokens; revoking another member's session refused; sign out one, others and everywhere; reset tokens stored hashed, single use, expire, end all sessions; unknown-address reset sends nothing; sign-in limit (HMAC keys only); duplicate and live-duplicate submissions; own content cannot be moderated; approval creates one unverified coupon, audited and notified; rejection reason; one review per store, edits return to pending, rating recomputed; saved items; account deletion cleanup, wrong password and staff deletion refused; **Better Auth builds no indexes of its own**.
+- **Browser (isolated accounts server):** guest rules (account pages redirect to sign-in, the staff page is not found, contribution pages ask to sign in, private headers); identical sign-up answers for a new and an existing address; announced form errors tied to fields; unconfirmed sign-in refused, confirmation by the emailed link, the token removed from the address bar, an invalid link rejected; wrong password message, sign-in, member in the header; members cannot open moderation; **a Server Action with a forged Origin header is rejected** (Next.js aborts it) and changes nothing; coupon submission (other-site link refused), review, saving a store, pending history; moderator approves and rejects with a required reason, the member sees both notifications and the coupon on the store page; devices list, 320 and 768 px without overflow, 24 px targets; password reset by link, the other device signed out, the link refused a second time, old password refused; account deletion (no duplicate ids with both password forms open). axe (WCAG 2.2 AA tags) clean on every page visited; screenshots at 390 and 1440 px in `docs/screenshots/phase7/`.
+
+**Defects found and fixed during Phase 7**
+1. Better Auth's MongoDB adapter created its own indexes on start-up (conflicting with ours, and able to create missing collections); it now gets a database view without index builds.
+2. Field ids came from field names, so the delete-account labels pointed at the change-password inputs (and typing went into the wrong form); ids are now unique per field.
+3. The account navigation made the page 748 px wide at 320 px; the grid column is now constrained.
+4. The header kept showing "Sign in" after signing in (it stays mounted across the redirect); it re-reads the signed-in hint after each route change without making cached pages dynamic (the first attempt broke the production build and was replaced).
+5. A link token captured on one page could be reused on another page after client navigation; a token now belongs to the page it was opened on, and a new link in the same tab is picked up.
+6. Guests were sent to sign-in from the staff page, which advertised it; everyone who is not staff now gets the not-found page.
+7. A decided item left the queue with no announcement; the queue summary is now a live status.
+8. The account API routes caught Next.js's prerender bail-out signal; they now rethrow it (`unstable_rethrow`).
+9. **Tests updated for the new state:** route lists, header (Sign in, Submit), footer, store page review links, production planned-routes list (`/blog/` and `/research/` only), allowed production links and buttons.
+
+**Test-run notes (not product defects):** repeated browser runs within an hour hit the real sign-up and sign-in limits; the tests were changed to stay inside them (the limits were not raised). One isolated run of `tests/integration/accounts.test.ts` failed in its set-up before any test ran (the error text was not captured); the immediate re-run and the full `test:all` passed.
+
+**Not run:** Lighthouse (deferred, D-062). Real SMTP delivery (no provider chosen; no emails sent). Accounts against `worthacent_dev` (waiting for D-072).
+## Phase 7: schema applied and final validation (2026-12-16, assistant-run, Node.js 24.24.0)
+
+| Check | Result |
+|---|---|
+| `npm run db:init` on worthacent_dev (owner-approved D-072) | exactly the proposed changes; "Schema matches code" |
+| Existing records | read-only snapshot (count + SHA-256 per collection) identical before `db:init`, after it, and after all browser runs |
+| Lint, typecheck | clean |
+| `npm run test:all` | **525/525** (new explicit checks: an unapproved coupon creates no coupon record and no public offer) |
+| Production build | exit 0 |
+| `npx playwright test --project dev --project prod` | **205/205** against the loopback review server (worthacent_dev, accounts open, GET only) and `next start` (accounts closed: the outbox is refused in production mode) |
+| `npx playwright test --project accounts` | **12/12** on the isolated database (new checks: the pending coupon and review are not on the public store pages before approval) |
+| `npm audit` | 0 vulnerabilities |
+| Integration file `accounts.test.ts` repeated | 4/4 runs passed |
+| Logs | accounts server (3,650 lines) and review server (556 lines): no email address, token, link, password, IP address or secret |
+| Outbox exposure | both review servers listen on 127.0.0.1 only; a request with a forged Host gets the not-found result |
+
+**The earlier integration set-up failure:** reproduced and explained. "Vitest failed to find the runner" at the first hook, before any test or database code. It happened only with `npx vitest` started directly, intermittently after the test file was edited (about 7 of 18 direct runs); never through `scripts/vitest.mjs` (0 of 7), which every `npm run test:*` script uses. It belongs to the Vitest 5.1.2 Windows runner-duplication problem behind D-027. No product change needed; run tests through the npm scripts.
+
+**Not run:** real SMTP delivery (no provider yet); account sign-ups in worthacent_dev (kept free of test accounts; flows verified on the isolated databases with the same code).
