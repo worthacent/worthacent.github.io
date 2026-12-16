@@ -12,19 +12,27 @@ import { useState } from "react";
 vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ results: [] }), { status: 200 })));
 
 describe("production navigation (no planned routes)", () => {
-  it("desktop header shows only the store search once store pages exist (no menus or links to unbuilt pages)", () => {
+  // Phase 5: the Stores and Categories menus exist; submit, sign-in, deals and holidays do not yet.
+  const BUILT = /^\/(?:stores\/(?:[a-z]\/|0-9\/)?|categories\/|category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?|store\/[a-z0-9-]+\/|search\/(?:\?.*)?)?$/;
+
+  it("desktop header shows the Stores and Categories menus and the store search, and nothing unbuilt", () => {
     const { container } = render(<HeaderDesktop nav={{}} />);
-    expect(container.querySelectorAll("a")).toHaveLength(0);
-    expect(screen.queryByRole("navigation")).toBeNull();
+    const main = screen.getByRole("navigation", { name: "Main" });
+    expect([...main.querySelectorAll("button[aria-expanded]")].map((b) => b.textContent?.trim())).toEqual(["Stores", "Categories"]);
+    for (const a of container.querySelectorAll("a")) expect(a.getAttribute("href")).toMatch(BUILT);
+    expect(screen.queryByText("Sign in")).toBeNull();
+    expect(screen.queryByText(/submit/i)).toBeNull();
     expect([...container.querySelectorAll("input")].map((i) => i.getAttribute("role"))).toEqual(["combobox"]);
     expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe("Search stores");
   });
 
-  it("mobile header shows only the search button once store pages exist (no menu)", () => {
+  it("mobile header shows the search button and a menu with only built pages", () => {
     const { container } = render(<HeaderMobile nav={{}} />);
-    expect(container.querySelectorAll("a")).toHaveLength(0);
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Search stores"]);
-    expect(screen.queryByRole("button", { name: "Open menu" })).toBeNull();
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Search stores", "Open menu"]);
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const main = screen.getByRole("navigation", { name: "Main" });
+    expect([...main.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/stores/", "/categories/"]);
+    for (const a of [...container.querySelectorAll("a"), ...document.querySelectorAll("dialog a")]) expect(a.getAttribute("href")).toMatch(BUILT);
   });
 
   it("the logo links home with one accessible name and the official image", () => {

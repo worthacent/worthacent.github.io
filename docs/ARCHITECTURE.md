@@ -136,10 +136,10 @@ docs/
 ### Search (§14)
 Atlas Search is **not assumed**. The baseline works on any MongoDB deployment:
 - `stores.searchKeys`: normalized (lowercased, diacritics stripped) name, aliases and domain variants, indexed.
-- Autocomplete runs an anchored prefix query `^{escaped}` on `searchKeys`, which can use the index, and ranks exact > prefix > popularity.
-- The full results page adds a `$text` index over name, aliases and description.
-- Input is trimmed, length-capped (e.g. 64 chars) and regex-escaped. Requests are debounced on the client and rate-limited on the server.
-- If an Atlas deployment is confirmed later, only `features/search/repository.ts` changes.
+- Autocomplete and the `/search/` page share one matcher (`src/features/search/match.ts`, D-065): an anchored, escaped pattern on `searchKeys` (prefix, or mid-word before the key's first "."), ranked exact > prefix > word prefix > mid-word > active coupons > name. Prefix queries use tight index bounds; mid-word queries scan the index keys (measured under 1 ms for 54 keys; re-evaluate above about 10,000 stores).
+- The `$text` index over name, aliases and description is kept but not used by the results page (descriptions gave unrelated matches).
+- Input is trimmed, length-capped (64 chars) and regex-escaped. Requests are debounced on the client and rate-limited on the server (API and page).
+- If n-grams or Atlas Search are adopted later, only `findStoreSearchCandidates` in `features/stores/repository.ts` and the matcher change.
 
 ### Rate limiting
 MongoDB-backed fixed-window counters (`rate_limits` collection with a TTL index), so limits hold across restarts and multiple instances without adding Redis. Keys are HMACs of the anonymous session ID and, only behind a verified proxy, of the client IP with a daily-rotating purpose. Raw IPs are never stored (D-023). Implemented in `lib/security/rate-limit.ts`, `lib/security/client-ip.ts` and `features/verification/vote-rate-limit.ts`.

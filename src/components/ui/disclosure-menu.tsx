@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import {
+  Suspense,
   createContext,
   useCallback,
   use,
@@ -24,6 +25,23 @@ const MenuGroupContext = createContext<{
 export function MenuGroup({ children }: { children: ReactNode }) {
   const [openId, setOpenId] = useState<string | null>(null);
   return <MenuGroupContext value={{ openId, setOpenId }}>{children}</MenuGroupContext>;
+}
+
+/**
+ * Calls onChange when the route changes (a link in a panel was followed).
+ * Isolated in its own Suspense boundary: the pathname is request data on
+ * dynamic routes, and the menu itself must still prerender (cacheComponents).
+ */
+function RouteChangeWatcher({ onChange }: { onChange: () => void }) {
+  const pathname = usePathname();
+  const lastPathRef = useRef(pathname);
+  useEffect(() => {
+    if (lastPathRef.current !== pathname) {
+      lastPathRef.current = pathname;
+      onChange();
+    }
+  }, [pathname, onChange]);
+  return null;
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -69,7 +87,6 @@ export function DisclosureMenu({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -83,14 +100,7 @@ export function DisclosureMenu({
 
   useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
 
-  // Close when the route changes (a link in the panel was followed).
-  const lastPathRef = useRef(pathname);
-  useEffect(() => {
-    if (lastPathRef.current !== pathname) {
-      lastPathRef.current = pathname;
-      setOpen(false);
-    }
-  }, [pathname, setOpen]);
+  const closeOnNavigate = useCallback(() => setOpen(false), [setOpen]);
 
   // Close on a pointer press outside the menu.
   useEffect(() => {
@@ -153,6 +163,9 @@ export function DisclosureMenu({
         if (open && !wrapperRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
       }}
     >
+      <Suspense fallback={null}>
+        <RouteChangeWatcher onChange={closeOnNavigate} />
+      </Suspense>
       <button
         ref={triggerRef}
         type="button"

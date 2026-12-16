@@ -3,7 +3,8 @@ import { ObjectId, type Db } from "mongodb";
 import { col } from "@/lib/db/collections";
 import { clampLimit, isDuplicateKeyError } from "@/lib/db/model-helpers";
 import { generatePublicId, isValidPublicId } from "@/lib/ids";
-import { buildStoreSearchKeys, directoryBucket, escapeRegex, normalizeDomain, normalizeSearchText } from "@/lib/text";
+import { buildStoreSearchKeys, directoryBucket, normalizeDomain } from "@/lib/text";
+import { rankStoreMatches, searchTerms, storeKeyRegex, type SearchTerms } from "@/features/search/match";
 import { EMPTY_STORE_STATS, storeDocSchema, type StoreDoc } from "@/features/stores/model";
 
 export type NewStore = Pick<StoreDoc, "name" | "slug" | "websiteUrl" | "status"> &
@@ -87,32 +88,48 @@ export async function listPublishedStoresByBucket(
 }
 
 /**
- * Autocomplete: anchored, regex-escaped prefix match on normalized search keys
- * (uses the `search_prefix` index). Input is length-capped. Results are ranked
- * exact match first, then by active coupons.
+ * Store search candidates (D-065): published stores whose search keys match
+ * the query (prefix, or anywhere before the key's first "." for queries of 2+
+ * characters). The pattern is regex-escaped and anchored, and is answered
+ * from the `search_prefix` index keys. Callers rank with rankStoreMatches.
+ * At most `max` + 1 documents are read, so callers can tell when there were more.
  */
-export async function searchPublishedStoresByPrefix(db: Db, query: string, limit?: number): Promise<PublicStore[]> {
-  const q = normalizeSearchText(query).slice(0, 64);
-  if (!q) return [];
-  const max = clampLimit(limit, 8, 10);
-  const rows = await col(db, "stores")
-    .find<PublicStore & { searchKeys: string[] }>(
-      { status: "published", searchKeys: { $regex: `^${escapeRegex(q)}` } },
-      { projection: { ...PUBLIC_PROJECTION, searchKeys: 1 } },
+export async function findStoreSearchCandidates<P extends Record<string, 1>>(
+  db: Db,
+  terms: SearchTerms,
+  max: number,
+  projection: P,
+): Promise<(Pick<StoreDoc, "_id" | "name" | "searchKeys" | "stats"> & Record<keyof P, unknown>)[]> {
+  return col(db, "stores")
+    .find<Pick<StoreDoc, "_id" | "name" | "searchKeys" | "stats"> & Record<keyof P, unknown>>(
+      { status: "published", searchKeys: { $regex: storeKeyRegex(terms) } },
+      { projection: { ...projection, name: 1, searchKeys: 1, stats: 1 }, hint: "search_prefix" },
     )
-    .limit(50)
+    .limit(Math.min(Math.max(Math.trunc(max), 1), 1_000) + 1)
     .toArray();
-  return rows
-    .sort((a, b) => {
-      const ea = a.searchKeys.includes(q) ? 1 : 0;
-      const eb = b.searchKeys.includes(q) ? 1 : 0;
-      return eb - ea || b.stats.activeCoupons - a.stats.activeCoupons || a.name.localeCompare(b.name);
-    })
+}
+
+/**
+ * Autocomplete (header, hero, mobile): the best `limit` published stores for
+ * the query, ranked exact, prefix, word prefix, then midword (D-065), then by
+ * active coupons and name. Input is length-capped and regex-escaped.
+ */
+export async function searchPublishedStores(db: Db, query: string, limit?: number): Promise<PublicStore[]> {
+  const terms = searchTerms(query);
+  if (!terms) return [];
+  const max = clampLimit(limit, 8, 10);
+  const rows = await findStoreSearchCandidates(db, terms, 200, PUBLIC_PROJECTION);
+  return rankStoreMatches(
+    rows.map((r) => ({ ...r, activeCoupons: r.stats.activeCoupons })),
+    terms,
+  )
     .slice(0, max)
     .map((row) => {
       const store: Partial<typeof row> = { ...row };
       delete store.searchKeys;
-      return store as PublicStore;
+      delete store.match;
+      delete store.activeCoupons;
+      return store as unknown as PublicStore;
     });
 }
 

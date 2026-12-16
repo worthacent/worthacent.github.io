@@ -70,7 +70,7 @@ export function CouponCard({ coupon, nav, actionsAvailable = false }: { coupon: 
             {coupon.hasCode ? "Show Code" : "Get Deal"}
           </Link>
         ) : storeHref ? (
-          <Link href={storeHref} className="text-sm font-medium text-brand-700 hover:underline">
+          <Link href={storeHref} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
             View offer at {coupon.store.name} <span aria-hidden="true">→</span>
           </Link>
         ) : null}

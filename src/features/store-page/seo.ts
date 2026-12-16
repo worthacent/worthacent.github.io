@@ -38,9 +38,12 @@ export function storeJsonLd(
   siteUrl: string,
 ): object[] {
   const page = `${siteUrl}${storeCanonicalPath(view.store.slug)}`;
-  // Categories are named but not linked until their pages exist (Phase 5).
+  // Same trail as the visible breadcrumbs: the primary category (and its parent) link to their pages (Phase 5).
+  const primary = view.categories[0];
   const items = [
     { name: "Home", item: `${siteUrl}/` },
+    ...(primary?.parent ? [{ name: primary.parent.name, item: `${siteUrl}/category/${primary.parent.slug}/` }] : []),
+    ...(primary ? [{ name: primary.name, item: `${siteUrl}${primary.parent ? `/category/${primary.parent.slug}/${primary.slug}/` : `/category/${primary.slug}/`}` }] : []),
     { name: view.store.name, item: page },
   ];
   return [

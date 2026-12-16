@@ -851,3 +851,47 @@ The owner accepted the Phase 4 results above and approved closing the phase (D-0
 
 **Carried forward:** the HTTP 200 response for unknown store URLs is a mandatory Phase 10 fix; Lighthouse remains deferred (D-062).
 
+
+## Phase 5: directories, categories and search (2026-12-15, assistant-run, Node.js 24.24.0)
+
+**Final run on the final code** (awaiting owner review; not committed)
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **443/443** (28 files; new: `tests/unit/directory-search.test.ts`, `tests/component/directory.test.tsx`, `tests/integration/directory.test.ts`) |
+| Production build | exit 0; new partial-prerender routes `/stores`, `/stores/[letter]`, `/categories`, `/category/[slug]`, `/category/[slug]/[subcategory]`, `/search` |
+| `npx playwright test` (Edge) | **163/163** (dev 117, prod 46), 0 database connection errors |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | "Schema matches code" (no schema or index changes) |
+| `docs/MASTER_PROMPT.md` | unchanged |
+| Development database | read-only count after all runs: 19 stores, 33 categories, 0 coupons, deals, verifications, votes, clicks, affiliate links and rate-limit records; audit entries unchanged (104) |
+
+**What the tests cover**
+- **Unit:** search normalization, escaped database patterns, exact/prefix/word/mid-word classification, the top-level-domain rule, one-character queries, ranking; strict `?page` parsing; titles and descriptions; canonical and noindex gating (D-053, D-066); JSON-LD content.
+- **Integration (isolated `*_test` database):** A–Z order with "#" first, pagination and page-past-end, letter counts, live counts (verified only with a fresh success), category filter including subcategories, de-duplicated category counts, subcategories resolved within their parent (same slug under two parents), drafts and unpublished categories hidden, deals and verified coupons on category pages without codes, search by name, alias, domain and mid-word, regex characters treated literally, autocomplete limit and public fields.
+- **Component:** A–Z nav (empty letters unlinked, current letter marked), pagination URLs, nofollow filter links, empty states, "No active codes right now", breadcrumbs, no codes, the GET search form, no-results and notice states, query escaping in links; updated header, homepage and combobox tests assert the Phase 5 state.
+- **Browser (dev preview, fictional samples):** every view at 320–1440 px (no overflow, 44 px targets, axe), pagination, letter navigation and the search form.
+- **Browser (production build, real merchants, GET only):** the 19 stores listed with honest "no active codes", every linked letter non-empty, store and category links return 200, the category filter and category page list the same stores, subcategory breadcrumbs, mid-word search ("ike" → Nike), no TLD matches ("com"), no-results, special characters, header search "See all results" and Enter, header menus, not-found handling (noindex) for unknown letters, categories and page numbers, axe and no console errors at 390 and 1440 px.
+
+**Measured:** search query plans by read-only `explain` on the development database (D-065): prefix "n" examined 8 of 54 index keys; mid-word queries examined all 54 keys; all under 1 ms.
+
+**Defects found and fixed during Phase 5**
+1. **Build failure once menus rendered:** `DisclosureMenu` read `usePathname()` outside Suspense, which blocks prerendering on dynamic routes. The route-change watcher now has its own Suspense boundary (behaviour unchanged).
+2. The coupon card's "View offer at …" link was 17 px tall (below 24 px). It is now a 44 px target (shared with the homepage).
+3. Chip counts on the active chip were below the contrast minimum.
+4. ".com" matched every .com store mid-word; mid-word matches must now end before a key's first ".".
+5. One-character prefix searches scanned every index key because of a regex group; they now use tight index bounds.
+6. Store cards were cramped in two columns below 640 px; one column now.
+7. **Tests updated for the new state:** route list, header (menus now shown), homepage links (A–Z and category links allowed, and checked for 200), the combobox "See all results" row in production, autocomplete ranking (prefix before word matches), and the production planned-routes list (`/stores/` removed).
+
+**Not run:** Lighthouse (deferred, D-062). Journeys with genuine offers (none are published).
+
+## Phase 5: closing (2026-12-16)
+
+The owner approved Phase 5 (D-067). No code changed after the final run above; the closing changes are documentation only.
+
+**Secrets check before the checkpoint:** see the result recorded in D-067's checkpoint step (only `.env.example` tracked; credential-pattern scan matches only the fake values in the two existing unit tests).
+
+**Carried forward:** HTTP 200 for unknown store, letter and category URLs and out-of-range pages (mandatory Phase 10 fix); search scalability review before about 10,000 stores (D-067); Lighthouse deferred (D-062).

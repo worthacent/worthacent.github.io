@@ -5,7 +5,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ObjectId, type Db } from "mongodb";
-import { createStore, findPublishedStoreBySlug, listPublishedStoresByBucket, searchPublishedStoresByPrefix } from "@/features/stores/repository";
+import { createStore, findPublishedStoreBySlug, listPublishedStoresByBucket, searchPublishedStores } from "@/features/stores/repository";
 import { createCoupon, DuplicateCouponError, findActiveCouponByOfferId, listActiveCouponsForStore } from "@/features/coupons/repository";
 import { createCategory, listPublishedCategories } from "@/features/categories/repository";
 import { addVerificationRecord, countCouponVotes, countEligibleFailedVotesSince, recordCouponVote } from "@/features/verification/repository";
@@ -71,13 +71,13 @@ describe("stores", () => {
   });
 
   it("prefix search is case-insensitive, matches aliases and domains, and treats regex characters literally", async () => {
-    expect((await searchPublishedStoresByPrefix(db, "TEST store")).map((s) => s.slug)).toEqual(["test-store-alpha"]);
-    expect((await searchPublishedStoresByPrefix(db, "alpha sh")).map((s) => s.slug)).toEqual(["test-store-alpha"]);
-    expect((await searchPublishedStoresByPrefix(db, "alpha.example")).map((s) => s.slug)).toEqual(["test-store-alpha"]);
-    expect(await searchPublishedStoresByPrefix(db, ".*")).toEqual([]);
-    expect(await searchPublishedStoresByPrefix(db, "(")).toEqual([]);
-    expect(await searchPublishedStoresByPrefix(db, "   ")).toEqual([]);
-    expect(await searchPublishedStoresByPrefix(db, "test-store-draft")).toEqual([]);
+    expect((await searchPublishedStores(db, "TEST store")).map((s) => s.slug)).toEqual(["test-store-alpha"]);
+    expect((await searchPublishedStores(db, "alpha sh")).map((s) => s.slug)).toEqual(["test-store-alpha"]);
+    expect((await searchPublishedStores(db, "alpha.example")).map((s) => s.slug)).toEqual(["test-store-alpha"]);
+    expect(await searchPublishedStores(db, ".*")).toEqual([]);
+    expect(await searchPublishedStores(db, "(")).toEqual([]);
+    expect(await searchPublishedStores(db, "   ")).toEqual([]);
+    expect(await searchPublishedStores(db, "test-store-draft")).toEqual([]);
   });
 });
 

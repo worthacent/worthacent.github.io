@@ -32,11 +32,15 @@ test("a published store page: H1, factual answer, Visit Store via /out/s/, noind
   await expect(page.locator("[data-show-code], [data-coupon-code]")).toHaveCount(0);
 });
 
-test("store links are internal store pages or /out/ redirects only", async ({ page }) => {
+test("store links are internal store and category pages or /out/ redirects only", async ({ page }) => {
   await page.goto("/store/best-buy/");
   await waitForHydration(page);
   const hrefs = await page.locator("main a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-  for (const h of hrefs) expect(h).toMatch(/^(\/|\/store\/[a-z0-9-]+\/|\/out\/s\/[0-9A-Za-z]{12}\/|#[a-z-]+)$/);
+  for (const h of hrefs) expect(h).toMatch(/^(\/|\/store\/[a-z0-9-]+\/|\/category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?|\/out\/s\/[0-9A-Za-z]{12}\/|#[a-z-]+)$/);
+  // Phase 5: breadcrumbs and the Categories list link to real category pages.
+  const categories = [...new Set(hrefs.filter((h) => h.startsWith("/category/")))];
+  expect(categories.length).toBeGreaterThan(0);
+  for (const h of categories) expect((await page.request.get(h)).status(), h).toBe(200);
   const related = hrefs.filter((h) => /^\/store\//.test(h));
   expect(related.length).toBeGreaterThan(0);
   for (const h of related) expect((await page.request.get(h)).status(), h).toBe(200);

@@ -449,22 +449,69 @@ export async function loadBestCoupons(ctx: Ctx): Promise<CouponCardData[]> {
   const pinnedSet = new Set(pinned.map((p) => p.offerId));
   return ranked.map((r) => {
     const c = byOffer.get(r.key)!;
-    return {
-      offerId: c.offerId,
-      store: toSummary(stores.get(c.storeId.toHexString())!),
-      offerType: c.offerType,
-      ...(c.discount ? { discount: c.discount } : {}),
-      title: c.title,
-      hasCode: c.hasCode,
-      verification: displayVerificationState(c.verification, c.expiresAt, now, ctx.rules),
-      ...(c.verification.lastSuccessAt ? { lastSuccessAt: c.verification.lastSuccessAt.toISOString() } : {}),
-      ...(c.minSpend ? { minSpend: c.minSpend } : {}),
-      appliesTo: c.appliesTo,
-      ...(c.eligibility ? { eligibility: c.eligibility } : {}),
-      ...(c.expiresAt ? { expiresAt: c.expiresAt.toISOString() } : {}),
-      pinned: pinnedSet.has(c.offerId),
-      staffPick: c.staffPick,
-    };
+    return toCouponCard(c, stores.get(c.storeId.toHexString())!, ctx, pinnedSet.has(c.offerId));
+  });
+}
+
+function toCouponCard(c: CouponRow, store: StoreRow, ctx: Ctx, pinned: boolean): CouponCardData {
+  return {
+    offerId: c.offerId,
+    store: toSummary(store),
+    offerType: c.offerType,
+    ...(c.discount ? { discount: c.discount } : {}),
+    title: c.title,
+    hasCode: c.hasCode,
+    verification: displayVerificationState(c.verification, c.expiresAt, ctx.now, ctx.rules),
+    ...(c.verification.lastSuccessAt ? { lastSuccessAt: c.verification.lastSuccessAt.toISOString() } : {}),
+    ...(c.minSpend ? { minSpend: c.minSpend } : {}),
+    appliesTo: c.appliesTo,
+    ...(c.eligibility ? { eligibility: c.eligibility } : {}),
+    ...(c.expiresAt ? { expiresAt: c.expiresAt.toISOString() } : {}),
+    pinned,
+    staffPick: c.staffPick,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared with the directories and search (Phase 5)                     */
+/* ------------------------------------------------------------------ */
+
+/** Store fields a store card needs (no counters: those are computed live). */
+export const STORE_CARD_PROJECTION = STORE_SUMMARY_PROJECTION;
+export type StoreCardRow = StoreRow;
+
+/** Store cards with LIVE counts and best verified offer, in the order given. A store without active coupons shows zeros. */
+export async function loadStoreCards(ctx: Ctx, rows: StoreCardRow[]): Promise<StoreCardData[]> {
+  const aggs = await liveStoreAggregates(ctx, rows.map((r) => r._id));
+  return rows.map((r) => toStoreCard(r, aggs.get(r._id.toHexString()) ?? { active: 0, verified: 0 }));
+}
+
+/**
+ * Currently verified coupons (fresh success within the staleness window) of the
+ * given stores, ranked with the homepage rules, at most one per store first.
+ * Codes are never read. Used by category pages and search results.
+ */
+export async function loadVerifiedCouponsForStores(ctx: Ctx, storeIds: ObjectId[], limit: number): Promise<CouponCardData[]> {
+  if (!storeIds.length || limit <= 0) return [];
+  const rows = await couponRows(
+    ctx.db,
+    {
+      storeId: { $in: storeIds.slice(0, 200) },
+      ...activeCouponFilter(ctx.now),
+      "verification.status": "verified",
+      "verification.lastSuccessAt": { $gte: ctx.freshSince },
+    },
+    { "verification.lastSuccessAt": -1, _id: 1 },
+    100,
+    "store_active",
+  );
+  const stores = await publishedStores(ctx, rows.map((c) => c.storeId));
+  const verified = rows.filter((c) => stores.has(c.storeId.toHexString()) && isFreshVerified(c, ctx));
+  const ranked = rankOffers(verified.map(toRankCandidate), [], ctx.ranking, { limit: Math.min(limit, 24), now: ctx.now.getTime() });
+  const byOffer = new Map(verified.map((c) => [c.offerId, c]));
+  return ranked.map((r) => {
+    const c = byOffer.get(r.key)!;
+    return toCouponCard(c, stores.get(c.storeId.toHexString())!, ctx, false);
   });
 }
 
@@ -603,6 +650,21 @@ export async function loadDeals(ctx: Ctx): Promise<{ hottestPicks: DealCardData[
           .map((x) => ({ ...toDealCard(x.d, withStore(x.d)!), clicks7d: x.c.clicks }))
       : [];
   return { hottestPicks, latestDeals, trendingDeals };
+}
+
+/** Latest active deals in any of the given categories, from published stores (category pages, Phase 5). */
+export async function loadDealsForCategories(ctx: Ctx, categoryIds: ObjectId[], limit: number): Promise<DealCardData[]> {
+  if (!categoryIds.length || limit <= 0) return [];
+  const rows = await col(ctx.db, "deals")
+    .find<DealRow>({ ...activeDealFilter(ctx.now), categoryIds: { $in: categoryIds.slice(0, 200) } }, { projection: DEAL_PROJECTION })
+    .sort({ createdAt: -1 })
+    .limit(Math.min(limit * 2, 48))
+    .toArray();
+  const stores = await publishedStores(ctx, rows.map((d) => d.storeId));
+  return rows
+    .filter((d) => stores.has(d.storeId.toHexString()))
+    .slice(0, limit)
+    .map((d) => toDealCard(d, stores.get(d.storeId.toHexString())!));
 }
 
 /* ------------------------------------------------------------------ */

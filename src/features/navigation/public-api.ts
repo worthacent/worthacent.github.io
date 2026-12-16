@@ -1,16 +1,17 @@
 import "server-only";
 import type { Db } from "mongodb";
-import { listPublishedStoresByBucket, searchPublishedStoresByPrefix } from "@/features/stores/repository";
+import { listPublishedStoresByBucket, searchPublishedStores } from "@/features/stores/repository";
 import { listPublishedCategoryTree, type CategoryTreeNode } from "@/features/categories/repository";
 import { DIRECTORY_LETTERS } from "@/config/navigation";
 import { checkIpRateLimit } from "@/lib/security/request-rate-limit";
 import { safeErrorMessage } from "@/lib/errors";
+import { SEARCH_QUERY_MAX } from "@/features/search/match";
 
 /** What the header receives about a store: public fields only. */
 export type StoreSuggestion = { name: string; slug: string; domain: string | null };
 
 const NO_STORE = { "Cache-Control": "no-store" };
-export const SEARCH_QUERY_MAX = 64;
+export { SEARCH_QUERY_MAX };
 
 function rateLimited(retryAt: Date) {
   const seconds = Math.max(1, Math.ceil((retryAt.getTime() - Date.now()) / 1000));
@@ -23,14 +24,14 @@ export function serviceError(err: unknown) {
   return Response.json({ error: "Service unavailable" }, { status: 503, headers: NO_STORE });
 }
 
-/** GET /api/search/stores/?q= : header autocomplete (published stores, prefix match, max 8). */
+/** GET /api/search/stores/?q= : autocomplete (published stores, name/alias/domain incl. midword, D-065, max 8). */
 export async function handleStoreSearch(db: Db, request: Request): Promise<Response> {
   const q = (new URL(request.url).searchParams.get("q") ?? "").trim().slice(0, SEARCH_QUERY_MAX);
   if (!q) return Response.json({ query: "", results: [] }, { headers: NO_STORE });
   try {
     const limit = await checkIpRateLimit(db, request, "search", 60, 60);
     if (!limit.allowed) return rateLimited(limit.retryAt);
-    const stores = await searchPublishedStoresByPrefix(db, q, 8);
+    const stores = await searchPublishedStores(db, q, 8);
     const results: StoreSuggestion[] = stores.map((s) => ({ name: s.name, slug: s.slug, domain: s.domain ?? null }));
     return Response.json({ query: q, results }, { headers: NO_STORE });
   } catch (err) {

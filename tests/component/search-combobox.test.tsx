@@ -46,11 +46,12 @@ describe("SearchCombobox (showcase sample mode)", () => {
     expect(screen.getByRole("status").textContent).toBe("2 stores found");
   });
 
-  it("omits 'See all results' when the search page is not available", async () => {
+  it("offers 'See all results' in production too, now that the search page exists (Phase 5)", async () => {
     render(<SearchCombobox sampleStores={SAMPLES} />);
     fireEvent.focus(input());
     await type("a-s");
-    expect(screen.getAllByRole("option")).toHaveLength(2);
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+    expect(screen.getAllByRole("option").at(-1)?.textContent).toContain("See all results");
   });
 
   it("moves the active option with the arrow keys and opens it with Enter", async () => {

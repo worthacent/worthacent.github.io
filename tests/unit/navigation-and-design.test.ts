@@ -26,13 +26,24 @@ describe("navigation config (D-032)", () => {
       ...footerGroups().flatMap((g) => g.links.map((l) => l.id)),
     ];
     for (const id of shown) expect(unavailable).not.toContain(id);
-    // Today only the home page exists, so nothing is shown at all.
-    expect(shown).toEqual([]);
-    expect(footerGroups()).toEqual([]);
+    // Phase 5: the Stores and Categories menus and their footer groups; nothing else yet.
+    expect(primaryNav().map((l) => l.id)).toEqual(["stores", "categories"]);
+    expect(submitLinks()).toEqual([]);
+    expect(accountLinks()).toEqual([]);
+    expect(footerGroups().map((g) => g.title)).toEqual(["Stores", "Categories"]);
   });
 
-  it("only the home page and the Phase 4 store pages are marked available", () => {
-    expect(Object.entries(ROUTES).filter(([, r]) => r.available).map(([id]) => id)).toEqual(["home", "store"]);
+  it("only the home, store (Phase 4), directory, category and search (Phase 5) pages are marked available", () => {
+    expect(Object.entries(ROUTES).filter(([, r]) => r.available).map(([id]) => id)).toEqual([
+      "home",
+      "stores",
+      "storesLetter",
+      "store",
+      "categories",
+      "category",
+      "subcategory",
+      "search",
+    ]);
   });
 
   it("the showcase (includePlanned) previews every planned item in the required order", () => {

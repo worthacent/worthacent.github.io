@@ -115,12 +115,26 @@ Legend:
 - [~] Real 404 status for unknown store slugs: **mandatory Phase 10 launch fix** (D-064)
 - [~] `wac_sid` cookie: privacy-policy disclosure and O-18 consent decision before launch (D-064)
 - [x] **Owner approval (D-064)**, 2026-12-15. Local Phase 4 checkpoint created; not pushed or deployed
-## Phase 5 — Directory and search
+## Phase 5 — Directory and search  ·  **Started 2026-12-15 (D-064). COMPLETE 2026-12-16 (D-067): approved by the owner; local checkpoint created.**
+- [x] `/stores/` All Stores directory: 19 published merchants, live active and verified counts, best verified offer, category filter, pagination (48 per page), honest empty states
+- [x] `/stores/{letter}/` A–Z and "#" navigation; letters without stores are not linked
+- [x] `/categories/` directory with de-duplicated store counts; `/category/{slug}/` and `/category/{slug}/{sub}/` with description, subcategories, stores, verified coupons and deals (shown only when real ones exist)
+- [x] `/search/?q=` results page: stores by name, alias and domain with mid-word matching (D-065), categories, verified coupons; pagination; honest no-results state; rate-limited; noindex
+- [x] Autocomplete uses the same matching; "See all results" row now shown in production
+- [x] Breadcrumbs everywhere; store pages link their categories; responsive layouts 320–1440 px; axe clean; 44 px targets
+- [x] SEO: titles and descriptions, canonical and noindex policy, BreadcrumbList and ItemList JSON-LD (emitted at launch, D-053)
+- [x] Header Stores and Categories menus, footer groups and homepage A–Z enabled
+- [x] Development preview `/dev/directory/` with fictional sample stores (not in MongoDB)
+- [x] Node 24.24.0: lint and typecheck clean, 443/443 Vitest, 163/163 Playwright, build, audit 0, schema matches; development database unchanged (read-only check)
+- [~] Real 404 status for unknown letters, categories and page numbers: part of the **mandatory Phase 10 fix** (D-064, D-066)
+- [x] **Owner approval (D-067)**, 2026-12-16. Local Phase 5 checkpoint created; not pushed or deployed
+- [~] Search scalability review before about 10,000 published stores or p95 > 150 ms (D-065, D-067), tracked in Phase 10
 ## Phase 6 — Deals and seasonal pages
 ## Phase 7 — Auth and community  ·  O-4, O-5, O-6, O-7, O-13, O-14
 ## Phase 8 — Administration  ·  O-9, O-10. **Also: articles, authors and research (content management), and the public /blog/, /research/ and /author/ pages (D-047). The homepage guides section depends on it**
 ## Phase 9 — Verification and analytics  ·  O-12
 ## Phase 10 — SEO and optimization
-- [ ] **MANDATORY launch fix (D-064):** unknown and unpublished `/store/{slug}/` URLs must return HTTP 404 (today: 200 with noindex, because the response streams)
+- [ ] **Search scalability review (D-067):** re-measure mid-word search and choose index-key scan, n-grams or Atlas Search before about 10,000 published stores or search p95 > 150 ms
+- [ ] **MANDATORY launch fix (D-064, D-066):** unknown and unpublished `/store/{slug}/` URLs, and unknown `/stores/{letter}/`, `/category/…/` and out-of-range `?page=` URLs, must return HTTP 404 (today: 200 with noindex, because the response streams)
 ## Phase 11 — Final testing
 ## Phase 12 — Deployment  ·  O-8 (requires owner approval)

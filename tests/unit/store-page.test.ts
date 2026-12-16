@@ -151,9 +151,10 @@ describe("anonymous session cookie", () => {
   });
 });
 
-describe("route availability after Phase 4", () => {
-  it("shows store pages; directory, category and search pages stay hidden", () => {
+describe("route availability after Phase 5", () => {
+  it("shows store, directory, category and search pages; deal and account pages stay hidden", () => {
     expect(isRouteShown("store")).toBe(true);
-    expect(ROUTES.stores.available || ROUTES.storesLetter.available || ROUTES.category.available || ROUTES.search.available).toBe(false);
+    expect(ROUTES.stores.available && ROUTES.storesLetter.available && ROUTES.category.available && ROUTES.subcategory.available && ROUTES.search.available).toBe(true);
+    expect(ROUTES.deals.available || ROUTES.deal.available || ROUTES.account.available).toBe(false);
   });
 });

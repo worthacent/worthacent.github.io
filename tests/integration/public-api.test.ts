@@ -39,13 +39,14 @@ const MINUTE = 60_000;
 const futureWindowStart = () => (Math.floor(Date.now() / MINUTE) + 60) * MINUTE;
 
 describe("GET /api/search/stores/", () => {
-  it("returns published stores by prefix with public fields only, never cached", async () => {
+  it("returns published stores, prefix matches before word matches (D-065), public fields only, never cached", async () => {
     const res = await handleStoreSearch(db, req("/api/search/stores/?q=test%20store"));
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
     const body = (await res.json()) as { query: string; results: Record<string, unknown>[] };
     expect(body.query).toBe("test store");
-    expect(body.results.map((r) => r.slug).sort()).toEqual(["test-store-alpha", "test-store-beta"]);
+    // "7 Test Store" contains the query after its first word, so it ranks after the two prefix matches.
+    expect(body.results.map((r) => r.slug)).toEqual(["test-store-alpha", "test-store-beta", "seven-test-store"]);
     for (const r of body.results) expect(Object.keys(r).sort()).toEqual(["domain", "name", "slug"]);
     expect(body.results.find((r) => r.slug === "test-store-alpha")?.domain).toBe("alpha.example.com");
   });

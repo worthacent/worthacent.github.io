@@ -10,12 +10,12 @@
 /** Paths follow MASTER_PROMPT §9 exactly. */
 export const ROUTES = {
   home: { href: "/", available: true },
-  stores: { href: "/stores/", available: false }, // Phase 5
-  storesLetter: { href: "/stores/{letter}/", available: false }, // Phase 5
+  stores: { href: "/stores/", available: true }, // Phase 5 (D-066)
+  storesLetter: { href: "/stores/{letter}/", available: true }, // Phase 5 (D-066)
   store: { href: "/store/{slug}/", available: true }, // Phase 4 (D-063)
-  categories: { href: "/categories/", available: false }, // Phase 5
-  category: { href: "/category/{slug}/", available: false }, // Phase 5
-  subcategory: { href: "/category/{slug}/{subcategory}/", available: false }, // Phase 5
+  categories: { href: "/categories/", available: true }, // Phase 5 (D-066)
+  category: { href: "/category/{slug}/", available: true }, // Phase 5 (D-066)
+  subcategory: { href: "/category/{slug}/{subcategory}/", available: true }, // Phase 5 (D-066)
   deals: { href: "/deals/", available: false }, // Phase 6
   deal: { href: "/deal/{slug}/", available: false }, // Phase 6
   storeReviews: { href: "/store/{slug}/reviews/", available: false }, // Phase 7
@@ -24,7 +24,7 @@ export const ROUTES = {
   research: { href: "/research/", available: false }, // Phase 8 (D-047)
   holidays: { href: "/holidays/", available: false }, // Phase 6
   holiday: { href: "/holidays/{slug}/", available: false }, // Phase 6
-  search: { href: "/search/", available: false }, // Phase 5
+  search: { href: "/search/", available: true }, // Phase 5 (D-065)
   signIn: { href: "/login/", available: false }, // Phase 7
   account: { href: "/account/", available: false }, // Phase 7
   accountSaved: { href: "/account/saved/", available: false }, // Phase 7

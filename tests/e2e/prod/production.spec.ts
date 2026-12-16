@@ -103,10 +103,10 @@ for (const width of WIDTHS) {
     await expect(page.getByText("Discover coupon codes, explore shopping deals, and check verification history before you shop.")).toBeVisible();
     await waitForHydration(page);
     await expect(page.locator("[data-home-loading]")).toHaveCount(0); // sections have streamed in
-    // Published merchants without offers: only the category section, never statistics or offer sections.
+    // Published merchants without offers: the category section and (Phase 5) the A–Z directory, never statistics or offer sections.
     const headings = await page.locator("main h2").allInnerTexts();
-    expect([[], ["Stores by category"]]).toContainEqual(headings);
-    if (headings.length) {
+    expect([["Browse stores A–Z"], ["Stores by category", "Browse stores A–Z"]]).toContainEqual(headings);
+    if (headings.includes("Stores by category")) {
       await expect(page.getByRole("tablist", { name: "Store categories" }).getByRole("tab")).toHaveText([
         "Sportswear & Shoes", "Electronics", "Beauty", "Home & Furniture", "Home Improvement", "Department Stores", "Pet Supplies",
       ]);
@@ -118,13 +118,15 @@ for (const width of WIDTHS) {
     }
     await expectNoHorizontalOverflow(page);
     const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
-    // The logo, the skip link and, from Phase 4, store pages. No category, deal, A–Z or other unbuilt page.
-    const storeLinks = [...new Set(hrefs.filter((h) => h !== "/" && h !== "#content"))];
-    for (const h of storeLinks) expect(h).toMatch(/^\/store\/[a-z0-9-]+\/$/);
-    for (const h of storeLinks.slice(0, 5)) expect((await page.request.get(h)).status(), h).toBe(200);
-    // Buttons: the category tabs, "Show N more" (mobile), the store search and its submit button.
+    // The logo, the skip link, store pages (Phase 4) and the directories and category pages (Phase 5). No deal or other unbuilt page.
+    const siteLinks = [...new Set(hrefs.filter((h) => h !== "/" && h !== "#content"))];
+    for (const h of siteLinks) expect(h).toMatch(/^\/(?:store\/[a-z0-9-]+\/|stores\/(?:[a-z]\/|0-9\/)?|categories\/|category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?)$/);
+    for (const prefix of ["/store/", "/stores/", "/category/"]) {
+      for (const h of siteLinks.filter((x) => x.startsWith(prefix)).slice(0, 3)) expect((await page.request.get(h)).status(), h).toBe(200);
+    }
+    // Buttons: the category tabs, "Show N more" (mobile), the store search and its submit button, and (Phase 5) the Stores and Categories menus.
     const buttons = await page.getByRole("button").filter({ visible: true }).evaluateAll((bs) => bs.map((b) => (b.getAttribute("aria-label") ?? b.textContent ?? "").trim()));
-    for (const b of buttons) expect(b).toMatch(/^(Show \d+ more .* stores|Search stores|Find Codes)$/);
+    for (const b of buttons) expect(b).toMatch(/^(Show \d+ more .* stores|Search stores|Find Codes|Stores|Categories|Open menu)$/);
     expect(await smallTargets(page, "header", 44)).toEqual([]);
     await page.screenshot({ path: `${SHOTS}/prod-home-${width}.png`, fullPage: true, caret: "initial", animations: "disabled" });
   });
@@ -196,7 +198,7 @@ test("no synthetic preview content and no console errors in production", async (
 });
 
 test("planned routes are not served", async ({ request }) => {
-  for (const path of ["/stores/", "/deals/", "/login/", "/submit-deal/", "/deal/sample/", "/blog/", "/research/"]) {
+  for (const path of ["/deals/", "/login/", "/submit-deal/", "/deal/sample/", "/blog/", "/research/"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });

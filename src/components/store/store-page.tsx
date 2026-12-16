@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { isRouteShown, routeHref, type NavOptions } from "@/config/navigation";
 import type { StorePageView } from "@/features/store-page/types";
 import { amountLabelClient } from "@/features/store-page/format";
+import { categoryPath as categoryHref } from "@/features/directory/seo";
 import { formatDate } from "@/lib/format";
 import { AnchorTabs } from "@/components/ui/anchor-tabs";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -49,10 +50,12 @@ export function StorePage({
   const { store, stats } = view;
   const name = store.name;
   const primary = view.categories[0];
+  // Category pages exist from Phase 5 (D-066); the preview passes includePlanned.
+  const categoryLinked = isRouteShown("category", nav) && isRouteShown("subcategory", nav);
   const crumbs = [
     { label: "Home", href: "/" },
-    ...(primary?.parent ? [{ label: primary.parent.name }] : []),
-    ...(primary ? [{ label: primary.name }] : []),
+    ...(primary?.parent ? [{ label: primary.parent.name, ...(categoryLinked ? { href: categoryHref(primary.parent.slug) } : {}) }] : []),
+    ...(primary ? [{ label: primary.name, ...(categoryLinked ? { href: categoryHref(primary.slug, primary.parent?.slug) } : {}) }] : []),
     { label: name },
   ];
   const hasOffers = stats.active > 0;
@@ -209,7 +212,21 @@ export function StorePage({
               {view.categories.length > 0 ? (
                 <div>
                   <dt className="font-medium text-heading">Categories</dt>
-                  <dd className="text-muted-strong">{view.categories.map((c) => c.name).join(", ")}</dd>
+                  <dd className="text-muted-strong">
+                    {categoryLinked ? (
+                      <ul className="flex flex-wrap gap-x-3">
+                        {view.categories.map((c) => (
+                          <li key={`${c.parent?.slug ?? ""}/${c.slug}`}>
+                            <Link href={categoryHref(c.slug, c.parent?.slug)} className="inline-flex min-h-11 items-center text-brand-700 underline-offset-2 hover:underline">
+                              {c.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      view.categories.map((c) => c.name).join(", ")
+                    )}
+                  </dd>
                 </div>
               ) : null}
             </dl>
