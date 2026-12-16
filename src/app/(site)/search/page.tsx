@@ -49,7 +49,7 @@ export default function SearchRoute({ searchParams }: { searchParams: SearchPara
   );
 }
 
-const EMPTY: SearchResultsData = { query: "", stores: [], total: 0, page: 1, pageCount: 1, truncated: false, categories: [], coupons: [] };
+const EMPTY: SearchResultsData = { query: "", stores: [], total: 0, page: 1, pageCount: 1, truncated: false, categories: [], coupons: [], deals: [] };
 
 async function SearchContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();

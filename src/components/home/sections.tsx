@@ -1,7 +1,7 @@
 import { ClipboardCheck, FileCheck, Info, MessageCircle, RefreshCw, RotateCcw, Store } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DIRECTORY_LETTERS, isRouteShown, letterA11yLabel, letterLabel, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, DIRECTORY_LETTERS, isRouteShown, letterA11yLabel, letterLabel, routeHref, type NavOptions } from "@/config/navigation";
 import { howWeVerifyContent, type VerificationTextRules } from "@/config/how-we-verify";
 import type { HomeView } from "@/features/home/types";
 import { cn } from "@/components/ui/cn";
@@ -10,7 +10,7 @@ import { VerificationBadge } from "@/components/ui/verification-badge";
 import { Carousel } from "./carousel";
 import { CategoryTabs } from "./category-tabs";
 import { CouponCard } from "./coupon-card";
-import { DealCard, DealRow } from "./deal-card";
+import { DealCard, DealRow, type DealHref } from "./deal-card";
 import { GuideCard } from "./guide-card";
 import { ReviewCard } from "./review-card";
 import { ShowMoreList } from "./show-more";
@@ -147,12 +147,19 @@ export function HomeSections({
   nav,
   actionsAvailable = false,
   howWeVerifyDraft = false,
+  dealHref,
+  storeHrefFor,
 }: {
   view: HomeView;
   nav: NavOptions;
   actionsAvailable?: boolean;
   howWeVerifyDraft?: boolean;
+  /** Previews only: where deal and store links go, so they reach preview pages. */
+  dealHref?: DealHref;
+  storeHrefFor?: (slug: string) => string;
 }) {
+  const dealProps = dealHref ? { hrefFor: dealHref } : {};
+  const storeProps = storeHrefFor ? { storeHrefFor } : {};
   const storesMore = isRouteShown("stores", nav) ? { href: routeHref("stores"), label: "View all stores" } : undefined;
   const dealsMore = isRouteShown("deals", nav) ? { href: routeHref("deals"), label: "View more deals" } : undefined;
   const latest = view.latestDeals;
@@ -179,7 +186,7 @@ export function HomeSections({
             noun="coupons"
             initial={MOBILE_INITIAL.bestCoupons}
             className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
-            items={view.bestCoupons.map((c) => ({ key: c.offerId, node: <CouponCard coupon={c} nav={nav} actionsAvailable={actionsAvailable} /> }))}
+            items={view.bestCoupons.map((c) => ({ key: c.offerId, node: <CouponCard coupon={c} nav={nav} actionsAvailable={actionsAvailable} {...storeProps} /> }))}
           />
         </Band>
       ) : null}
@@ -198,7 +205,7 @@ export function HomeSections({
                   items={c.stores.map((s) => ({ key: s.id, node: <StoreCard store={s} nav={nav} /> }))}
                 />
                 {isRouteShown("category", nav) ? (
-                  <Link href={routeHref("category", { slug: c.slug })} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
+                  <Link href={entityHref("category", { slug: c.slug }, nav)} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
                     All {c.name} stores <span aria-hidden="true">&nbsp;→</span>
                   </Link>
                 ) : null}
@@ -213,7 +220,7 @@ export function HomeSections({
           <Carousel label="hottest picks" itemCount={view.hottestPicks.length}>
             {view.hottestPicks.map((d) => (
               <li key={d.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] md:w-[31%] lg:w-[calc(25%-0.75rem)]">
-                <DealCard deal={d} nav={nav} actionsAvailable={actionsAvailable} />
+                <DealCard deal={d} nav={nav} {...dealProps} />
               </li>
             ))}
           </Carousel>
@@ -229,7 +236,7 @@ export function HomeSections({
                 noun="deals"
                 initial={MOBILE_INITIAL.latestDeals}
                 className="space-y-3"
-                items={latest.feed.map((d) => ({ key: d.id, node: <DealRow deal={d} nav={nav} actionsAvailable={actionsAvailable} /> }))}
+                items={latest.feed.map((d) => ({ key: d.id, node: <DealRow deal={d} nav={nav} {...dealProps} /> }))}
               />
             </div>
             {sidebar ? (
@@ -251,7 +258,7 @@ export function HomeSections({
                         return (
                           <li key={s.id}>
                             {linked ? (
-                              <Link href={routeHref("store", { slug: s.slug })} className="flex min-h-11 items-center justify-between gap-2 text-sm hover:text-brand-700">
+                              <Link href={entityHref("store", { slug: s.slug }, nav)} className="flex min-h-11 items-center justify-between gap-2 text-sm hover:text-brand-700">
                                 {row}
                               </Link>
                             ) : (

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { isRouteShown, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, isRouteShown, type NavOptions } from "@/config/navigation";
 import { SITE } from "@/config/site";
 import type { StoreSummary } from "@/features/home/types";
 import { Container } from "@/components/ui/container";
@@ -72,7 +72,7 @@ export function PopularStoreChips({
           return {
             key: s.slug,
             node: linked ? (
-              <Link href={routeHref("store", { slug: s.slug })} className={`${chip} max-w-full gap-2 hover:border-brand-700 hover:text-brand-700 max-lg:min-h-11`}>
+              <Link href={entityHref("store", { slug: s.slug }, nav)} className={`${chip} max-w-full gap-2 hover:border-brand-700 hover:text-brand-700 max-lg:min-h-11`}>
                 {content}
               </Link>
             ) : (

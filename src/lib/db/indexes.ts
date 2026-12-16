@@ -49,6 +49,9 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       { key: { status: 1, expiresAt: 1 }, name: "expiry_sweep" },
       // Homepage activity: newly published coupons (Phase 3, D-052).
       { key: { status: 1, createdAt: -1 }, name: "latest_published" },
+      // Holiday and special discount pages (Phase 6, D-068).
+      { key: { status: 1, occasions: 1, expiresAt: 1 }, name: "occasion_active" },
+      { key: { status: 1, audiences: 1, expiresAt: 1 }, name: "audience_active" },
     ],
     deals: [
       { key: { slug: 1 }, name: "slug_unique", unique: true },
@@ -57,6 +60,9 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       { key: { status: 1, storeId: 1, createdAt: -1 }, name: "store_latest" },
       { key: { status: 1, categoryIds: 1, createdAt: -1 }, name: "category_latest" },
       { key: { status: 1, featured: 1, createdAt: -1 }, name: "featured_latest" },
+      // Holiday and special discount pages (Phase 6, D-068).
+      { key: { status: 1, occasions: 1, createdAt: -1 }, name: "occasion_latest" },
+      { key: { status: 1, audiences: 1, createdAt: -1 }, name: "audience_latest" },
       { key: { status: 1, expiresAt: 1 }, name: "expiry_sweep" },
     ],
     reviews: [

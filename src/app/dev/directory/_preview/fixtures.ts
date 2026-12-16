@@ -124,7 +124,7 @@ export function sampleCategoryPage(now: Date, p: number, sub: boolean, empty: bo
 
 export function sampleSearch(now: Date, query: string, p: number): SearchResultsData {
   const q = query.trim().toLowerCase();
-  if (!q) return { query: "", stores: [], total: 0, page: 1, pageCount: 1, truncated: false, categories: [], coupons: [] };
+  if (!q) return { query: "", stores: [], total: 0, page: 1, pageCount: 1, truncated: false, categories: [], coupons: [], deals: [] };
   const hits = sampleStores(now)
     .filter((s) => s.name.toLowerCase().includes(q))
     .map((s) => ({ ...s, match: s.name.toLowerCase().startsWith(q) ? ("prefix" as const) : ("contains" as const) }));
@@ -138,5 +138,6 @@ export function sampleSearch(now: Date, query: string, p: number): SearchResults
     truncated: false,
     categories: "sample apparel".includes(q) ? [{ name: "Sample Apparel", slug: "sample-apparel", parent: null }] : [],
     coupons: p === 1 ? sampleCoupons(now, pg.rows) : [],
+    deals: [],
   };
 }

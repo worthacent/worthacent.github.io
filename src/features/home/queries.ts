@@ -652,6 +652,40 @@ export async function loadDeals(ctx: Ctx): Promise<{ hottestPicks: DealCardData[
   return { hottestPicks, latestDeals, trendingDeals };
 }
 
+/** Deal fields a deal card needs (shared with the deal pages, Phase 6). */
+export const DEAL_CARD_PROJECTION = DEAL_PROJECTION;
+export type DealCardRow = DealRow;
+
+/** Deal cards for rows whose store is published, in the order given (rows of unpublished stores are dropped). */
+export async function loadDealCards(ctx: Ctx, rows: DealCardRow[]): Promise<DealCardData[]> {
+  const stores = await publishedStores(ctx, rows.map((d) => d.storeId));
+  return rows.flatMap((d) => {
+    const store = stores.get(d.storeId.toHexString());
+    return store ? [toDealCard(d, store)] : [];
+  });
+}
+
+/**
+ * Live coupons matching `match` (combined with the active filter) of published
+ * stores: featured first, then most recently verified, then newest. Codes are
+ * never read; each card shows its own verification state (Phase 6 holiday and
+ * special discount pages).
+ */
+export async function loadCouponCards(ctx: Ctx, match: Filter<CouponDoc>, limit: number, hint?: string): Promise<CouponCardData[]> {
+  const rows = await couponRows(
+    ctx.db,
+    { ...activeCouponFilter(ctx.now), ...match },
+    { featured: -1, "verification.lastSuccessAt": -1, createdAt: -1, _id: 1 },
+    Math.min(Math.max(limit, 1), 100),
+    hint,
+  );
+  const stores = await publishedStores(ctx, rows.map((c) => c.storeId));
+  return rows.flatMap((c) => {
+    const store = stores.get(c.storeId.toHexString());
+    return store ? [toCouponCard(c, store, ctx, false)] : [];
+  });
+}
+
 /** Latest active deals in any of the given categories, from published stores (category pages, Phase 5). */
 export async function loadDealsForCategories(ctx: Ctx, categoryIds: ObjectId[], limit: number): Promise<DealCardData[]> {
   if (!categoryIds.length || limit <= 0) return [];

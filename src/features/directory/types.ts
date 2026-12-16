@@ -62,4 +62,6 @@ export type SearchResultsData = {
   truncated: boolean;
   categories: (CategoryRef & { parent: CategoryRef | null })[];
   coupons: CouponCardData[];
+  /** Live deals whose title or product name contains the query (page 1 only, Phase 6). */
+  deals: DealCardData[];
 };

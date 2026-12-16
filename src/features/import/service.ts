@@ -366,6 +366,8 @@ function couponPatch(row: CouponRow, provided: Set<string>): Partial<CouponDoc> 
   if (provided.has("stacking")) p.stacking = row.stacking;
   if (provided.has("featured")) p.featured = row.featured;
   if (provided.has("staff_pick")) p.staffPick = row.staffPick;
+  if (provided.has("occasions")) p.occasions = row.occasions;
+  if (provided.has("audiences")) p.audiences = row.audiences;
   return p;
 }
 function couponChanges(existing: CouponDoc, row: CouponRow, provided: Set<string>) {
@@ -384,6 +386,8 @@ function dealPatch(existing: DealDoc | undefined, row: DealRow, provided: Set<st
   if (row.image) p.images = [row.image];
   if (provided.has("labels")) p.labels = row.labels;
   if (provided.has("featured")) p.featured = row.featured;
+  if (provided.has("occasions")) p.occasions = row.occasions;
+  if (provided.has("audiences")) p.audiences = row.audiences;
   return p;
 }
 function dealChanges(existing: DealDoc, row: DealRow, provided: Set<string>) {
@@ -513,10 +517,14 @@ export async function applyImport(db: Db, plan: ImportPlan, opts: { now?: Date }
         const { row } = it;
         if (create) {
           const sid = await storeId(row.storeSlug);
-          const { storeSlug: _s, offerId: _o, ...fields } = row;
+          const { storeSlug: _s, offerId: _o, occasions, audiences, ...fields } = row;
           void _s;
           void _o;
-          const doc = await createCoupon(db, { ...fields, storeId: sid, source: "import", createdBy: IMPORT_ACTOR }, now);
+          const doc = await createCoupon(
+            db,
+            { ...fields, ...(occasions.length ? { occasions } : {}), ...(audiences.length ? { audiences } : {}), storeId: sid, source: "import", createdBy: IMPORT_ACTOR },
+            now,
+          );
           await audit("import.create", "coupon", doc.offerId, { store: row.storeSlug, status: doc.status, hasCode: Boolean(doc.code) });
           affectedStores.set(sid.toHexString(), sid);
           result.created++;
@@ -550,6 +558,8 @@ export async function applyImport(db: Db, plan: ImportPlan, opts: { now?: Date }
               categoryIds: categoryIdList,
               images: row.image ? [row.image] : [],
               labels: row.labels,
+              ...(row.occasions.length ? { occasions: row.occasions } : {}),
+              ...(row.audiences.length ? { audiences: row.audiences } : {}),
               status: row.status,
               featured: row.featured,
               createdBy: IMPORT_ACTOR,

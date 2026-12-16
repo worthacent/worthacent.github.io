@@ -892,6 +892,49 @@ The owner accepted the Phase 4 results above and approved closing the phase (D-0
 
 The owner approved Phase 5 (D-067). No code changed after the final run above; the closing changes are documentation only.
 
-**Secrets check before the checkpoint:** see the result recorded in D-067's checkpoint step (only `.env.example` tracked; credential-pattern scan matches only the fake values in the two existing unit tests).
+**Secrets check before the checkpoint (passed):** only `.env.example` is tracked (`.env.local` is ignored); a credential-pattern scan of the tracked files matched only the fake values in `tests/unit/env.test.ts` and `tests/unit/security.test.ts`; no build output is tracked.
 
 **Carried forward:** HTTP 200 for unknown store, letter and category URLs and out-of-range pages (mandatory Phase 10 fix); search scalability review before about 10,000 stores (D-067); Lighthouse deferred (D-062).
+
+## Phase 6: deals, holidays and special discount pages (2026-12-16, assistant-run, Node.js 24.24.0)
+
+**Final run on the final code** (awaiting owner review; not committed)
+
+| Check | Result |
+|---|---|
+| Lint | clean |
+| Typecheck | clean |
+| `npm run test:all` | **483/483** (31 files; new: `tests/unit/deal-pages.test.ts`, `tests/component/deals.test.tsx`, `tests/integration/deal-pages.test.ts`) |
+| Production build | exit 0; new partial-prerender routes `/deals`, `/deal/[slug]`, `/holidays`, `/holidays/[slug]`, `/student-discounts`, `/military-discounts` |
+| `npx playwright test` (Edge) | **204/204** (dev 144, prod 60), 0 database connection errors. The full run had 2 failures on the production homepage at 320 and 390 px: the test's list of allowed buttons did not include the new mobile footer "Savings" group (expected behaviour). After the test was updated, `production.spec.ts` was re-run: 20/20 |
+| `npm audit` | 0 vulnerabilities |
+| `npm run db:check` | **"Schema does not match code"**: coupons and deals validators differ, and four indexes are missing (`occasion_active`, `audience_active`, `occasion_latest`, `audience_latest`). Expected: the Phase 6 schema change (D-068) waits for the owner's approval of `npm run db:init` |
+| `docs/MASTER_PROMPT.md`, `AGENTS.md` | unchanged |
+| Development database | read-only count after all runs: 19 stores (all published), 33 categories, 0 coupons, deals, verifications, votes, clicks, affiliate links and rate-limit records; settings 1; audit entries unchanged (104, latest `import.update` 2026-12-15) |
+
+**What the tests cover**
+- **Unit:** deal filter parsing (every invalid value rejected, explicit defaults accepted), one URL per view and round trip, page reset on change; canonical and noindex rules; deal titles and descriptions from stored prices; Product + Offer only for live deals with a price, without ratings; request-time expiry (state, coupon, related deals); holiday next dates in US Eastern time, calendar order, this year's and next year's dates with observed dates, "When is …?" answers and FAQPage; titles that never promise missing offers; special discount wording; `entityHref`; import columns for occasions and audiences.
+- **Integration (isolated `*_test` database):** live deals of published stores only (ended, future, draft and unpublished-store deals excluded); store, category-family, price and discount filters; the five sorts with missing values last; not found for unknown or unpublished stores, subcategory slugs and pages past the end; deal page with attached coupon (no code), categories, occasions, amount off and related deals; ended deals kept as expired; holiday offer counts (published stores only), holiday and audience pages; validators reject unknown occasions and audiences; deal search (title, product name, literal matching, live only).
+- **Component:** deals directory (hottest, latest, pagination URLs, nofollow filter and sort links, applied-filter removal, empty states), deal page (Get Deal to `/out/d/`, new tab, `nofollow sponsored`; Show Code through the store reveal; affiliate notice; ended state without actions), holiday calendar, holiday page with and without offers, special discount page; updated header, homepage, combobox and route-list tests for the Phase 6 state.
+- **Browser (dev preview, fictional samples):** every view at 320–1440 px (no overflow, 44 px targets, axe), filters, sorting and pagination between preview URLs, every link in the previews returns 200 and never points at a production URL with a sample slug, Get Deal opens the redirect preview in a new tab, the ended deal has no actions, homepage preview deal cards open the deal preview.
+- **Browser (production build, real data, GET only):** deals, holidays, Christmas, student and military pages at 390 and 1440 px (H1, noindex, no overflow, 44 px targets, axe, no console errors); honest empty states; all 17 holiday links return 200; header Deals link, Holidays menu and footer Savings links; not-found handling (noindex) for unknown deals and holidays and invalid filters; the homepage only links built pages.
+
+**Defects found and fixed during Phase 6**
+1. The holiday calendar showed next year's date when this year's was still ahead (the map kept the last date per holiday); it now keeps the soonest.
+2. Holiday and special discount pages failed when the new indexes did not exist yet (an index hint naming a missing index); the queries no longer name those indexes.
+3. A single-column store grid could be pushed wider than a 320 px screen by a long domain (shared with the directories); explicit `grid-cols-1`.
+4. Deal card Get Deal buttons were 36 px; now 44 px, one link per card.
+5. Small detail links and a non-wrapping button on the deal page; a contrast failure on the coupon box.
+6. Preview links pointed at production URLs with sample slugs (homepage, directory, header and footer previews, including Phase 5's coupon links and the planned review links); they now open the preview pages.
+7. **Tests updated for the new state:** route list, footer groups, header menus (Holidays, Deals), homepage links (deal pages), combobox and nav panel preview links, production planned-routes list (`/deals/` and `/deal/` removed), allowed homepage buttons (Holidays, Savings), import templates (two new columns).
+
+**Not run:** Lighthouse (deferred, D-062). Journeys with genuine deals or holiday-linked offers (none are published). `db:init` on the development database (awaiting approval).
+## Phase 6: closing (2026-12-16)
+
+The owner approved `db:init` (D-068 scope only) and closing Phase 6 (D-070).
+
+**Database:** `db:init` updated the coupons and deals validators and created the four new indexes; `db:check` then reported "Schema matches code". A read-only snapshot (counts and SHA-256 of every collection) was identical before `db:init`, after it, and after the final test runs: 19 published stores, 33 categories, 104 audit records, 1 settings record, nothing inserted.
+
+**Final runs (Node.js 24.24.0):** `npm run test:all` 483/483. `npx playwright test` 203/204: the one failure was a timeout while setting up the browser context, before the test started (`brand.spec.ts`, header at 1024 px); re-running `brand.spec.ts` passed 12/12, and the 1024 px header screenshot shows the logo, Stores, Categories, Deals and Holidays with room to spare. 0 database connection errors.
+
+**Secrets check before the checkpoint (passed):** only `.env.example` is tracked (`.env.local` is ignored); a credential-pattern scan of every staged file found no match; no build output or test artifacts are staged.

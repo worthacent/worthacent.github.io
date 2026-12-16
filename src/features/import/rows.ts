@@ -14,6 +14,7 @@ import { isSafeDestinationUrl } from "@/lib/security/url";
 import { isValidSlug, slugify } from "@/lib/text";
 import { PUBLIC_ID_PATTERN } from "@/lib/ids";
 import { OFFER_TYPES } from "@/features/coupons/model";
+import { AUDIENCES, isOccasionSlug, MAX_OCCASIONS, type Audience } from "@/features/occasions/model";
 
 export const IMPORT_ENTITIES = ["categories", "stores", "coupons", "deals"] as const;
 export type ImportEntity = (typeof IMPORT_ENTITIES)[number];
@@ -76,6 +77,8 @@ export const COLUMNS: Record<ImportEntity, Column[]> = {
     { name: "status", required: true, description: "published, draft or disabled." },
     { name: "featured", required: false, description: "true or false (default false). Preferred for Today's Best Coupons." },
     { name: "staff_pick", required: false, description: "true or false (default false). Shows a Staff pick badge." },
+    { name: "occasions", required: false, description: "Holiday or shopping-event pages it belongs on, separated by |, e.g. black-friday|cyber-monday (slugs from the holiday calendar)." },
+    { name: "audiences", required: false, description: "Special discount pages it belongs on: student and/or military, separated by |. Set only when the merchant limits the offer to that group." },
   ],
   deals: [
     { name: "slug", required: false, description: "URL slug. Generated from the store and title when empty." },
@@ -96,6 +99,8 @@ export const COLUMNS: Record<ImportEntity, Column[]> = {
     { name: "expires_at", required: false, description: "ISO 8601 date-time with a time zone. Must be in the future." },
     { name: "status", required: true, description: "published, draft or disabled." },
     { name: "featured", required: false, description: "true or false (default false). Featured deals can appear in Today's Hottest Picks." },
+    { name: "occasions", required: false, description: "Holiday or shopping-event pages it belongs on, separated by |, e.g. black-friday|cyber-monday (slugs from the holiday calendar)." },
+    { name: "audiences", required: false, description: "Special discount pages it belongs on: student and/or military, separated by |. Set only when the merchant limits the offer to that group." },
   ],
 };
 
@@ -134,6 +139,8 @@ export type CouponRow = {
   status: ImportStatus;
   featured: boolean;
   staffPick: boolean;
+  occasions: string[];
+  audiences: Audience[];
 };
 export type DealRow = {
   slug: string;
@@ -151,6 +158,8 @@ export type DealRow = {
   expiresAt?: Date;
   status: ImportStatus;
   featured: boolean;
+  occasions: string[];
+  audiences: Audience[];
 };
 export type ImportStatus = (typeof IMPORT_STATUSES)[number];
 export type RowFor<E extends ImportEntity> = E extends "categories" ? CategoryRow : E extends "stores" ? StoreRow : E extends "coupons" ? CouponRow : DealRow;
@@ -269,6 +278,16 @@ class Reader {
     if (s && s !== "USD") this.errors.push({ field, message: "only USD is supported" });
     return "USD";
   }
+  occasions(field: string): string[] {
+    const items = this.list(field, MAX_OCCASIONS, 40);
+    for (const x of items) if (!isOccasionSlug(x)) this.errors.push({ field, message: `"${x}" is not a holiday calendar slug` });
+    return [...new Set(items)];
+  }
+  audiences(field: string): Audience[] {
+    const items = this.list(field, AUDIENCES.length, 20);
+    for (const x of items) if (!(AUDIENCES as readonly string[]).includes(x)) this.errors.push({ field, message: `"${x}" must be student or military` });
+    return [...new Set(items)].filter((x): x is Audience => (AUDIENCES as readonly string[]).includes(x));
+  }
   categoryRefs(field: string): string[] {
     const refs = this.list(field, 20, 201);
     for (const r of refs) {
@@ -343,6 +362,8 @@ export function parseCoupon(v: Record<string, string>, now: Date): ParseResult<C
     status: r.oneOf("status", IMPORT_STATUSES),
     featured: r.bool("featured"),
     staffPick: r.bool("staff_pick"),
+    occasions: r.occasions("occasions"),
+    audiences: r.audiences("audiences"),
   };
   const offerId = r.raw("offer_id");
   if (offerId) {
@@ -404,6 +425,8 @@ export function parseDeal(v: Record<string, string>, now: Date): ParseResult<Dea
     categoryRefs: r.categoryRefs("category_slugs"),
     status: r.oneOf("status", IMPORT_STATUSES),
     featured: r.bool("featured"),
+    occasions: r.occasions("occasions"),
+    audiences: r.audiences("audiences"),
   };
   const currency = r.currency("currency");
   const original = r.dollars("price_original");

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { cacheLife } from "next/cache";
-import { DIRECTORY_LETTERS, footerGroups, isRouteShown, letterA11yLabel, letterLabel, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, DIRECTORY_LETTERS, footerGroups, isRouteShown, letterA11yLabel, letterLabel, routeHref, type NavOptions } from "@/config/navigation";
 import { SITE } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { FooterGroup } from "./footer-group";
@@ -55,7 +55,7 @@ export function SiteFooter({ preview }: { preview?: NavPreview }) {
                     {g.title === "Stores"
                       ? storeLinks.map((s) => (
                           <li key={s.slug}>
-                            <Link href={routeHref("store", { slug: s.slug })} className={footerLink}>
+                            <Link href={entityHref("store", { slug: s.slug }, nav)} className={footerLink}>
                               {s.name}
                             </Link>
                           </li>
@@ -74,7 +74,7 @@ export function SiteFooter({ preview }: { preview?: NavPreview }) {
                     {g.title === "Categories"
                       ? categoryLinks.map((c) => (
                           <li key={c.slug}>
-                            <Link href={routeHref("category", { slug: c.slug })} className={footerLink}>
+                            <Link href={entityHref("category", { slug: c.slug }, nav)} className={footerLink}>
                               {c.name}
                             </Link>
                           </li>

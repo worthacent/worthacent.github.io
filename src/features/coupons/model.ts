@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { AUDIENCES, isOccasionSlug, MAX_OCCASIONS } from "@/features/occasions/model";
 import {
   currencySchema,
   dateSchema,
@@ -73,6 +74,9 @@ export const couponDocSchema = z
     minSpend: moneySchema.optional(),
     restrictions: z.string().max(2000).optional(),
     eligibility: z.string().max(1000).optional(),
+    /** Staff-set links to holiday pages and special discount pages (D-068). */
+    occasions: z.array(z.string().refine(isOccasionSlug, "unknown occasion")).max(MAX_OCCASIONS).optional(),
+    audiences: z.array(z.enum(AUDIENCES)).max(AUDIENCES.length).optional(),
     products: z.string().max(1000).optional(),
     appliesTo: z.enum(APPLIES_TO),
     stacking: z.enum(STACKING),

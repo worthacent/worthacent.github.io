@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
-import { DIRECTORY_LETTERS, isRouteShown, letterA11yLabel, letterLabel, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, DIRECTORY_LETTERS, isRouteShown, letterA11yLabel, letterLabel, routeHref, type NavOptions } from "@/config/navigation";
 import { directoryBucket } from "@/lib/text";
 import { formatShoppingDate, upcomingShoppingDates, usToday } from "@/features/holidays/calendar";
 import { cn } from "@/components/ui/cn";
@@ -123,7 +123,7 @@ export function StoresPanel({ sampleStores, nav }: { sampleStores?: NavStore[]; 
             {stores.map((s) => (
               <li key={s.slug} className="min-w-0">
                 {showStoreLinks ? (
-                  <Link href={routeHref("store", { slug: s.slug })} title={s.name} className={panelLink}>
+                  <Link href={entityHref("store", { slug: s.slug }, sampleStores ? nav : {})} title={s.name} className={panelLink}>
                     {s.name}
                   </Link>
                 ) : (
@@ -213,7 +213,7 @@ export function CategoriesPanel({ categories: given, nav }: { categories?: NavCa
           {categories.map((c) => (
             <li key={c.slug} className="min-w-0">
               <Link
-                href={routeHref("category", { slug: c.slug })}
+                href={entityHref("category", { slug: c.slug }, given ? nav : {})}
                 className="block truncate rounded-sm text-sm font-semibold text-heading hover:text-brand-700 hover:underline"
               >
                 {c.name}
@@ -223,7 +223,7 @@ export function CategoriesPanel({ categories: given, nav }: { categories?: NavCa
                   {c.children.slice(0, 4).map((child) => (
                     <li key={child.slug}>
                       <Link
-                        href={routeHref("subcategory", { slug: c.slug, subcategory: child.slug })}
+                        href={entityHref("subcategory", { slug: c.slug, subcategory: child.slug }, given ? nav : {})}
                         title={child.name}
                         className={panelLink}
                       >

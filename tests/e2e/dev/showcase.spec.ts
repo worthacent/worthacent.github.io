@@ -145,7 +145,8 @@ test.describe("showcase: desktop menus (1440px)", () => {
     await page.keyboard.press("ArrowDown");
     await expect(input).toHaveAttribute("aria-activedescendant", /opt-0$/);
     await page.keyboard.press("Enter");
-    await page.waitForURL("**/store/b-sample-store-1/");
+    // Sample stores open the store preview (Phase 6), never a production URL with a sample slug.
+    await page.waitForURL("**/dev/store/");
   });
 
   test("search: honest no-match state", async ({ page }) => {

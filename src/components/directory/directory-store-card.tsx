@@ -63,7 +63,7 @@ export function DirectoryStoreCard({ store, nav, href }: { store: StoreCardData;
 
 export function StoreGrid({ stores, nav, hrefFor }: { stores: StoreCardData[]; nav: NavOptions; hrefFor?: (slug: string) => string }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {stores.map((s) => (
         <li key={s.id}>
           <DirectoryStoreCard store={s} nav={nav} {...(hrefFor ? { href: hrefFor(s.slug) } : {})} />

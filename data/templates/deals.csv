@@ -1,1 +1,1 @@
-slug,store_slug,title,product_name,destination_url,price_original,price_sale,currency,description,reasons,image_url,image_alt,labels,category_slugs,starts_at,expires_at,status,featured
+slug,store_slug,title,product_name,destination_url,price_original,price_sale,currency,description,reasons,image_url,image_alt,labels,category_slugs,starts_at,expires_at,status,featured,occasions,audiences

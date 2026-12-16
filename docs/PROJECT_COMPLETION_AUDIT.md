@@ -41,6 +41,19 @@ Same weights and evidence rules. Phase 4 is approved (subject to the owner's man
 | Production readiness | ≈ 5% | **≈ 7%** | The core journey code exists and is tested. Still missing: genuine offers, legal pages, consent decision, indexing, hosting and backups |
 | Remaining launch blockers | 10 groups | **9 groups** | Blocker 3 (core shopper flow missing) is resolved in code, pending approval. Blocker 2 (no genuine offers) now blocks the journey |
 
+### Update 4: Phase 6 closed (2026-12-16, D-068, D-069, D-070)
+
+Same weights and evidence rules. Phase 6 is approved by the owner and committed locally (not pushed or deployed). The D-068 schema change is applied to the development database (D-070).
+
+| Measure | After Phase 5 | After Phase 6 | Why it changed |
+|---|---|---|---|
+| Overall development completion | ≈ 46% (46.3) | **≈ 52%** (51.7) | Phase 6 10 → 85% (deals directory with filters, sorting and pagination, deal pages with Get Deal and expired handling, holiday calendar and 17 holiday pages, student and military pages, deal search, occasions and audiences data model); Phase 10 30 → 33% (deal and holiday canonical and noindex rules, Product + Offer and FAQPage JSON-LD, gated until launch) |
+| Working customer-facing functionality | ≈ 12% | **≈ 14%** | Shoppers can open the deals, holiday and special discount pages from the header and footer, and the holiday calendar is useful on its own (calculated dates). Deal and offer content still appears only in the previews, because none is published |
+| Production readiness | ≈ 8% | **≈ 9%** | Every §9 discovery route for deals and holidays exists and is tested. Still missing: genuine offers, real 404 status, legal pages, consent decision, robots.txt and sitemaps, hosting and backups |
+| Remaining launch blockers | 9 groups | **9 groups** | No group resolved; blocker 7 now also covers unknown deal and holiday URLs and invalid deal filters (D-069) |
+
+Phase table changes (§3): Phase 6 → 85% (5.95 weighted); Phase 10 → 33% (1.65 weighted). Phase 6 still lacks: genuine deals and holiday-linked offers, real 404 status (Phase 10), product images (image rights), and a scale review of the deal filters and deal search (Phase 10).
+
 ### Update 3: Phase 5 closed (2026-12-16, D-065, D-066, D-067)
 
 Same weights and evidence rules. Phase 5 is approved by the owner and committed locally (not pushed or deployed). A search scalability review is required before about 10,000 published stores (D-067).
@@ -111,14 +124,14 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 | 3. Homepage | 9% | 92% | 8.3 | Approved and committed (D-062). Real merchants published; category tabs live. How We Verify approved but hidden. Guides depend on Phase 8. Lighthouse deferred. No genuine offers yet. |
 | 4. Merchant pages and coupons | 14% | 85% | 11.9 | Implemented (D-063), awaiting approval: store pages for 19 merchants, listings, filters, verification, two-tab reveal, popup and clipboard fallbacks, Get Deal, redirects, click tracking, feedback, related stores, FAQs, SEO. Missing: genuine offers, real 404 status, G-6/G-20 confirmation, reviews (Phase 7). |
 | 5. Directory and search | 8% | 85% | 6.8 | Approved and committed (D-067): `/stores/`, A–Z letter pages, `/categories/`, category and subcategory pages, `/search/` with mid-word matching, pagination, empty and no-results states, header menus and footer links. Missing: real 404 status (Phase 10), merchant logos, deal search (Phase 6), scale re-evaluation threshold (D-065). |
-| 6. Deals and seasonal pages | 7% | 10% | 0.7 | Deal model, `createDeal`, homepage deal cards, holiday calendar. **No** deals directory, deal pages, holiday pages or special-discount pages. |
+| 6. Deals and seasonal pages | 7% | 85% | 5.95 | Approved and committed (D-070): `/deals/` with filters, sorts and pagination, today's hottest deals, `/deal/{slug}/` with Get Deal through `/out/d/`, attached coupon and expired handling, `/holidays/` and 17 holiday pages, `/student-discounts/`, `/military-discounts/`, deal search, occasions and audiences model. Missing: genuine deals, real 404 status, product images. |
 | 7. Authentication and community | 15% | 3% | 0.5 | Review and submission models only. No users collection, auth provider (O-4), forms or moderation. |
 | 8. Administration | 16% | 9% | 1.4 | CLI substitutes only: import tool (`data:import`), homepage settings (`data:home-settings`), audit-log append. **No** admin UI, roles or authorization. |
 | 9. Verification and analytics | 6% | 40% | 2.4 | Phase 4: feedback API and UI, trusted history and activity on store pages, click tracking. Verification rules and records, vote storage, stats recompute, activity query and UI (gated). No verification workflow or historical analytics. |
-| 10. SEO and optimization | 5% | 30% | 1.5 | Phase 5: directory canonical and noindex policy, BreadcrumbList and ItemList JSON-LD (gated until launch). Phase 4: store canonical (clean URL for reveals), BreadcrumbList and FAQPage JSON-LD, gated until launch. Metadata, OG/Twitter, Organization/WebSite JSON-LD (off until launch), noindex, indexes and caching. **No** robots.txt, sitemaps, canonical tags on dynamic pages or Lighthouse run. |
+| 10. SEO and optimization | 5% | 33% | 1.65 | Phase 6: deal and holiday canonical and noindex rules, Product + Offer and FAQPage JSON-LD (gated until launch). Phase 5: directory canonical and noindex policy, BreadcrumbList and ItemList JSON-LD (gated until launch). Phase 4: store canonical (clean URL for reveals), BreadcrumbList and FAQPage JSON-LD, gated until launch. Metadata, OG/Twitter, Organization/WebSite JSON-LD (off until launch), noindex, indexes and caching. **No** robots.txt, sitemaps, canonical tags on dynamic pages or Lighthouse run. |
 | 11. Final testing | 4% | 15% | 0.6 | Automated infrastructure and 364 + 98 tests exist for the built features. The final cross-browser, security and performance phase has not started. |
 | 12. Deployment | 4% | 5% | 0.2 | Production build passes on Node 24.24.0 and HSTS is configured. Hosting (O-8), backups, domain and SSL not started. |
-| **Total** | **100%** | | **≈ 46.3 → 46%** (Phase 4: 41.25; Phase 3: 30.0; baseline 29.3) | |
+| **Total** | **100%** | | **≈ 51.7 → 52%** (Phase 5: 46.3; Phase 4: 41.25; Phase 3: 30.0; baseline 29.3) | |
 
 ## 4. Category percentages
 
@@ -210,10 +223,10 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 
 | # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
-| R35 | Deals directory and filtering | 10 | PART | `src/features/deals/{model,repository}.ts`, `deal-card.tsx` | Page, filters, pagination | O-7 (images) | Only live deals; filters not indexed |
-| R36 | Individual deal pages | 0 | NS | none | Everything | R35 | Product markup only for a genuine product |
-| R37 | Holiday and seasonal pages | 15 | PART | `src/features/holidays/calendar.ts` (tested 2026–2050) | Pages and content model | R23 | Pages only with real content |
-| R38 | Special discount pages (student, military and so on) | 0 | NS | none | Everything | content decisions | Only real programmes listed |
+| R35 | Deals directory and filtering | 90 | FIT | `src/features/deal-pages/{filters,queries,cached,seo,links}.ts`, `src/components/deals/deals-directory.tsx`, `src/app/(site)/deals/page.tsx` | Genuine deals; real 404 (Phase 10) | O-7 (images) | Only live deals; filters not indexed ✔ |
+| R36 | Individual deal pages | 90 | FIT | `src/components/deals/deal-page.tsx`, `src/app/(site)/deal/[slug]/page.tsx`, `src/features/deal-pages/view.ts` | Genuine deals; product images (rights) | R35 | Product markup only for a genuine, live, priced deal ✔ |
+| R37 | Holiday and seasonal pages | 90 | FIT | `src/features/holidays/calendar.ts`, `src/features/deal-pages/holiday-view.ts`, `src/components/deals/holidays.tsx`, `src/app/(site)/holidays/` | Holiday-linked offers (content) | R23 | Offers only when staff link real ones; noindex until then ✔ |
+| R38 | Special discount pages (student, military and so on) | 90 | FIT | `src/app/(site)/{student,military}-discounts/`, `audiences` field (D-068) | Audience-marked offers (content) | content decisions | Only offers the merchant limits to the group ✔ |
 
 ### Phase 7: Authentication and community
 
@@ -286,17 +299,17 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 
 | Status | Count |
 |---|---|
-| Fully implemented and tested | 13 |
+| Fully implemented and tested | 17 |
 | Implemented but awaiting approval | 13 |
-| Partially implemented, UI only or backend only | 33 |
+| Partially implemented, UI only or backend only | 31 |
 | Development sample data only | 1 (dev previews; not counted as a feature) |
-| Not started | 14 |
+| Not started | 12 |
 | Deferred beyond initial launch | 2 |
 | **Total tracked requirements** | **76** (73 scored, plus 1 dev-only and 2 deferred) |
 
-- **Completed** (fully implemented and tested): 10.
-- **Partially completed** (awaiting approval plus partial): 49.
-- **Pending** (not started): 14.
+- **Completed** (fully implemented and tested): 17 (Phase 6 added R35–R38).
+- **Partially completed** (awaiting approval plus partial): 44.
+- **Pending** (not started): 12.
 
 ## 7. Latest test evidence
 

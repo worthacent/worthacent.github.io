@@ -1,6 +1,6 @@
 import { Flame, Star } from "lucide-react";
 import Link from "next/link";
-import { isRouteShown, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, isRouteShown, type NavOptions } from "@/config/navigation";
 import type { DealCardData } from "@/features/home/types";
 import { formatMoney } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
@@ -44,13 +44,23 @@ export function DealLabels({ labels }: { labels: string[] }) {
   );
 }
 
+/** Where a deal card leads: the override (previews), else the deal page once it exists (Phase 6), else nowhere. */
+export type DealHref = (deal: DealCardData) => string;
+export function dealCardHref(deal: DealCardData, nav: NavOptions, hrefFor?: DealHref): string | undefined {
+  if (hrefFor) return hrefFor(deal);
+  return isRouteShown("deal", nav) ? entityHref("deal", { slug: deal.slug }, nav) : undefined;
+}
+
 /**
  * Product deal card (§8 Section 7). Prices only as stored; the percentage only
- * when computed from both prices. Get Deal appears once deal pages or
- * click-out exist (Phase 4/6); the preview shows it for review.
+ * when computed from both prices. Get Deal leads to the deal
+ * page (Phase 6), which explains the offer before the merchant click-out.
+ * One link per card (44px), so screen-reader and touch users get one target.
+ * Previews pass `hrefFor` so links reach preview pages (never a planned
+ * production route that would 404).
  */
-export function DealCard({ deal, nav, actionsAvailable = false }: { deal: DealCardData; nav: NavOptions; actionsAvailable?: boolean }) {
-  const dealPage = isRouteShown("deal", nav);
+export function DealCard({ deal, nav, hrefFor }: { deal: DealCardData; nav: NavOptions; hrefFor?: DealHref }) {
+  const href = dealCardHref(deal, nav, hrefFor);
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-white">
       <ProductVisual image={deal.image} sizes="(min-width: 1024px) 280px, 70vw" className="aspect-[4/3] border-b border-border" />
@@ -64,11 +74,11 @@ export function DealCard({ deal, nav, actionsAvailable = false }: { deal: DealCa
         <p className="mt-1 text-xs text-muted">
           <RelativeTime iso={deal.publishedAt} prefix="Posted" />
         </p>
-        {actionsAvailable && dealPage ? (
+        {href ? (
           <div className="mt-auto pt-3">
             <Link
-              href={routeHref("deal", { slug: deal.slug })}
-              className={buttonClasses("primary", "sm", "w-full")}
+              href={href}
+              className={buttonClasses("primary", "md", "w-full")}
               aria-label={`Get deal: ${deal.title}, ${deal.store.name}`}
             >
               Get Deal
@@ -81,8 +91,8 @@ export function DealCard({ deal, nav, actionsAvailable = false }: { deal: DealCa
 }
 
 /** Compact feed row (§8 Section 8). */
-export function DealRow({ deal, nav, actionsAvailable = false }: { deal: DealCardData; nav: NavOptions; actionsAvailable?: boolean }) {
-  const dealPage = isRouteShown("deal", nav);
+export function DealRow({ deal, nav, hrefFor }: { deal: DealCardData; nav: NavOptions; hrefFor?: DealHref }) {
+  const href = dealCardHref(deal, nav, hrefFor);
   return (
     <article className="flex gap-3 rounded-card border border-border bg-white p-3 sm:gap-4 sm:p-4">
       <ProductVisual image={deal.image} sizes="112px" className="size-20 shrink-0 rounded-control border border-border sm:size-28" />
@@ -96,10 +106,10 @@ export function DealRow({ deal, nav, actionsAvailable = false }: { deal: DealCar
           <p className="text-xs text-muted">
             <RelativeTime iso={deal.publishedAt} prefix="Posted" />
           </p>
-          {actionsAvailable && dealPage ? (
+          {href ? (
             <Link
-              href={routeHref("deal", { slug: deal.slug })}
-              className={buttonClasses("outline", "sm")}
+              href={href}
+              className={buttonClasses("outline", "md")}
               aria-label={`Get deal: ${deal.title}, ${deal.store.name}`}
             >
               Get Deal

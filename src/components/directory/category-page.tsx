@@ -22,6 +22,8 @@ export type CategoryPageLinks = {
   /** The All Stores directory filtered to this (top-level) category. */
   storesFiltered?: (slug: string) => string;
   store?: (slug: string) => string;
+  /** Previews: where deal cards lead (production: the deal page). */
+  deal?: (slug: string) => string;
 };
 
 /**
@@ -83,7 +85,7 @@ export function CategoryPage({ data, nav, links }: { data: CategoryPageData; nav
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.coupons.map((c) => (
               <li key={c.offerId}>
-                <CouponCard coupon={c} nav={nav} />
+                <CouponCard coupon={c} nav={nav} {...(links.store ? { storeHrefFor: links.store } : {})} />
               </li>
             ))}
           </ul>
@@ -130,7 +132,7 @@ export function CategoryPage({ data, nav, links }: { data: CategoryPageData; nav
           <ul className="grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
             {data.deals.map((d) => (
               <li key={d.id}>
-                <DealCard deal={d} nav={nav} />
+                <DealCard deal={d} nav={nav} {...(links.deal ? { hrefFor: (x: { slug: string }) => links.deal!(x.slug) } : {})} />
               </li>
             ))}
           </ul>

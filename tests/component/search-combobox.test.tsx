@@ -64,7 +64,8 @@ describe("SearchCombobox (showcase sample mode)", () => {
     expect(document.getElementById(active)?.getAttribute("aria-selected")).toBe("true");
     expect(document.getElementById(active)?.textContent).toContain("A-Sample Store 2");
     fireEvent.keyDown(input(), { key: "Enter" });
-    expect(routerPush).toHaveBeenCalledWith("/store/a-sample-store-2/");
+    // Sample stores open the store preview (the active option was checked above).
+    expect(routerPush).toHaveBeenCalledWith("/dev/store/");
   });
 
   it("Enter with no active option goes to the full results page", async () => {

@@ -7,17 +7,21 @@ import type { StoreDoc } from "@/features/stores/model";
 import { getVerificationRules } from "@/features/settings/repository";
 import { getHomepageSettings } from "@/features/home/settings";
 import {
+  DEAL_CARD_PROJECTION,
   STORE_CARD_PROJECTION,
   createHomeContext,
+  loadDealCards,
   loadDealsForCategories,
   loadStoreCards,
   loadVerifiedCouponsForStores,
+  type DealCardRow,
   type HomeQueryContext,
   type StoreCardRow,
 } from "@/features/home/queries";
+import { activeDealFilter } from "@/features/deals/repository";
 import { findStoreSearchCandidates } from "@/features/stores/repository";
 import { categoryNameRegex, rankStoreMatches, searchTerms } from "@/features/search/match";
-import { isValidSlug } from "@/lib/text";
+import { escapeRegex, isValidSlug } from "@/lib/text";
 import { CATEGORY_PAGE_SIZE, DIRECTORY_PAGE_SIZE, MAX_SEARCH_CANDIDATES, SEARCH_PAGE_SIZE } from "./constants";
 import type {
   CategoryCount,
@@ -251,7 +255,7 @@ type SearchStoreRow = StoreCardRow & Pick<StoreDoc, "searchKeys" | "stats">;
  */
 export async function searchSite(db: Db, rawQuery: string, page: number, now = new Date()): Promise<SearchResultsData | null> {
   const t = searchTerms(rawQuery);
-  if (!t) return { query: "", stores: [], total: 0, page: 1, pageCount: 1, truncated: false, categories: [], coupons: [] };
+  if (!t) return { query: "", stores: [], total: 0, page: 1, pageCount: 1, truncated: false, categories: [], coupons: [], deals: [] };
   const ctx = await listingContext(db, now);
   const [candidates, categoryRows] = await Promise.all([
     findStoreSearchCandidates(db, t, MAX_SEARCH_CANDIDATES, STORE_CARD_PROJECTION) as Promise<SearchStoreRow[]>,
@@ -276,10 +280,11 @@ export async function searchSite(db: Db, rawQuery: string, page: number, now = n
   const pageCount = pageCountFor(total, SEARCH_PAGE_SIZE);
   if (page > pageCount) return null;
   const pageRows = ranked.slice((page - 1) * SEARCH_PAGE_SIZE, page * SEARCH_PAGE_SIZE);
-  const [cards, coupons, categories] = await Promise.all([
+  const [cards, coupons, categories, deals] = await Promise.all([
     loadStoreCards(ctx, pageRows),
     page === 1 ? loadVerifiedCouponsForStores(ctx, ranked.slice(0, 10).map((r) => r._id), 6) : Promise.resolve([]),
     resolveSearchCategories(db, categoryRows),
+    page === 1 ? searchLiveDeals(ctx, t.q, now) : Promise.resolve([]),
   ]);
   return {
     query: t.q,
@@ -290,7 +295,30 @@ export async function searchSite(db: Db, rawQuery: string, page: number, now = n
     truncated,
     categories,
     coupons,
+    deals,
   };
+}
+
+/** Results per search for live deals (page 1 only). */
+const SEARCH_DEALS_LIMIT = 6;
+
+/**
+ * Live deals whose title or product name contains the query (Phase 6, D-069):
+ * case-insensitive, the query escaped, so it is matched literally. This scans
+ * the live deals (bounded by the status index and a time limit); the Phase 10
+ * search scalability review covers it with the store search (D-067).
+ */
+async function searchLiveDeals(ctx: HomeQueryContext, q: string, now: Date) {
+  const pattern = escapeRegex(q);
+  const rows = await col(ctx.db, "deals")
+    .find<DealCardRow>(
+      { ...activeDealFilter(now), $or: [{ title: { $regex: pattern, $options: "i" } }, { productName: { $regex: pattern, $options: "i" } }] },
+      { projection: DEAL_CARD_PROJECTION, maxTimeMS: 2_000 },
+    )
+    .sort({ createdAt: -1 })
+    .limit(SEARCH_DEALS_LIMIT * 2)
+    .toArray();
+  return (await loadDealCards(ctx, rows)).slice(0, SEARCH_DEALS_LIMIT);
 }
 
 /** Category hits with their parent (subcategory links need it); subcategories of unpublished parents are dropped. */

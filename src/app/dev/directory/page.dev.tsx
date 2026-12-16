@@ -95,6 +95,7 @@ async function Preview({ searchParams }: { searchParams: SearchParams }) {
           page: (p) => href({ view, page: p, state }),
           storesFiltered: () => href({ view: "stores", state }),
           store: storeHref,
+          deal: () => "/dev/deals/?view=deal",
         }}
       />
     );
@@ -112,6 +113,7 @@ async function Preview({ searchParams }: { searchParams: SearchParams }) {
           categories: href({ view: "categories" }),
           ...categoryLinks,
           store: storeHref,
+          deal: () => "/dev/deals/?view=deal",
         }}
       />
     );

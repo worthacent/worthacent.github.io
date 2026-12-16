@@ -10,6 +10,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { EmptyState } from "@/components/ui/states";
 import { CouponCard } from "@/components/home/coupon-card";
+import { DealCard } from "@/components/home/deal-card";
 import { StoreGrid } from "./directory-store-card";
 
 export type SearchLinks = {
@@ -22,6 +23,8 @@ export type SearchLinks = {
   category: (slug: string) => string;
   subcategory: (parentSlug: string, slug: string) => string;
   store?: (slug: string) => string;
+  /** Previews: where deal cards lead (production: the deal page). */
+  deal?: (slug: string) => string;
 };
 
 /** Plain GET form: works without JavaScript and keeps the query in the URL. */
@@ -159,7 +162,20 @@ export function SearchResults({
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {data.coupons.map((c) => (
                   <li key={c.offerId}>
-                    <CouponCard coupon={c} nav={nav} />
+                    <CouponCard coupon={c} nav={nav} {...(links.store ? { storeHrefFor: links.store } : {})} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {data.deals.length > 0 ? (
+            <section aria-labelledby="search-deals" className="mt-8">
+              <SectionHeading id="search-deals" title="Matching deals" description="Live deals whose title or product name contains your search." />
+              <ul className="grid gap-3 min-[360px]:grid-cols-2 lg:grid-cols-4">
+                {data.deals.map((d) => (
+                  <li key={d.id}>
+                    <DealCard deal={d} nav={nav} {...(links.deal ? { hrefFor: (x: { slug: string }) => links.deal!(x.slug) } : {})} />
                   </li>
                 ))}
               </ul>

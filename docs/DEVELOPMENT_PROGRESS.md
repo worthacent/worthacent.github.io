@@ -129,12 +129,27 @@ Legend:
 - [~] Real 404 status for unknown letters, categories and page numbers: part of the **mandatory Phase 10 fix** (D-064, D-066)
 - [x] **Owner approval (D-067)**, 2026-12-16. Local Phase 5 checkpoint created; not pushed or deployed
 - [~] Search scalability review before about 10,000 published stores or p95 > 150 ms (D-065, D-067), tracked in Phase 10
-## Phase 6 — Deals and seasonal pages
+## Phase 6 — Deals and seasonal pages  ·  **Started 2026-12-16 (D-067). COMPLETE 2026-12-16 (D-070): approved by the owner; local checkpoint created.**
+- [x] `/deals/` directory: live deals of published stores, Today's hottest deals, latest deals; filters by store, category, price range and minimum discount; five sorts; 24 per page; strict URLs, one URL per view; honest empty states
+- [x] `/deal/{slug}/`: stored original and sale prices, calculated discount and amount off, Get Deal through the existing click-out and affiliate selection (`/out/d/`), attached coupon with Show Code through the store reveal, related deals and similar stores
+- [x] Expired deals keep their page (ended notice, no Get Deal or coupon, noindex); expiry re-checked per request
+- [x] `/holidays/` calendar and the 17 `/holidays/{slug}/` pages: calculated dates, "When is …?" answer, linked live offers, other upcoming dates
+- [x] `/student-discounts/` and `/military-discounts/` (§9): offers staff marked for each audience; eligibility left to the merchant
+- [x] Data model: optional `occasions` and `audiences` on coupons and deals (validators, indexes, import columns) (D-068)
+- [x] `db:init` applied on the development database with owner approval (D-070): validators and four indexes; `db:check` matches; all records unchanged (snapshot comparison)
+- [x] Deal search on `/search/` (title and product name, live deals only)
+- [x] SEO, AEO, GEO: titles, descriptions, canonical and noindex policy, BreadcrumbList, ItemList, Product + Offer (live deals with a price), FAQPage for holiday dates (all emitted at launch, D-053)
+- [x] Navigation: header Deals link and Holidays menu, footer Savings group, homepage "View more deals", Get Deal on deal cards
+- [x] Development preview `/dev/deals/` with fictional sample data (not in MongoDB); preview links in all previews now open preview pages (fixes the Phase 5 limitation)
+- [x] Responsive 320–1440 px, axe clean, 44 px targets (previews and production pages)
+- [x] Node 24.24.0: lint and typecheck clean, 483/483 Vitest, Playwright 204/204 at the checkpoint (final rerun 203/204 with one context set-up timeout, passing on rerun), build, audit 0; `db:check` matches after the approved `db:init`; development database records unchanged (snapshot comparison)
+- [~] Real 404 status for unknown deals, holidays and invalid deal filters: part of the **mandatory Phase 10 fix** (D-064, D-069)
+- [x] **Owner approval (D-070)**, 2026-12-16. Local Phase 6 checkpoint created; not pushed or deployed
 ## Phase 7 — Auth and community  ·  O-4, O-5, O-6, O-7, O-13, O-14
 ## Phase 8 — Administration  ·  O-9, O-10. **Also: articles, authors and research (content management), and the public /blog/, /research/ and /author/ pages (D-047). The homepage guides section depends on it**
 ## Phase 9 — Verification and analytics  ·  O-12
 ## Phase 10 — SEO and optimization
-- [ ] **Search scalability review (D-067):** re-measure mid-word search and choose index-key scan, n-grams or Atlas Search before about 10,000 published stores or search p95 > 150 ms
-- [ ] **MANDATORY launch fix (D-064, D-066):** unknown and unpublished `/store/{slug}/` URLs, and unknown `/stores/{letter}/`, `/category/…/` and out-of-range `?page=` URLs, must return HTTP 404 (today: 200 with noindex, because the response streams)
+- [ ] **Search scalability review (D-067, D-069):** re-measure mid-word store search and the deal search, and the deals filter options (read at most 20,000 live deals); choose index-key scan, n-grams or Atlas Search before about 10,000 published stores or search p95 > 150 ms
+- [ ] **MANDATORY launch fix (D-064, D-066):** unknown and unpublished `/store/{slug}/` URLs, unknown `/stores/{letter}/`, `/category/…/`, `/deal/{slug}/` and `/holidays/{slug}/` URLs, invalid `/deals/` filters and out-of-range `?page=` URLs, must return HTTP 404 (today: 200 with noindex, because the response streams)
 ## Phase 11 — Final testing
 ## Phase 12 — Deployment  ·  O-8 (requires owner approval)

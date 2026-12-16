@@ -8,6 +8,7 @@ import { REVIEW_STATUSES } from "@/features/reviews/model";
 import { EVIDENCE_STATUSES, VERIFICATION_RESULTS, VERIFICATION_SOURCES, VOTE_VALUES } from "@/features/verification/model";
 import { CLICK_TYPES, DESTINATION_KINDS } from "@/features/clicks/model";
 import { SUBMISSION_STATUSES, SUBMISSION_TYPES } from "@/features/submissions/model";
+import { AUDIENCES, MAX_OCCASIONS, OCCASION_SLUGS } from "@/features/occasions/model";
 
 /**
  * Collection-level `$jsonSchema` validators, the second validation layer after
@@ -128,6 +129,8 @@ export const VALIDATORS: Record<CollectionName, Document> = {
       minSpend: money,
       restrictions: str(2000),
       eligibility: str(1000),
+      occasions: arr(strEnum(OCCASION_SLUGS), MAX_OCCASIONS),
+      audiences: arr(strEnum(AUDIENCES), AUDIENCES.length),
       products: str(1000),
       appliesTo: strEnum(APPLIES_TO),
       stacking: strEnum(STACKING),
@@ -172,6 +175,8 @@ export const VALIDATORS: Record<CollectionName, Document> = {
       destinationUrl: httpsUrl,
       affiliateLinkId: oid,
       labels: arr(str(40, 1), 20),
+      occasions: arr(strEnum(OCCASION_SLUGS), MAX_OCCASIONS),
+      audiences: arr(strEnum(AUDIENCES), AUDIENCES.length),
       startsAt: date,
       expiresAt: date,
       status: publication,

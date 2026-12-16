@@ -46,7 +46,9 @@
       "expires_at": "",
       "status": "",
       "featured": "",
-      "staff_pick": ""
+      "staff_pick": "",
+      "occasions": "",
+      "audiences": ""
     }
   ],
   "deals": [
@@ -68,7 +70,9 @@
       "starts_at": "",
       "expires_at": "",
       "status": "",
-      "featured": ""
+      "featured": "",
+      "occasions": "",
+      "audiences": ""
     }
   ]
 }

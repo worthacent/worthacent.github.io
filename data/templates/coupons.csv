@@ -1,1 +1,1 @@
-offer_id,store_slug,title,offer_type,code,discount_percent,discount_amount,currency,min_spend,description,restrictions,eligibility,products,applies_to,stacking,destination_url,starts_at,expires_at,status,featured,staff_pick
+offer_id,store_slug,title,offer_type,code,discount_percent,discount_amount,currency,min_spend,description,restrictions,eligibility,products,applies_to,stacking,destination_url,starts_at,expires_at,status,featured,staff_pick,occasions,audiences

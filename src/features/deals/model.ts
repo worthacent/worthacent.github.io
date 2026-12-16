@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { AUDIENCES, isOccasionSlug, MAX_OCCASIONS } from "@/features/occasions/model";
 import {
   currencySchema,
   dateSchema,
@@ -64,6 +65,9 @@ export const dealDocSchema = z
     destinationUrl: destinationUrlSchema,
     affiliateLinkId: objectIdSchema.optional(),
     labels: z.array(z.string().trim().min(1).max(40)).max(20),
+    /** Staff-set links to holiday pages and special discount pages (D-068). */
+    occasions: z.array(z.string().refine(isOccasionSlug, "unknown occasion")).max(MAX_OCCASIONS).optional(),
+    audiences: z.array(z.enum(AUDIENCES)).max(AUDIENCES.length).optional(),
     startsAt: dateSchema.optional(),
     expiresAt: dateSchema.optional(),
     status: publicationStatusSchema,

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   accountLinks,
   DIRECTORY_LETTERS,
+  entityHref,
   footerGroups,
   isRouteShown,
   letterA11yLabel,
@@ -17,6 +18,16 @@ import { pageWindow } from "@/components/ui/pagination";
 import { initialsFor } from "@/components/ui/merchant-logo";
 
 describe("navigation config (D-032)", () => {
+  it("entity links: production URLs, or the development previews for sample data (Phase 6)", () => {
+    expect(entityHref("store", { slug: "nike" })).toBe("/store/nike/");
+    expect(entityHref("deal", { slug: "a-deal" })).toBe("/deal/a-deal/");
+    expect(entityHref("subcategory", { slug: "fashion", subcategory: "shoes" })).toBe("/category/fashion/shoes/");
+    expect(entityHref("store", { slug: "sample-x" }, { includePlanned: true })).toBe("/dev/store/");
+    expect(entityHref("deal", { slug: "sample-x" }, { includePlanned: true })).toBe("/dev/deals/?view=deal");
+    expect(entityHref("category", { slug: "sample-x" }, { includePlanned: true })).toBe("/dev/directory/?view=category");
+    expect(() => entityHref("store", { slug: "Bad Slug" })).toThrow();
+  });
+
   it("in production mode shows no link whose page does not exist", () => {
     const unavailable = Object.entries(ROUTES).filter(([, r]) => !r.available).map(([id]) => id);
     const shown = [
@@ -26,14 +37,15 @@ describe("navigation config (D-032)", () => {
       ...footerGroups().flatMap((g) => g.links.map((l) => l.id)),
     ];
     for (const id of shown) expect(unavailable).not.toContain(id);
-    // Phase 5: the Stores and Categories menus and their footer groups; nothing else yet.
-    expect(primaryNav().map((l) => l.id)).toEqual(["stores", "categories"]);
+    // Phase 6: Stores, Categories, Deals and Holidays; the Savings footer group (no submit link yet).
+    expect(primaryNav().map((l) => l.id)).toEqual(["stores", "categories", "deals", "holidays"]);
     expect(submitLinks()).toEqual([]);
     expect(accountLinks()).toEqual([]);
-    expect(footerGroups().map((g) => g.title)).toEqual(["Stores", "Categories"]);
+    expect(footerGroups().map((g) => g.title)).toEqual(["Stores", "Categories", "Savings"]);
+    expect(footerGroups().find((g) => g.title === "Savings")!.links.map((l) => l.id)).toEqual(["deals", "holidays", "studentDiscounts", "militaryDiscounts"]);
   });
 
-  it("only the home, store (Phase 4), directory, category and search (Phase 5) pages are marked available", () => {
+  it("only the home, store (Phase 4), directory, category, search (Phase 5), deal, holiday and special discount (Phase 6) pages are marked available", () => {
     expect(Object.entries(ROUTES).filter(([, r]) => r.available).map(([id]) => id)).toEqual([
       "home",
       "stores",
@@ -42,6 +54,12 @@ describe("navigation config (D-032)", () => {
       "categories",
       "category",
       "subcategory",
+      "deals",
+      "deal",
+      "holidays",
+      "holiday",
+      "studentDiscounts",
+      "militaryDiscounts",
       "search",
     ]);
   });

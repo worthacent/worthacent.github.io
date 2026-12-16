@@ -3,7 +3,7 @@
 import { ArrowRight, CornerDownLeft, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { isRouteShown, routeHref } from "@/config/navigation";
+import { entityHref, isRouteShown, routeHref } from "@/config/navigation";
 import { buildStoreSearchKeys, normalizeSearchText } from "@/lib/text";
 import { cn } from "@/components/ui/cn";
 import { MerchantLogo } from "@/components/ui/merchant-logo";
@@ -85,12 +85,13 @@ export function SearchCombobox({
   const options = useMemo(() => {
     const list: { key: string; href: string; store?: NavStore }[] = results.map((s) => ({
       key: `store-${s.slug}`,
-      href: routeHref("store", { slug: s.slug }),
+      // Sample stores (previews) open the store preview; real results open real store pages.
+      href: entityHref("store", { slug: s.slug }, { includePlanned: includePlanned && sampleStores !== undefined }),
       store: s,
     }));
     if (searchPage && query) list.push({ key: "all", href: `${routeHref("search")}?q=${encodeURIComponent(query)}` });
     return list;
-  }, [results, searchPage, query]);
+  }, [results, searchPage, query, includePlanned, sampleStores]);
 
   // Debounce typing into the query that is actually searched.
   useEffect(() => {

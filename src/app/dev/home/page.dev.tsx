@@ -53,7 +53,7 @@ async function Preview({ searchParams }: { searchParams: SearchParams }) {
     <>
       <div role="note" className="bg-featured-bg px-4 py-2 text-center text-sm font-medium text-featured-fg">
         Development preview with synthetic sample data (not from the database).{" "}
-        {empty ? "Showing the empty-database state, as production shows today." : "Links point to planned pages that do not exist yet."}{" "}
+        {empty ? "Showing the empty-database state, as production shows today." : "Deal and store links open the other development previews."}{" "}
         <Link href={empty ? "/dev/home/" : "/dev/home/?state=empty"} className="underline">
           {empty ? "Show full preview" : "Show empty-database state"}
         </Link>
@@ -69,7 +69,14 @@ async function Preview({ searchParams }: { searchParams: SearchParams }) {
           chips={view.chips ? <PopularStoreChips stores={view.chips} nav={nav} /> : undefined}
           activity={view.activity ? <ActivityPanel events={view.activity} /> : undefined}
         />
-        <HomeSections view={view} nav={nav} actionsAvailable={!empty} howWeVerifyDraft={!empty} />
+        <HomeSections
+          view={view}
+          nav={nav}
+          actionsAvailable={!empty}
+          howWeVerifyDraft={!empty}
+          dealHref={() => "/dev/deals/?view=deal"}
+          storeHrefFor={() => "/dev/store/"}
+        />
       </main>
       <SiteFooter preview={empty ? undefined : SAMPLE_PREVIEW} />
     </>

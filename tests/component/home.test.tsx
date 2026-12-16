@@ -181,17 +181,22 @@ describe("homepage composition", () => {
     expect(screen.getByRole("heading", { name: "Verification is not a guarantee" })).toBeTruthy();
   });
 
-  it("in production, sections link only to built pages (stores, A–Z, categories), with no action buttons (no dead links)", () => {
+  it("in production, sections link only to built pages (stores, A–Z, categories, deals), with no coupon action buttons (no dead links)", () => {
     // Production passes azDirectoryAvailable = isRouteShown("storesLetter"), true from Phase 5.
     const view = selectHomeView(homeFixtures(now), { now, howWeVerifyApproved: false, azDirectoryAvailable: true });
     const { container } = render(<HomeSections view={view} nav={{}} />);
     const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(hrefs.length).toBeGreaterThan(0);
-    // Store pages (Phase 4) and the directories and category pages (Phase 5) exist; deals, guides and reveal URLs stay unlinked.
-    for (const href of hrefs) expect(href).toMatch(/^\/(?:store\/[a-z0-9-]+\/|stores\/(?:[a-z]\/|0-9\/)?|category\/[a-z0-9-]+\/)$/);
+    // Store pages (Phase 4), the directories and category pages (Phase 5) and deal pages (Phase 6) exist; guides and reveal URLs stay unlinked.
+    for (const href of hrefs) expect(href).toMatch(/^\/(?:store\/[a-z0-9-]+\/|stores\/(?:[a-z]\/|0-9\/)?|category\/[a-z0-9-]+\/|deals\/|deal\/[a-z0-9-]+\/)$/);
+    expect(hrefs).toContain("/deals/");
+    expect(hrefs).toContain("/deal/sample-deal-1/");
     expect(hrefs).toContain("/stores/a/");
     expect(hrefs).toContain("/stores/0-9/");
     expect(screen.queryByRole("button", { name: /get code|get deal/i })).toBeNull();
+    // Get Deal on deal cards is a link to the deal page (which explains the offer before the click-out).
+    for (const link of screen.getAllByRole("link", { name: /^Get deal:/ })) expect(link.getAttribute("href")).toMatch(/^\/deal\/[a-z0-9-]+\/$/);
+    expect(screen.queryByRole("link", { name: /^Show code/i })).toBeNull();
   });
 
   it("never renders a coupon code", () => {

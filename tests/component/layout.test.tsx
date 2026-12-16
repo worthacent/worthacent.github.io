@@ -13,12 +13,15 @@ vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ results: 
 
 describe("production navigation (no planned routes)", () => {
   // Phase 5: the Stores and Categories menus exist; submit, sign-in, deals and holidays do not yet.
-  const BUILT = /^\/(?:stores\/(?:[a-z]\/|0-9\/)?|categories\/|category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?|store\/[a-z0-9-]+\/|search\/(?:\?.*)?)?$/;
+  const BUILT =
+    /^\/(?:stores\/(?:[a-z]\/|0-9\/)?|categories\/|category\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?|store\/[a-z0-9-]+\/|search\/(?:\?.*)?|deals\/|deal\/[a-z0-9-]+\/|holidays\/(?:[a-z0-9-]+\/)?|student-discounts\/|military-discounts\/)?$/;
 
-  it("desktop header shows the Stores and Categories menus and the store search, and nothing unbuilt", () => {
+  it("desktop header shows the Stores, Categories and Holidays menus, the Deals link and the store search, and nothing unbuilt", () => {
     const { container } = render(<HeaderDesktop nav={{}} />);
     const main = screen.getByRole("navigation", { name: "Main" });
-    expect([...main.querySelectorAll("button[aria-expanded]")].map((b) => b.textContent?.trim())).toEqual(["Stores", "Categories"]);
+    expect([...main.querySelectorAll("button[aria-expanded]")].map((b) => b.textContent?.trim())).toEqual(["Stores", "Categories", "Holidays"]);
+    // Phase 6: Deals is a plain link (no menu).
+    expect(screen.getByRole("link", { name: "Deals" }).getAttribute("href")).toBe("/deals/");
     for (const a of container.querySelectorAll("a")) expect(a.getAttribute("href")).toMatch(BUILT);
     expect(screen.queryByText("Sign in")).toBeNull();
     expect(screen.queryByText(/submit/i)).toBeNull();
@@ -31,7 +34,7 @@ describe("production navigation (no planned routes)", () => {
     expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Search stores", "Open menu"]);
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     const main = screen.getByRole("navigation", { name: "Main" });
-    expect([...main.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/stores/", "/categories/"]);
+    expect([...main.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/stores/", "/categories/", "/deals/", "/holidays/"]);
     for (const a of [...container.querySelectorAll("a"), ...document.querySelectorAll("dialog a")]) expect(a.getAttribute("href")).toMatch(BUILT);
   });
 
@@ -91,7 +94,8 @@ describe("desktop header preview (showcase)", () => {
     expect(tabs).toHaveLength(27);
     expect(tabs.at(-1)?.textContent).toContain("#");
     expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("link", { name: "A-Sample Store 1" }).getAttribute("href")).toBe("/store/a-sample-store-1/");
+    // Sample stores open the store preview, never a production URL with a sample slug (Phase 6).
+    expect(screen.getByRole("link", { name: "A-Sample Store 1" }).getAttribute("href")).toBe("/dev/store/");
 
     fireEvent.keyDown(tabs[0]!, { key: "ArrowRight" });
     expect(screen.getAllByRole("tab")[1]?.getAttribute("aria-selected")).toBe("true");
@@ -109,7 +113,7 @@ describe("desktop header preview (showcase)", () => {
   it("Categories panel shows at most 4 subcategories per parent", () => {
     render(<HeaderDesktop nav={{ includePlanned: true }} preview={SAMPLE_PREVIEW} />);
     fireEvent.click(screen.getByRole("button", { name: "Categories" }));
-    expect(screen.getByRole("link", { name: "Sample Category 1" }).getAttribute("href")).toBe("/category/sample-category-1/");
+    expect(screen.getByRole("link", { name: "Sample Category 1" }).getAttribute("href")).toBe("/dev/directory/?view=category");
     expect(screen.getByRole("link", { name: "Sample Subcategory 1.4" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Sample Subcategory 1.5" })).toBeNull();
   });

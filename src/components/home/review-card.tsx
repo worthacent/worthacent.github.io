@@ -1,6 +1,6 @@
 import { Star } from "lucide-react";
 import Link from "next/link";
-import { isRouteShown, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, isRouteShown, type NavOptions } from "@/config/navigation";
 import type { ReviewCardData } from "@/features/home/types";
 import { formatDate } from "@/lib/format";
 import { MerchantLogo } from "@/components/ui/merchant-logo";
@@ -28,7 +28,7 @@ export function ReviewCard({ review, nav }: { review: ReviewCardData; nav: NavOp
         {review.reviewerName} · <time dateTime={review.publishedAt}>{formatDate(new Date(review.publishedAt))}</time>
       </p>
       {linked ? (
-        <Link href={routeHref("storeReviews", { slug: review.store.slug })} className="mt-2 inline-flex min-h-6 items-center self-start text-sm font-medium text-brand-700 hover:underline">
+        <Link href={entityHref("storeReviews", { slug: review.store.slug }, nav)} className="mt-2 inline-flex min-h-6 items-center self-start text-sm font-medium text-brand-700 hover:underline">
           Read full review <span aria-hidden="true">→</span>
         </Link>
       ) : null}

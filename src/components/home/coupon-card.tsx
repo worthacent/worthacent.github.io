@@ -1,6 +1,6 @@
 import { Award, Star } from "lucide-react";
 import Link from "next/link";
-import { isRouteShown, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, isRouteShown, type NavOptions } from "@/config/navigation";
 import { discountHeadline, restrictionLine } from "@/features/home/labels";
 import type { CouponCardData } from "@/features/home/types";
 import { formatDate } from "@/lib/format";
@@ -18,10 +18,24 @@ import { RelativeTime } from "./relative-time";
  * card links to the store. The development preview passes `actionsAvailable`
  * to review the final layout with links to the planned routes.
  */
-export function CouponCard({ coupon, nav, actionsAvailable = false }: { coupon: CouponCardData; nav: NavOptions; actionsAvailable?: boolean }) {
+export function CouponCard({
+  coupon,
+  nav,
+  actionsAvailable = false,
+  storeHrefFor,
+}: {
+  coupon: CouponCardData;
+  nav: NavOptions;
+  actionsAvailable?: boolean;
+  /** Previews: where the store link goes (a preview page, never a production route with a sample slug). */
+  storeHrefFor?: (slug: string) => string;
+}) {
   const restriction = restrictionLine(coupon);
-  const storeLinked = isRouteShown("store", nav);
-  const storeHref = storeLinked ? routeHref("store", { slug: coupon.store.slug }) : undefined;
+  const storeHref = storeHrefFor
+    ? storeHrefFor(coupon.store.slug)
+    : isRouteShown("store", nav)
+      ? entityHref("store", { slug: coupon.store.slug }, nav)
+      : undefined;
   return (
     <article
       className={cn(

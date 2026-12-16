@@ -16,14 +16,16 @@ export const ROUTES = {
   categories: { href: "/categories/", available: true }, // Phase 5 (D-066)
   category: { href: "/category/{slug}/", available: true }, // Phase 5 (D-066)
   subcategory: { href: "/category/{slug}/{subcategory}/", available: true }, // Phase 5 (D-066)
-  deals: { href: "/deals/", available: false }, // Phase 6
-  deal: { href: "/deal/{slug}/", available: false }, // Phase 6
+  deals: { href: "/deals/", available: true }, // Phase 6 (D-069)
+  deal: { href: "/deal/{slug}/", available: true }, // Phase 6 (D-069)
   storeReviews: { href: "/store/{slug}/reviews/", available: false }, // Phase 7
   blog: { href: "/blog/", available: false }, // Phase 8 (D-047)
   blogPost: { href: "/blog/{slug}/", available: false }, // Phase 8 (D-047)
   research: { href: "/research/", available: false }, // Phase 8 (D-047)
-  holidays: { href: "/holidays/", available: false }, // Phase 6
-  holiday: { href: "/holidays/{slug}/", available: false }, // Phase 6
+  holidays: { href: "/holidays/", available: true }, // Phase 6 (D-069)
+  holiday: { href: "/holidays/{slug}/", available: true }, // Phase 6 (D-069)
+  studentDiscounts: { href: "/student-discounts/", available: true }, // Phase 6 (D-069)
+  militaryDiscounts: { href: "/military-discounts/", available: true }, // Phase 6 (D-069)
   search: { href: "/search/", available: true }, // Phase 5 (D-065)
   signIn: { href: "/login/", available: false }, // Phase 7
   account: { href: "/account/", available: false }, // Phase 7
@@ -63,6 +65,25 @@ export function routeHref(id: RouteId, params: Record<string, string> = {}): str
   });
 }
 
+/**
+ * Development previews (includePlanned) render FICTIONAL sample stores,
+ * categories and deals, whose slugs do not exist in production. Their links
+ * open the matching development preview instead of a production URL that
+ * would show "not found". Production never passes includePlanned.
+ */
+const PREVIEW_DESTINATIONS = {
+  store: "/dev/store/",
+  storeReviews: "/dev/store/",
+  category: "/dev/directory/?view=category",
+  subcategory: "/dev/directory/?view=subcategory",
+  deal: "/dev/deals/?view=deal",
+} as const;
+
+/** Link to a store, category or deal page (or, in previews, to its development preview). */
+export function entityHref(id: keyof typeof PREVIEW_DESTINATIONS, params: Record<string, string>, opts: NavOptions = {}): string {
+  return opts.includePlanned ? PREVIEW_DESTINATIONS[id] : routeHref(id, params);
+}
+
 export type NavLink = { id: RouteId; label: string; href: string };
 
 const SUBMIT_ITEMS: { id: RouteId; label: string; icon: "deal" | "review" | "coupon" }[] = [
@@ -98,6 +119,8 @@ export function footerGroups(opts: NavOptions = {}) {
       links: [
         { id: "deals", label: "Hot deals" },
         { id: "holidays", label: "Holidays" },
+        { id: "studentDiscounts", label: "Student discounts" },
+        { id: "militaryDiscounts", label: "Military discounts" },
         { id: "submitCoupon", label: "Submit a coupon" },
       ],
     },

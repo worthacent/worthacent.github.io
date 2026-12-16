@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { isRouteShown, routeHref, type NavOptions } from "@/config/navigation";
+import { entityHref, isRouteShown, type NavOptions } from "@/config/navigation";
 import type { StoreCardData } from "@/features/home/types";
 import { cn } from "@/components/ui/cn";
 import { MerchantLogo } from "@/components/ui/merchant-logo";
@@ -36,7 +36,7 @@ export function StoreCard({ store, nav, headingLevel = 3 }: { store: StoreCardDa
   );
   const box = "block h-full rounded-card border border-border bg-white p-4";
   return linked ? (
-    <Link href={routeHref("store", { slug: store.slug })} className={cn(box, "transition-colors hover:border-brand-700 hover:shadow-float")}>
+    <Link href={entityHref("store", { slug: store.slug }, nav)} className={cn(box, "transition-colors hover:border-brand-700 hover:shadow-float")}>
       {body}
     </Link>
   ) : (
