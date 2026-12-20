@@ -9,6 +9,7 @@ import { MerchantLogo } from "@/components/ui/merchant-logo";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/states";
 import { StarRating } from "./star-rating";
+import { ReportReview } from "./report-review";
 
 /** /store/{slug}/reviews/ (§19): approved member reviews, average and distribution. */
 export function StoreReviews({ data }: { data: StoreReviewsData }) {
@@ -76,6 +77,7 @@ export function StoreReviews({ data }: { data: StoreReviewsData }) {
                       {r.authorName} · <time dateTime={r.createdAt.toISOString()}>{formatDate(r.createdAt)}</time>
                       {r.edited ? " · edited" : ""}
                     </p>
+                    {data.reportable ? <ReportReview reviewId={r.id} title={r.title} loginHref={`/login/?next=${encodeURIComponent(`/store/${store.slug}/reviews/`)}`} /> : null}
                   </article>
                 </li>
               ))}

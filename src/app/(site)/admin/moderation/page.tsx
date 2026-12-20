@@ -2,35 +2,33 @@ import type { Metadata } from "next";
 import { ObjectId } from "mongodb";
 import { Suspense } from "react";
 import { getDb } from "@/lib/db/client";
-import { requireStaff } from "@/lib/auth/viewer";
+import { requireAdmin } from "@/lib/auth/viewer";
 import { loadModerationQueue } from "@/features/submissions/repository";
 import { AccountLoading, shortDate } from "@/components/account/account-page";
 import { ModerationDecision } from "@/components/community/moderation-item";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/states";
 
 export const metadata: Metadata = { title: "Moderation queue", robots: { index: false, follow: false } };
 
 /**
- * Minimal moderation queue (Phase 7, D-071). Moderators and administrators
- * only; everyone else gets the not-found page. The full admin area is Phase 8.
+ * Moderation queue (Phase 7, D-071), inside the admin shell since Phase 8
+ * (D-074). Staff with the moderation permission only; everyone else gets the
+ * not-found page. Edit-before-approve and filters come in milestone 8C.
  */
 export default function ModerationPage() {
   return (
-    <Container className="py-8 sm:py-10">
-      <Suspense fallback={<AccountLoading />}>
-        <Queue />
-      </Suspense>
-    </Container>
+    <Suspense fallback={<AccountLoading />}>
+      <Queue />
+    </Suspense>
   );
 }
 
 const KIND_LABEL = { coupon: "Coupon", deal: "Hot deal", review: "Review" } as const;
 
 async function Queue() {
-  const viewer = await requireStaff();
+  const viewer = await requireAdmin("moderation.manage");
   const { items, pending } = await loadModerationQueue(await getDb(), new ObjectId(viewer.userId));
   return (
     <>

@@ -19,9 +19,10 @@ export const ROUTES = {
   deals: { href: "/deals/", available: true }, // Phase 6 (D-069)
   deal: { href: "/deal/{slug}/", available: true }, // Phase 6 (D-069)
   storeReviews: { href: "/store/{slug}/reviews/", available: true }, // Phase 7 (D-071)
-  blog: { href: "/blog/", available: false }, // Phase 8 (D-047)
-  blogPost: { href: "/blog/{slug}/", available: false }, // Phase 8 (D-047)
-  research: { href: "/research/", available: false }, // Phase 8 (D-047)
+  blog: { href: "/blog/", available: true }, // Phase 8E (D-047, D-081): 404 until a genuine article is published
+  blogPost: { href: "/blog/{slug}/", available: true }, // Phase 8E (D-047, D-081)
+  research: { href: "/research/", available: true }, // Phase 8E (D-047, D-081): 404 until a research article is published
+  author: { href: "/author/{slug}/", available: true }, // Phase 8E (D-047, D-081)
   holidays: { href: "/holidays/", available: true }, // Phase 6 (D-069)
   holiday: { href: "/holidays/{slug}/", available: true }, // Phase 6 (D-069)
   studentDiscounts: { href: "/student-discounts/", available: true }, // Phase 6 (D-069)

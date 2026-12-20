@@ -37,8 +37,11 @@ export function selectHomeView(data: HomeData, opts: ViewOptions): HomeView {
   const latest = atLeast(feed, t.latestDeals);
 
   const tiles = data.stats.filter((s) => Number.isInteger(s.value) && s.value > 0);
+  const hidden = new Set(data.hiddenSections ?? []);
+  const b = data.banner;
+  const bannerOn = b && (!b.startsAt || Date.parse(b.startsAt) <= now) && (!b.endsAt || Date.parse(b.endsAt) > now);
 
-  return {
+  const view: HomeView = {
     chips: atLeast(data.chips, 1),
     activity: atLeast(data.activity, t.activityEvents),
     stats: tiles.length ? { tiles, asOf: data.generatedAt } : null,
@@ -51,5 +54,12 @@ export function selectHomeView(data: HomeData, opts: ViewOptions): HomeView {
     howWeVerify: opts.howWeVerifyApproved ? { staleAfterDays: data.staleAfterDays, recheckFailedVoteThreshold: data.recheckFailedVoteThreshold } : null,
     guides,
     azDirectory: opts.azDirectoryAvailable,
+    banner: bannerOn ? { src: b.src, alt: b.alt, width: b.width, height: b.height, ...(b.href ? { href: b.href } : {}) } : null,
   };
+  // Sections the admin hid (Phase 8D). Hiding never makes anything appear.
+  for (const key of hidden) {
+    if (key === "azDirectory") view.azDirectory = false;
+    else if (key in view && key !== "banner") (view as Record<string, unknown>)[key] = null;
+  }
+  return view;
 }

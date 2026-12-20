@@ -18,8 +18,29 @@ export type UserDoc = {
   emailVerified: boolean;
   image?: string | null;
   role?: Role;
+  twoFactorEnabled?: boolean;
+  /** Phase 8C (D-079): set only by staff from /admin/users/. A missing value means active. */
+  status?: UserStatus;
+  suspendedAt?: Date;
+  suspendedBy?: ObjectId;
+  suspensionReason?: string;
   createdAt: Date;
   updatedAt: Date;
+};
+
+export const USER_STATUSES = ["active", "suspended"] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
+export const SUSPENSION_REASON_MAX = 500;
+
+/** Phase 8 (D-074). Written by the Better Auth two-factor plugin; values are encrypted. */
+export type TwoFactorDoc = {
+  _id: ObjectId;
+  userId: ObjectId;
+  secret: string;
+  backupCodes: string;
+  verified?: boolean;
+  failedVerificationCount?: number;
+  lockedUntil?: Date | null;
 };
 
 export type SessionDoc = {

@@ -48,7 +48,9 @@ export async function smallTargets(page: Page, scope: string, min: number) {
       const out: string[] = [];
       for (const root of Array.from(document.querySelectorAll(scope))) {
         for (const el of Array.from(root.querySelectorAll<HTMLElement>("a[href], button, input, [role=tab], [role=option]"))) {
-          const r = el.getBoundingClientRect();
+          // A checkbox or radio inside its <label> is activated by the whole label: that is its target.
+          const wrapping = el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio") ? el.closest("label") : null;
+          const r = (wrapping ?? el).getBoundingClientRect();
           const style = getComputedStyle(el);
           if (r.width === 0 || r.height === 0 || style.visibility === "hidden") continue;
           if (el.closest(".sr-only") || el.classList.contains("sr-only")) continue;

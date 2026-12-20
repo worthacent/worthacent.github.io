@@ -3,7 +3,7 @@
 Coupon codes, deals and merchant directory platform for worthacent.com.
 Built with Next.js 16 (App Router), TypeScript (strict), Tailwind CSS 4 and MongoDB (official driver, no ORM).
 
-**Status:** Phases 1 to 6 are complete. Phase 7 (user accounts and community) is implemented, its schema is applied to the development database, and a local checkpoint exists (D-073); the owner's review is pending. `npm run dev` serves http://localhost:3001 on loopback only (the development email outbox is at `/dev/outbox/`). The site is not deployed and stays `noindex`. Pages, menus and links appear only once their destination pages exist. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) and the progress baseline [docs/PROJECT_COMPLETION_AUDIT.md](docs/PROJECT_COMPLETION_AUDIT.md).
+**Status:** Phases 1 to 7 are implemented, with local checkpoints. Phase 8 (administration) is complete (2026-12-20): milestone 8A (roles, two-factor sign-in, admin shell, dashboard) is approved and its schema is applied to the development database (D-077); milestone 8B (merchants, categories, coupons and deals in the admin, D-078) is approved; milestone 8C (moderation, review reports, users and roles, affiliate links, D-079) is approved and its schema is applied; milestone 8D (media library, homepage settings, verification records, import and export, D-080) is approved and its schema is applied; milestone 8E (articles and authors, the public /blog/, /research/ and /author/ pages, SEO settings, redirects, the audit-log viewer and site settings, D-081) is approved and its schema is applied. Phase 9 (verification and analytics) is next. First administrator: [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md). `npm run dev` serves http://localhost:3001 on loopback only (the development email outbox is at `/dev/outbox/`). The site is not deployed and stays `noindex`. Pages, menus and links appear only once their destination pages exist. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) and the progress baseline [docs/PROJECT_COMPLETION_AUDIT.md](docs/PROJECT_COMPLETION_AUDIT.md).
 
 ## Requirements
 - Node.js **24 LTS** (see `.nvmrc`). Production targets Node 24, the newest LTS Hostinger lists as supported.
@@ -30,7 +30,8 @@ The Atlas database user needs `readWrite` on `worthacent_dev` and `worthacent_te
 | `npm run test:integration` | Integration tests against an isolated `*_test` database (`MONGODB_TEST_DB`, default `worthacent_test`). They refuse to run against any other database. |
 | `npm run db:check` | Read-only: ping, server version, schema drift report |
 | `npm run db:init` | Apply the schema. Never drops data. Seeds only configuration defaults, never content |
-| `npm run admin:role -- --email <address> --role <user\|moderator\|admin> --confirm` | Change an account's role (the only way; needs a confirmed account; ends its sessions; audited) |
+| `npm run admin:role -- --email <address> --role <user\|moderator\|editor\|admin\|super_admin> --confirm` | Change an account's role (the only way to create the first super administrator; needs a confirmed account; refuses removing the last super administrator or administrator; ends its sessions; audited). Administrators must then set up 2FA at `/admin/security/` |
+| `npm run admin:reset-2fa -- --email <address> [--confirm]` | Remove an account's two-factor authentication when its authenticator and recovery codes are lost (dry run without `--confirm`; signs the account out everywhere; audited). See [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md) |
 | `npm run test:e2e` | Playwright (Edge). The account tests run only with `PW_ACCOUNTS_URL` set, against an isolated `*_e2e_test` database seeded by `scripts/e2e-accounts-seed.ts` |
 
 ## Documentation

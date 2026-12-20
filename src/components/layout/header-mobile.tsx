@@ -104,8 +104,8 @@ export function HeaderMobile({ nav, preview }: { nav: NavOptions; preview?: NavP
                       ))}
                       {user.staff ? (
                         <li>
-                          <Link href="/admin/moderation/" className={row}>
-                            Moderation queue
+                          <Link href="/admin/" className={row}>
+                            Admin
                           </Link>
                         </li>
                       ) : null}

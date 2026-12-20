@@ -15,6 +15,7 @@ import { breadcrumbJsonLd, directoryMetadata } from "@/features/directory/seo";
 import { safeErrorMessage } from "@/lib/errors";
 import { DealsDirectory } from "@/components/deals/deals-directory";
 import { DirectoryLoading } from "@/components/directory/directory-loading";
+import { applyPageSeo, getPageSeo } from "@/features/seo/overrides";
 
 /** Production: only routes that exist (D-032). */
 const NAV: NavOptions = {};
@@ -43,7 +44,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const data = filters ? await directory(dealFiltersQuery(filters)).catch(() => null) : null;
   if (!filters || !data) return { title: "Page not found" };
   const { path, noindex } = dealsCanonical(filters);
-  return directoryMetadata({
+  const meta = directoryMetadata({
     title: dealsDirectoryTitle(data.store, data.category, filters.page),
     description: dealsDirectoryDescription(data.total),
     canonicalPath: path,
@@ -52,6 +53,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     siteUrl: SITE.url,
     defaultOpenGraph,
   });
+  // Only the unfiltered first page takes the SEO settings of "Deals" (Phase 8E, D-081).
+  return !noindex && path === "/deals/" ? applyPageSeo(meta, await getPageSeo("deals")) : meta;
 }
 
 /** /deals/ (MASTER_PROMPT §9, Phase 6): hottest and latest live deals with filters, sorting and pagination. */

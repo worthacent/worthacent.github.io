@@ -145,8 +145,15 @@ export type HomeThresholds = {
 };
 
 /** Everything the homepage can show. Arrays may be empty; visibility is decided by selectHomeView(). */
+/** The promotional banner as configured and resolved (Phase 8D). Dates are checked per request. */
+export type HomeBannerData = { src: string; alt: string; width: number; height: number; href?: string; startsAt?: string; endsAt?: string };
+
 export type HomeData = {
   generatedAt: string;
+  /** Sections the admin hid (Phase 8D); absent = none. */
+  hiddenSections?: readonly string[];
+  /** Absent or null = no banner. */
+  banner?: HomeBannerData | null;
   thresholds: HomeThresholds;
   staleAfterDays: number;
   /** Current recheck threshold (verification rules), for the How We Verify text. */
@@ -185,4 +192,6 @@ export type HomeView = {
   howWeVerify: { staleAfterDays: number; recheckFailedVoteThreshold: number } | null;
   guides: GuideCardData[] | null;
   azDirectory: boolean;
+  /** Promotional banner, only while active, in its dates and its image published. */
+  banner?: { src: string; alt: string; width: number; height: number; href?: string } | null;
 };

@@ -10,6 +10,7 @@ import { breadcrumbJsonLd, directoryMetadata } from "@/features/directory/seo";
 import { safeErrorMessage } from "@/lib/errors";
 import { CategoryDirectory } from "@/components/directory/category-directory";
 import { DirectoryLoading } from "@/components/directory/directory-loading";
+import { applyPageSeo, getPageSeo } from "@/features/seo/overrides";
 
 const directory = cache(async function directory() {
   await connection();
@@ -24,7 +25,7 @@ const directory = cache(async function directory() {
 export async function generateMetadata(): Promise<Metadata> {
   const data = await directory().catch(() => null);
   const n = data?.categories.length ?? 0;
-  return directoryMetadata({
+  const meta = directoryMetadata({
     title: "All Categories: Coupons & Promo Codes by Category",
     description: `Browse ${n} shopping ${n === 1 ? "category" : "categories"} on WorthACent and find stores, coupon codes and deals by what you are shopping for.`,
     canonicalPath: "/categories/",
@@ -32,6 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
     siteUrl: SITE.url,
     defaultOpenGraph,
   });
+  return applyPageSeo(meta, await getPageSeo("categories"));
 }
 
 /** /categories/ (MASTER_PROMPT §16, Phase 5): every published category and subcategory, admin order. */

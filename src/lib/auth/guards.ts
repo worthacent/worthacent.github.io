@@ -48,6 +48,18 @@ export const LIMITS = {
   "submit-review": { user: [10, 86_400] },
   save: { user: [120, 3600] },
   moderate: { user: [600, 3600] },
+  // Phase 8 (D-074). "two-factor" is the sign-in code step: no account is
+  // signed in yet, so the user subject is the signed challenge cookie (one
+  // challenge allows 5 codes in Better Auth; 10 failures lock the account).
+  "two-factor": { user: [10, 900], ip: [30, 900] },
+  "security-settings": { user: [20, 3600] },
+  admin: { user: [300, 3600] },
+  // Phase 8B (D-078): actions that need the password again (store merge).
+  "admin-sensitive": { user: [10, 900] },
+  // Phase 8C (D-079): members reporting published reviews.
+  "report-review": { user: [20, 86_400] },
+  // Phase 8D (D-080): media uploads (each is decoded and re-encoded on the server).
+  "media-upload": { user: [60, 3600] },
 } as const satisfies Record<string, Partial<Record<"email" | "user" | "ip", readonly [number, number]>>>;
 
 export type LimitScope = keyof typeof LIMITS;

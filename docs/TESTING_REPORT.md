@@ -992,3 +992,175 @@ The owner approved `db:init` (D-068 scope only) and closing Phase 6 (D-070).
 **The earlier integration set-up failure:** reproduced and explained. "Vitest failed to find the runner" at the first hook, before any test or database code. It happened only with `npx vitest` started directly, intermittently after the test file was edited (about 7 of 18 direct runs); never through `scripts/vitest.mjs` (0 of 7), which every `npm run test:*` script uses. It belongs to the Vitest 5.1.2 Windows runner-duplication problem behind D-027. No product change needed; run tests through the npm scripts.
 
 **Not run:** real SMTP delivery (no provider yet); account sign-ups in worthacent_dev (kept free of test accounts; flows verified on the isolated databases with the same code).
+
+## Phase 8A: admin shell, staff roles and two-factor authentication (2026-12-18, assistant-run, Node.js 24.24.0)
+
+| Check | Result |
+|---|---|
+| Lint, typecheck | clean |
+| `npm run test:all` (through `scripts/vitest.mjs`) | **555/555** (525 before + 30 new) |
+| New unit tests `tests/unit/admin.test.ts` | 13: the permission table against the approved §2 matrix (every permission × every staff role), members and unknown roles get nothing, 2FA required only for admin/super_admin, role-change rules (self, escalation, last super administrator), setup-key and code parsing, the test TOTP helper against RFC 6238 vectors, new rate-limit scopes |
+| New integration tests `tests/integration/admin.test.ts` (worthacent_test) | 15: `two_factors` validator and unique index; users validator accepts the five roles and nothing else; secret and recovery codes stored encrypted (neither the key nor any code appears in the record); wrong code does not enable; sign-in with 2FA creates no session until a code is entered; challenge is single-use; 5 codes per challenge; 10 failures lock for 15 minutes; recovery code works once; regenerated codes replace old ones; disabling removes the record; deletion cleanup; role CLI (first super administrator, last super administrator, last administrator, dry run, audit, sessions ended); dashboard counts from fixtures with the public verification rule, moderator/editor visibility; zeros for an empty catalog; no plugin-built indexes |
+| Production build | exit 0; `/admin`, `/admin/moderation`, `/admin/security`, `/login/two-factor` are partial-prerender shells with dynamic content in Suspense |
+| `npx playwright test --project dev --project prod` | **205/205** (regression; review server restarted with the new code, worthacent_dev, GET only) |
+| `npx playwright test --project accounts` | **20/20** on worthacent_e2e_test (12 Phase 7 + 8 new: guests get not-found on all admin pages with no-store/noindex; expired 2FA step; moderator dashboard and optional 2FA; editor dashboard; administrator forced to set up 2FA, wrong password and wrong code refused, setup, dashboard with the audited action; two-step sign-in with wrong and right codes; recovery code once; forged Origin creates no session) |
+| Accessibility | axe WCAG 2.2 AA: 0 violations on every new page state tested; targets ≥24 px in the admin main area |
+| Responsive | no horizontal overflow at 320, 390, 768, 1024, 1440 px on the moderator, editor and administrator dashboards |
+| Screenshots | `docs/screenshots/phase8/` (14 files, mobile 390 and desktop 1440). The setup key, setup link and recovery codes are masked in every screenshot (checked visually) |
+| Secrets in logs | isolated server log scanned: no otpauth URI, setup key, recovery code, password value, test email address, session token or challenge cookie |
+| Schema upgrade rehearsal (worthacent_test) | built the current schema, rolled it back to the worthacent_dev Phase 7 state with fixture records, then `initDatabase`: exactly the 3 differences `db:check` reports on worthacent_dev were applied (users validator updated, `two_factors` created with `user_unique`, `audit_logs.recent_activity` added); 0 collections with changed documents (SHA-256 snapshots); verify OK; a second run changed nothing. The first attempt ended with a network reset (ECONNRESET) from the database server before any result; the re-run passed |
+| worthacent_dev | read-only checks only: 19 stores, 33 categories, 1 settings record, 104 audit records, no user accounts, no `two_factors`; `db:check` lists the 3 pending differences (D-075) |
+| `npm audit` | 0 vulnerabilities |
+
+**Defects found by the new tests and fixed:** (1) the dashboard's "Open the moderation queue" link was 20 px tall (now 44 px); (2) after 2FA setup replaced the session, the re-rendered page saw the deleted session and showed not-found; `getViewer` now reads `cookies()` (D-076); (3) recovery codes vanished in that re-render; they are now shown with the setup key, before confirmation (D-076). The Phase 7 unit assertion `isRole("editor") === false` was updated because decision B adds that role.
+
+**Not run:** 2FA on worthacent_dev (its schema change awaits approval); real authenticator apps (the TOTP algorithm is checked against RFC 6238 vectors and accepted by the library); QR codes (none are shown).
+
+## Phase 8A: approval follow-ups and schema applied (2026-12-18, assistant-run, Node.js 24.24.0)
+
+| Check | Result |
+|---|---|
+| worthacent_dev before `db:init` | read-only snapshot (per-collection document hashes, indexes, validators): 20 collections; 104 audit records, 33 categories, 1 settings record, 19 stores, no users |
+| `npm.cmd run db:init` (worthacent_dev, owner-approved D-075) | applied exactly: `two_factors` created (validator, `user_unique`), users validator updated, `audit_logs.recent_activity` added. "Verification: schema matches code" |
+| `npm.cmd run db:check` | "Schema matches code" |
+| Snapshot comparison | all 20 existing collections hold identical documents; differences are only the new index and the new, empty `two_factors` collection |
+| Authenticator code replay (`tests/integration/admin.test.ts`, now 21 tests) | a code that signed in once is refused a second time ("That code was already used"), with no session created; two simultaneous sign-ins with the same code: exactly one succeeds; the claim is stored only as an HMAC key; a wrong code does not consume a claim (5-per-challenge and lockout counts unchanged); CLI 2FA reset (dry run, applied, audited, sessions ended) |
+| Recovery-code reuse | sequential reuse refused (existing test); two simultaneous uses of one recovery code: exactly one succeeds (new) |
+| All five roles on the server (`tests/integration/admin-guards.test.ts`, 7 tests, new) | real sessions for member, moderator (with and without 2FA), editor, administrator and super administrator (each with and without 2FA): `adminGuard` matches the permission table for every permission; `requireAdmin` gives not-found / Security redirect / allowed exactly as specified; forged or missing Origin refused; direct calls to the moderation Server Action refused for a member and for administrators without 2FA, allowed for an enrolled administrator; security actions follow the same rules |
+| Browser (accounts project) | 22/22 at that point, including replaying a captured moderation POST with an un-enrolled administrator session (refused, nothing changed) and replaying a used sign-in code (refused) |
+
+## Phase 8B: merchants, categories, coupons and deals (2026-12-18, assistant-run, Node.js 24.24.0)
+
+| Check | Result |
+|---|---|
+| Lint, typecheck | clean |
+| `npm run test:all` | **594/594** (38 files) |
+| New unit tests `tests/unit/admin-catalog.test.ts` | 9: form fields to import rows (checkbox and one-per-line lists), Eastern-time conversion including daylight saving and the non-existent spring-forward hour, version stamp parsing, SEO block limits, page clamping, audit diff (changed fields only, ids and dates as strings, coupon codes never written), cents to dollars, fixed icon list |
+| Updated unit test `tests/unit/admin.test.ts` | the admin navigation lists only pages that exist on disk; moderators see no catalog pages; editors and above see all sections |
+| New integration tests `tests/integration/admin-catalog.test.ts` (worthacent_test) | 17: members, moderators, guests and forged Origins cannot write (nothing stored); store create with server-computed domain, search keys and letter (posted `searchKeys`, `stats`, `domain` ignored), audited, cache tags refreshed; field errors (unsafe URL, duplicate slug, duplicate domain, SEO length); stale version refused with no change; slug changes leave a 301, chains flattened, a reverted slug does not loop; merge needs MERGE and the correct password, is refused on a shared live code (code not shown), then moves coupons, reviews and saved stores (a conflicting review stays with the duplicate), disables the duplicate, adds the alias, redirects, recomputes counters and audits once without codes or passwords; categories: two levels only, unknown icons refused, a category with children cannot get a parent, up/down renumbering, moderators refused; coupons: start unverified (posted verification ignored), code never in the audit log, duplicate code refused, past expiry refused for new dates but an expired coupon can still be edited; deals: percentage computed (posted value ignored), unapproved image host and sale above original refused, slug change redirects |
+| Production build | exit 0; the 12 new admin routes are partial-prerender shells; `ƒ Proxy (Middleware)` registered |
+| `npx playwright test --project dev --project prod` | **205/205** (worthacent_dev, GET/HEAD only) |
+| `npx playwright test --project accounts` | **27/27** on worthacent_e2e_test (12 Phase 7, 10 Phase 8A, 5 new: a moderator cannot open any catalog page; an editor creates a store, sees the invalid field focused with its message and values kept, renames it, and the old address answers **301** to the new one through the proxy; adds a category and reorders it with the keyboard; adds a coupon (expiry shown back in Eastern time, Not verified yet) and a duplicate code is refused on the field; adds a deal with a calculated 25%) |
+| Accessibility | axe WCAG 2.2 AA: 0 violations on every catalog page state tested; targets ≥24 px in the main area |
+| Responsive | no horizontal overflow at 320, 390, 768, 1024, 1440 px on every catalog page tested (wide tables scroll inside their own labelled region) |
+| Screenshots | `docs/screenshots/phase8/admin-*.png` (12 new files, mobile 390 and desktop 1440; TEST FIXTURE data only) |
+| worthacent_dev | not written. `db:check`: "Schema matches code" (8B needs no schema change); a new snapshot is identical to the post-`db:init` snapshot for every collection |
+| Secrets in logs | both server logs scanned: no auth secret, database URI, otpauth URI or test password |
+| `npm audit` | 0 vulnerabilities |
+
+**Defects found by the new tests and fixed:** (1) table links in the admin lists were 17 px tall (now at least 24 px); (2) at 320 px the screen-reader-only status of the category move buttons escaped the table's scroll box and widened the page (the table region is now the positioning context).
+
+**Test changes (not weakening):** the shared touch-target helper now measures a checkbox or radio by its wrapping `<label>`, which is the element that activates it (WCAG 2.5.8 measures the target, and these labels are 44 px tall). The 8A admin-navigation assertion now includes the four 8B sections. The catalog browser tests sign the editor in once per file, because sign-in is rate limited (10 per address, 30 per network address per 15 minutes) and the limits were not changed.
+
+**Notes:** the old store address redirects after at most one minute, because the proxy reloads its redirect table once a minute; the browser test waits for it. The build log shows `[public-api]` messages for `/api/nav/categories` during prerendering; that route code is unchanged by Phase 8, the route builds as dynamic and its tests pass.
+
+**Not run:** catalog writes on worthacent_dev (by design, nothing was written there); logo and product image uploads (milestone 8D).
+
+## Phase 8C: moderation, users and affiliate links (2026-12-19, assistant-run, Node.js 24.24.0)
+
+| Check | Result |
+|---|---|
+| Lint, typecheck | clean |
+| `npm run test:all` | **625/625** (40 files) |
+| New unit tests `tests/unit/admin-8c.test.ts` | 9: rejection reasons (preset sentence, details, Other needs text, stored length limits); correction diff lists only changed, added and removed fields; administrators manage only lower ranks and nobody manages a super administrator; no network hosts approved yet (O-9); tracking parameters parsed strictly; links and parameters joined and split without loss; destinations accepted only as https public hosts on the merchant domain or an approved network host; review reports limited per member per day |
+| New integration tests `tests/integration/admin-8c.test.ts` (worthacent_test) | 22: readiness of the new schema; guests, members and forged Origins refused on every 8C action with nothing written; staff roles follow the §2 matrix (direct Server Action calls); submissions listed and filtered, waiting oldest first; a corrected coupon is published with the corrected values and the originals stay in the audit log; corrections pass the public rules (store domain, valid code); a moderator cannot decide their own submission or decide one twice; rejection with a preset reason and details shown to the submitter; duplicate warnings and spam hints from real records; members report a published review once each, never their own; dismissing reports keeps the review, removal needs a reason, notifies and recomputes the rating; user search and filters; suspension ends sessions, refuses sign-in and treats the account as signed out; actions only on lower-ranked accounts, never oneself or a super administrator; role changes by the matrix with the password, ending sessions; staff roles refused for unconfirmed emails, and a super administrator demoted only by another; affiliate destination validation; a store-level link with tracking parameters (password needed) used by outbound clicks; one active link per scope, fallback to the merchant website when deactivated, only real clicks counted; offer-level links limited to offers of the same store and conflicting edits refused; store merge writes nothing when a step inside the transaction fails, and otherwise moves every related record exactly once with nothing duplicated or lost |
+| Updated tests | `tests/unit/admin.test.ts` and `tests/e2e/accounts/admin.spec.ts`: navigation now lists 11 sections (moderators: Dashboard, Moderation queue, Submissions, Reviews, Users, Security). `tests/integration/admin-guards.test.ts`: the 152-request role matrix test got a 120 s timeout (it took about 25 s alone and timed out at 30 s in the full suite); no assertion changed |
+| Production build | exit 0; 9 new admin routes are partial-prerender shells; **no `[public-api]` lines** (cause and fix in D-079) |
+| `npx playwright test --project dev --project prod` | **205/205** (worthacent_dev, GET/HEAD only) |
+| `npx playwright test --project accounts` | **34/34** on worthacent_e2e_test (27 earlier, 7 new in `staff.spec.ts`: the super administrator sets up 2FA and sees every 8C section; a member's submission and review reach the moderation pages; a moderator corrects a submission before approving and the history shows it; a member reports a published review and a super administrator removes it with a reason; affiliate link with a validated destination, password, a refused off-domain link, and deactivation falling back to the merchant; a moderator can view users but not manage them or open affiliate links; suspension signs the moderator out at once, sign-in is refused, reinstatement restores it) |
+| Accessibility | axe WCAG 2.2 AA: 0 violations on every 8C page state tested; targets ≥24 px |
+| Responsive | no horizontal overflow at 320, 390, 768, 1024, 1440 px on every 8C page tested |
+| Screenshots | `docs/screenshots/phase8/`: 12 new pairs (mobile 390, desktop 1440): submissions, submission detail, approved with corrections, review report, reported reviews, review detail, affiliate links (empty, new, detail), users, user profile, suspended user. TEST FIXTURE data only |
+| worthacent_dev | not written. A new snapshot is identical to the 8B snapshot for all 21 collections (counts and content hashes). `db:check` reports exactly the proposed 8C change as drift: `click_events` index `affiliate_clicks`, `users` validator, `review_reports` collection |
+| Secrets in logs | 7 secret values from the environment files checked against 924 log, result and doc files: none found |
+| `npm audit` | 0 vulnerabilities |
+
+**Defects found by the new tests and fixed:** (1) React 19 resets a form after its action returns, so after a failed rejection the radio buttons showed Approve while the form would send Reject; the decision and scope radios are now uncontrolled and re-keyed on the value the server returns. (2) The report form hint failed colour contrast on the grey panel (panel now white). (3) At 320 px the detail pages were 335 px wide, because the mobile grid had an implicit column sized by the widest control (now one explicit column, `min-w-0`). (4) "1 reviews" on the user profile (plural fixed).
+
+**Not run:** suspension and review reporting on worthacent_dev (they need the proposed schema change; until then suspension says it is not available yet and the Report button is hidden). Affiliate network hosts: the list is empty until O-9, so only merchant-domain links can be saved.
+
+## Phase 8C: schema applied to worthacent_dev (2026-12-19, assistant-run)
+
+Owner-approved. Read-only snapshot before; `npm run db:init` created the `click_events` index `affiliate_clicks`, updated the `users` validator and created `review_reports` with its two indexes ("Verification: schema matches code"); `db:check`: schema matches code. Snapshot after: 20 of 22 collections identical in count and content hash; the only differences are the new index (same documents) and the new empty collection. The 19 published stores, 33 categories, the settings document and the 104 audit entries are unchanged.
+
+## Phase 8D: media library, homepage settings, verification records, import and export (2026-12-19, assistant-run, Node.js 24.24.0)
+
+| Check | Result |
+|---|---|
+| Lint, typecheck | clean |
+| `npm run test:all` | **666/666** (43 files; 625 before 8D) |
+| New unit tests `tests/unit/admin-8d.test.ts` | 10: the file type is read from the first bytes, not the name; images are rotated upright from the orientation tag before the size check; small images are never enlarged and keep transparency; animated images are refused; every purpose has a size box (logos at most 200 KB, others at most 1 MB); sizes formatted and public and staff addresses built; uploaded file names cleaned; only approved hosts and published library paths are displayable; a store logo resolves to its published library image or nothing (initials); unpublished library deal images are skipped and the deal's own description wins over the image's alt text |
+| New integration tests `tests/integration/admin-8d-media.test.ts` (worthacent_test) | 14: the media collections exist; guests, members, moderators and forged Origins refused with nothing stored; type detected from the bytes; size, dimension and frame limits; alt text and rights confirmation required, rights notes for anything but own work; EXIF removed and WebP output within limits; files stored in GridFS and removed with the item; duplicates found by hash; search and filters; public route serves published items only (304 on ETag) and the staff route needs `content.manage`; store logo and deal image attachment shown only when published, placeholders otherwise; archive and delete refused while in use; delete race keeps a reference saved at the same moment; changing the rights needs a new confirmation |
+| New integration tests `tests/integration/admin-8d.test.ts` (worthacent_test) | 17: homepage settings refused for members, moderators and forged Origins; every value validated, unknown or unpublished pinned coupons refused; save audited, homepage cache refreshed, a stale form refused; hidden sections removed without adding any; banner links internal only and banner-kind images only; banner shown only when on, in its dates and published, and its image cannot be deleted while used; invalid stored settings fall back to the defaults. Verification records refused for guests, members and forged Origins; method, result, date (not future, within 365 days), note and confirmation validated; a recorded check updates the coupon's status, is audited, and a double submit is refused; a later failed merchant confirmation wins; the queue lists failed, reported (distinct unflagged votes only) and never-checked live coupons, never drafts; rules for administrators only, versioned and audited. Exports 404 for guests, members, moderators and unknown files; import columns; codes only for published coupons; no email addresses; audited; formula cells guarded. Import dry run writes nothing and reports per line; refused record types and wrong file types never reach the plan; commit for administrators only, with the password, the reviewed file and options, and unchanged counts; records audited with the administrator as actor |
+| Updated tests | navigation lists in `tests/unit/admin.test.ts`, `tests/e2e/accounts/admin.spec.ts` and `staff.spec.ts` (Verifications, Media, Homepage, Import and export) |
+| Production build | exit 0; new admin routes are partial-prerender shells; `/media/[publicId]/[file]` and `/admin/export/[file]` are dynamic; **no `[public-api]` lines**; no warnings |
+| `npx playwright test --project dev --project prod` | **205/205** (worthacent_dev, GET/HEAD only) |
+| `npx playwright test --project accounts` | **38/38** on worthacent_e2e_test (34 earlier, 4 new in `content.spec.ts`: an editor uploads a banner (generated TEST FIXTURE image), sees the preview and publishes it; turns on the homepage banner (an external link is refused) and the homepage shows it from `/media/{id}/full.webp` as WebP; records a verification from the queue and sees it in the history, without access to the rules; runs an import dry run with errors, then a clean one, cannot commit, and downloads a stores export) |
+| Accessibility | axe WCAG 2.2 AA: 0 violations on every 8D page state tested; targets ≥24 px |
+| Responsive | no horizontal overflow at 320, 390, 768, 1024, 1440 px on every 8D page tested |
+| Screenshots | `docs/screenshots/phase8/`: 6 new pairs (mobile 390, desktop 1440): media detail, media list, homepage settings, verifications, verification recorded, import dry run. TEST FIXTURE data only |
+| worthacent_dev | not written by 8D. A new snapshot is identical to the post-8C snapshot for all 22 collections (counts, content hashes, indexes). `db:check` reports exactly the proposed 8D change as drift: `media`, `media_files.files`, `media_files.chunks` missing |
+| Secrets in logs | 7 secret values from the environment files checked against 472 source, test, script and doc files: none found |
+| `npm audit` | 0 vulnerabilities |
+
+**Defects found by the new tests and fixed:** (1) Atlas refuses `$in` in a `listCollections` filter ("can't get regex from filter doc"); the media readiness check now lists the names and compares them in code. (2) The first verification-rules save in the test hit a real version conflict, because `db:init` seeds the rules document; the test now posts the loaded version (the action was right). (3) Moderators now see Verifications in the admin navigation; the end-to-end expectation was updated. (4) On desktop the five offer-group selects in homepage settings were too narrow to read; they now use two columns. (5) The verification page showed the raw coupon status; it now shows the label.
+
+**Not run:** the media library, store-logo and deal-image pickers and the homepage banner on worthacent_dev (they need the proposed schema change; until then the media pages say the library is not available yet and the site keeps its placeholders). Import commit and rules editing in the browser (administrator-only and 2FA-protected; covered by the integration tests, not the end-to-end suite, to keep sign-ins within the rate limit). No third-party images were uploaded anywhere.
+
+## Phase 8D: schema applied to worthacent_dev (2026-12-19, assistant-run)
+
+Owner-approved. Read-only snapshot before; `npm run db:init` created `media`, `media_files.files` and `media_files.chunks` with their validators and indexes; `db:check`: schema matches code. Snapshot after: 22 of 25 collections identical in count and content hash; the only differences are the three new empty collections. The 19 published stores, 33 categories, the settings document and the 104 audit entries are unchanged. No media was uploaded to worthacent_dev.
+
+Approval follow-ups, verified on worthacent_test and worthacent_e2e_test (authentication and rate limits unchanged):
+
+- **Import approval checks the file, not the counts.** The commit must match the SHA-256 hash of the exact file bytes that were reviewed and a SHA-256 fingerprint of the reviewed plan (the update option, every planned action and change, and the version of each existing record). The integration test `commit compares the exact file bytes and a fingerprint of the plan, not only the counts` confirms a file with one character changed is refused, and a store edited in the database after the dry run is refused although the counts are identical, with nothing written; a fresh review then commits. A changed option alone is not tested separately; it is part of the fingerprint.
+- **Import commit in the browser:** dry run, then a wrong password (refused, the reviewed report stays on screen), then a commit with the password. The imported store is a draft and its public page shows the not-found page.
+- **Verification rules editing in the browser:** an invalid value is refused, then a valid change is saved and audited and the original value is restored.
+- **Images:** upload, WebP optimization, publication, staff-only access before publication, `content.manage` permission, refusal to delete while in use and public display are covered by the 8D tests above, and in 8E for article, author and sharing images.
+
+## Phase 8E: content, authors, research, SEO, redirects, audit log and settings (2026-12-19, assistant-run, Node.js 24.24.0)
+
+| Check | Result |
+|---|---|
+| Lint, typecheck | clean |
+| `npm run test:all` | **697/697** (45 files; 666 before 8E). The first run was 695/696; the homepage component test expected no `/blog/` links and was updated for the now-available guides band. A Markdown link-parsing defect was then fixed and a test added |
+| New unit tests `tests/unit/content-8e.test.ts` | 17: Markdown output escapes HTML and script; only safe link targets (internal paths, https); balanced parentheses in link targets; heading levels; article and author form parsing (publish needs at least 300 characters of text, at least one author, at most five, source lines "label \| https URL"); author consent rules; redirect source and target rules (private prefixes refused, listings refused); audit filters; SEO page keys; navigation permissions |
+| New integration tests `tests/integration/admin-8e.test.ts` (worthacent_test) | 13: collections and validators (the database refuses a published author without consent and a published article without authors, excerpt or date); permissions for every action; consent recorded and audited; publish rules, public visibility and homepage guides; unpublishing refused while it would break a published page; slug change creates a redirect; only drafts can be deleted, with the password; featured image attachment and media usage; SEO save with version check and internal canonical paths; redirects (loops, chains and live pages refused, repoint, deactivate, three audit entries); the audit viewer shows only the viewer's own entries for moderators and editors; the CSV export bytes start with a BOM and contain account ids only |
+| Updated tests | `admin-8d.test.ts` (rules save now returns to Settings; a wrong-password commit keeps the reviewed report); navigation lists in `admin.test.ts`, `admin.spec.ts`, `staff.spec.ts`, `navigation-and-design.test.ts`, `store-page.test.ts`; `home.test.tsx`; `production.spec.ts` content-pages test (below) |
+| Production build | exit 0; new admin routes are partial-prerender shells; `/admin/audit-logs/export` is dynamic; **no `[public-api]` lines**; no warnings |
+| `npx playwright test --project dev --project prod` | **205/205** (worthacent_dev, GET/HEAD only). The content-pages test now checks that `/blog/`, `/research/` and article and author addresses show the not-found page with noindex and no article while none is published |
+| `npx playwright test --project accounts` | **42/42** on worthacent_e2e_test (38 earlier, 4 new in `staff.spec.ts`: import commit; verification rules in Settings; author with recorded consent, research article, preview and public article, research, blog, author pages and homepage guides; SEO settings applied to a page, a redirect behind the password answering 301, and the audit log with CSV). One earlier run failed once: the login page took 10.4 s on the dev server against a 10 s limit. Reseeded and rerun with no limits changed: 42/42 |
+| Accessibility | axe WCAG 2.2 AA: 0 violations on every 8E page state tested; targets at least 24 px |
+| Responsive | no horizontal overflow at 320, 390, 768, 1024, 1440 px on every 8E page tested |
+| Screenshots | `docs/screenshots/phase8/`: 14 new pairs (mobile 390, desktop 1440): import committed, settings, author new, author edit, article edit, articles, public article, public research, public author, SEO list, SEO page, redirect, audit log. TEST FIXTURE data only, on worthacent_e2e_test. Earlier-phase screenshots rewritten by the test runs were restored |
+| worthacent_dev | not written by 8E. A new snapshot is identical to the post-8D snapshot for all 25 collections. `db:check` reports exactly the proposed 8E change as drift: `articles`, `authors`, `seo_metadata` missing |
+| Secrets in logs | 7 secret values checked against 515 files: none found |
+| `npm audit` | 0 vulnerabilities |
+
+**Defects found and fixed:** (1) a wrong password at import commit showed no error and dropped the reviewed report; the report is now kept with the password error. (2) Markdown links whose target contained parentheses left a stray ")". (3) Small targets on the public article (list links, sources, author link) and on "Manage redirects"; now at least 24 px. (4) Two fields shared an accessible name with their section ("Sources"); the field is now "Source links", and the sharing-image picker has its own legend. (5) Homepage component test and production content-pages test updated for the now-available content routes.
+
+**Known limitation:** in dev and production, a not-found content page streams with HTTP 200 (not 404) and noindex. This is the same issue as D-064, which is already a mandatory Phase 10 launch fix; that item now also covers the content addresses.
+
+**Not run:** content, authors, SEO and redirect management on worthacent_dev (they need the proposed 8E schema change; until then the pages say the feature is not available yet, and `/blog/` and `/research/` show the not-found page). No real articles or authors exist: none were written or invented. Authors need real people with recorded consent (D-047).
+
+## Phase 8: closing (2026-12-20, assistant-run, Node.js 24.24.0)
+
+Owner-approved: the 8E implementation and its schema change.
+
+**8E schema applied to worthacent_dev.** Read-only snapshot before (identical to the post-8D snapshot, 25 collections); `npm run db:init` created `articles` (indexes `slug_unique`, `published_recent`, `kind_published_recent`, `author_published_recent`, `featured_media`), `authors` (`slug_unique`, `status_name`) and `seo_metadata`, each with its validator; `db:check`: schema matches code. Snapshot after: 25 of 28 collections identical in count, content hash and indexes; the three new collections are empty. The 19 published stores, 33 categories, the settings document and the 104 audit entries are unchanged. A further snapshot after every test run below is identical to the post-init snapshot (28 of 28).
+
+**New and admin content pages on worthacent_dev (guest, GET only):** `/blog/`, `/research/`, `/blog/{unknown}/`, `/author/{unknown}/` and every 8E admin page show the not-found page with `noindex`; `/admin/audit-logs/export/` answers 404. No article or author exists on worthacent_dev, so the content pages stay not found (HTTP 200 while streaming, D-064). The signed-in flows were tested on worthacent_e2e_test (below).
+
+| Check | Result |
+|---|---|
+| New regression test (`admin-8d.test.ts`) | "commit is refused when an option is changed after the dry run, in either direction, and nothing is written": reviewed with updates allowed and committed with updates off, reviewed with updates off and committed with updates on, and the same file committed as a different record type are all refused; the store and the `import.commit` audit count are unchanged. 19/19 in the file |
+| Lint, typecheck | clean |
+| `npm run test:all` | **698/698** (45 files). An earlier run was interrupted when the computer went to sleep (two two-factor tests reported durations of hours); it was stopped and rerun from the start |
+| Production build | exit 0; no warnings, errors or `[public-api]` lines |
+| `npx playwright test --project dev --project prod` | **205/205** (worthacent_dev with the 8E collections, GET/HEAD only) |
+| `npx playwright test --project accounts` | **42/42** on worthacent_e2e_test (reseeded) |
+| `npm audit` | 0 vulnerabilities |
+| Secrets in logs | 7 secret values checked against 997 files (source, tests, scripts, docs, test results and the session's logs): none found |
+| `MASTER_PROMPT.md`, `AGENTS.md` | unchanged |
+
+Earlier-phase screenshots rewritten by the test runs were restored; only `docs/screenshots/phase8/` changed.

@@ -95,6 +95,8 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       { key: { storeId: 1, createdAt: -1 }, name: "store_clicks" },
       { key: { couponId: 1, createdAt: -1 }, name: "coupon_clicks", partialFilterExpression: { couponId: { $type: "objectId" } } },
       { key: { dealId: 1, createdAt: -1 }, name: "deal_clicks", partialFilterExpression: { dealId: { $type: "objectId" } } },
+      // Phase 8C (D-079): real click counts per affiliate link on /admin/affiliate-links/.
+      { key: { affiliateLinkId: 1, createdAt: -1 }, name: "affiliate_clicks", partialFilterExpression: { affiliateLinkId: { $type: "objectId" } } },
     ],
     affiliate_links: [
       { key: { storeId: 1, active: 1 }, name: "store_links" },
@@ -112,6 +114,8 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
     audit_logs: [
       { key: { entity: 1, entityId: 1, createdAt: -1 }, name: "entity_history" },
       { key: { actorId: 1, createdAt: -1 }, name: "actor_history" },
+      // Phase 8 (D-074): the dashboard's recent staff activity, newest first.
+      { key: { createdAt: -1 }, name: "recent_activity" },
     ],
     redirects: [{ key: { fromPath: 1 }, name: "fromPath_unique", unique: true }],
     // ── Phase 7 (D-071) ──
@@ -131,6 +135,37 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       // Expired reset tokens are deleted automatically.
       { key: { expiresAt: 1 }, name: "expiry_ttl", expireAfterSeconds: 0 },
     ],
+    // ── Phase 8 (D-074) ──
+    two_factors: [{ key: { userId: 1 }, name: "user_unique", unique: true }],
+    // ── Phase 8C (D-079) ──
+    review_reports: [
+      // One report per member per review.
+      { key: { reviewId: 1, reporterId: 1 }, name: "review_reporter_unique", unique: true },
+      { key: { status: 1, createdAt: -1 }, name: "open_reports" },
+    ],
+    // ── Phase 8D (D-080) ──
+    media: [
+      { key: { publicId: 1 }, name: "public_id_unique", unique: true },
+      { key: { contentHash: 1 }, name: "content_hash" },
+      { key: { status: 1, createdAt: -1 }, name: "status_recent" },
+      { key: { kind: 1, status: 1, createdAt: -1 }, name: "kind_status_recent" },
+    ],
+    // Phase 8E (D-081).
+    articles: [
+      { key: { slug: 1 }, name: "slug_unique", unique: true },
+      { key: { status: 1, publishedAt: -1 }, name: "published_recent" },
+      { key: { kind: 1, status: 1, publishedAt: -1 }, name: "kind_published_recent" },
+      { key: { authorIds: 1, status: 1, publishedAt: -1 }, name: "author_published_recent" },
+      { key: { featuredMediaId: 1 }, name: "featured_media", partialFilterExpression: { featuredMediaId: { $exists: true } } },
+    ],
+    authors: [
+      { key: { slug: 1 }, name: "slug_unique", unique: true },
+      { key: { status: 1, name: 1 }, name: "status_name" },
+    ],
+    seo_metadata: [],
+    // GridFS indexes, with the names and keys the MongoDB driver itself uses, so it never adds its own.
+    "media_files.files": [{ key: { filename: 1, uploadDate: 1 }, name: "filename_1_uploadDate_1" }],
+    "media_files.chunks": [{ key: { files_id: 1, n: 1 }, name: "files_id_1_n_1", unique: true }],
     saved_items: [
       { key: { userId: 1, kind: 1, targetId: 1 }, name: "user_item_unique", unique: true },
       { key: { userId: 1, createdAt: -1 }, name: "user_saved" },

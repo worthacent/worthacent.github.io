@@ -45,7 +45,7 @@ describe("navigation config (D-032)", () => {
     expect(footerGroups().find((g) => g.title === "Savings")!.links.map((l) => l.id)).toEqual(["deals", "holidays", "studentDiscounts", "militaryDiscounts", "submitCoupon"]);
   });
 
-  it("only pages built in Phases 1–7 are marked available (blog, research and legal pages stay hidden)", () => {
+  it("only pages built in Phases 1–8 are marked available (legal pages stay hidden; content pages 404 until a genuine article exists)", () => {
     expect(Object.entries(ROUTES).filter(([, r]) => r.available).map(([id]) => id)).toEqual([
       "home",
       "stores",
@@ -57,6 +57,10 @@ describe("navigation config (D-032)", () => {
       "deals",
       "deal",
       "storeReviews",
+      "blog",
+      "blogPost",
+      "research",
+      "author",
       "holidays",
       "holiday",
       "studentDiscounts",

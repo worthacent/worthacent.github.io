@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import { getViewerFromHeaders } from "@/lib/auth/viewer";
-import { hasRole } from "@/lib/auth/roles";
+import { isStaff } from "@/lib/auth/roles";
 import { safeErrorMessage } from "@/lib/errors";
 import { SIGNED_IN_HINT_COOKIE } from "@/features/accounts/hint-cookie";
 
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
       return Response.json({ user: null }, { headers });
     }
     return Response.json(
-      { user: { displayName: viewer.name, staff: hasRole(viewer.role, "moderator"), emailVerified: viewer.emailVerified } },
+      { user: { displayName: viewer.name, staff: isStaff(viewer.role), emailVerified: viewer.emailVerified } },
       { headers: PRIVATE },
     );
   } catch (err) {

@@ -12,9 +12,11 @@ import { breadcrumbJsonLd, directoryMetadata } from "@/features/directory/seo";
 import { safeErrorMessage } from "@/lib/errors";
 import { HolidayDirectory } from "@/components/deals/holidays";
 import { DirectoryLoading } from "@/components/directory/directory-loading";
+import { applyPageSeo, getPageSeo } from "@/features/seo/overrides";
+import { HOLIDAYS_DESCRIPTION, HOLIDAYS_TITLE } from "@/features/seo/generated";
 
-const TITLE = "Holiday Shopping Calendar: US Holidays, Sales Events & Seasons";
-const DESCRIPTION = "US holidays, shopping events and seasons in date order, calculated from each holiday's official rule, with the coupons and deals our team linked to each one.";
+const TITLE = HOLIDAYS_TITLE;
+const DESCRIPTION = HOLIDAYS_DESCRIPTION;
 
 const directory = cache(async function directory(): Promise<HolidayDirectoryData> {
   await connection();
@@ -26,8 +28,9 @@ const directory = cache(async function directory(): Promise<HolidayDirectoryData
   }
 });
 
-export function generateMetadata(): Metadata {
-  return directoryMetadata({ title: TITLE, description: DESCRIPTION, canonicalPath: "/holidays/", indexable: SITE.indexable, siteUrl: SITE.url, defaultOpenGraph });
+export async function generateMetadata(): Promise<Metadata> {
+  const meta = directoryMetadata({ title: TITLE, description: DESCRIPTION, canonicalPath: "/holidays/", indexable: SITE.indexable, siteUrl: SITE.url, defaultOpenGraph });
+  return applyPageSeo(meta, await getPageSeo("holidays"));
 }
 
 /** /holidays/ (MASTER_PROMPT §9, Phase 6). */

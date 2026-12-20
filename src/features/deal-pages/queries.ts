@@ -1,7 +1,8 @@
 import "server-only";
 import type { Db, Document, Filter, ObjectId } from "mongodb";
 import { col } from "@/lib/db/collections";
-import { isApprovedImageUrl } from "@/config/images";
+import { isDisplayableImageSrc } from "@/config/images";
+import { withLibraryDealImages, withLibraryLogos } from "@/features/media/public";
 import type { CategoryDoc } from "@/features/categories/model";
 import { findPublishedCategoriesForStore, relatedCategoryIds } from "@/features/categories/repository";
 import { activeCouponFilter } from "@/features/coupons/repository";
@@ -198,11 +199,12 @@ export async function loadDealPage(db: Db, slug: string, now = new Date()): Prom
   if (!isValidSlug(slug)) return null;
   const row = await col(db, "deals").findOne<DetailRow>({ slug, status: "published" }, { projection: DETAIL_PROJECTION });
   if (!row || (row.startsAt && row.startsAt > now)) return null;
-  const store = await col(db, "stores").findOne<StoreCardRow & { publicId: string; categoryIds: ObjectId[] }>(
+  const rawStore = await col(db, "stores").findOne<StoreCardRow & { publicId: string; categoryIds: ObjectId[] }>(
     { _id: row.storeId, status: "published" },
     { projection: { ...STORE_CARD_PROJECTION, publicId: 1, categoryIds: 1 } },
   );
-  if (!store) return null;
+  if (!rawStore) return null;
+  const [[store], [resolvedRow]] = await Promise.all([withLibraryLogos(db, [rawStore]), withLibraryDealImages(db, [row])]);
   const ctx = await context(db, now);
   const [card] = await loadDealCards(ctx, [row]);
   const expired = Boolean(row.expiresAt && row.expiresAt <= now);
@@ -251,7 +253,7 @@ export async function loadDealPage(db: Db, slug: string, now = new Date()): Prom
       publicId: row.publicId,
       ...(row.description?.trim() ? { description: row.description.trim() } : {}),
       ...(row.reasons?.trim() ? { reasons: row.reasons.trim() } : {}),
-      images: row.images.filter((i) => i.url && isApprovedImageUrl(i.url)).map((i) => ({ src: i.url!, alt: i.alt })),
+      images: resolvedRow.images.filter((i) => isDisplayableImageSrc(i.url)).map((i) => ({ src: i.url!, alt: i.alt })),
       ...(row.startsAt ? { startsAt: row.startsAt.toISOString() } : {}),
       ...(original !== undefined && sale !== undefined && original > sale ? { amountOffMinor: original - sale } : {}),
       state: expired ? "expired" : "active",
@@ -261,7 +263,7 @@ export async function loadDealPage(db: Db, slug: string, now = new Date()): Prom
       slug: store.slug,
       publicId: store.publicId,
       ...(store.domain ? { domain: store.domain } : {}),
-      ...(store.logoUrl && isApprovedImageUrl(store.logoUrl) ? { logoUrl: store.logoUrl } : {}),
+      ...(isDisplayableImageSrc(store.logoUrl) ? { logoUrl: store.logoUrl } : {}),
     },
     coupon:
       c && !expired

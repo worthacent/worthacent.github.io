@@ -157,6 +157,8 @@ describe("route availability after Phase 6", () => {
     expect(ROUTES.stores.available && ROUTES.storesLetter.available && ROUTES.category.available && ROUTES.subcategory.available && ROUTES.search.available).toBe(true);
     expect(ROUTES.deals.available && ROUTES.deal.available && ROUTES.holidays.available && ROUTES.holiday.available).toBe(true);
     expect(ROUTES.account.available && ROUTES.storeReviews.available).toBe(true);
-    expect(ROUTES.blog.available || ROUTES.privacy.available).toBe(false);
+    // Phase 8E (D-081): content routes exist and answer 404 until a genuine article is published.
+    expect(ROUTES.blog.available && ROUTES.blogPost.available && ROUTES.research.available && ROUTES.author.available).toBe(true);
+    expect(ROUTES.privacy.available).toBe(false);
   });
 });

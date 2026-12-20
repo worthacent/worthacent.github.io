@@ -42,10 +42,10 @@ export function FormMessage({ state, messageRef, successTitle }: { state: FormSt
   );
 }
 
-export function SubmitButton({ children, variant = "primary", className, pendingLabel }: { children: ReactNode; variant?: ButtonVariant; className?: string; pendingLabel?: string }) {
+export function SubmitButton({ children, variant = "primary", className, pendingLabel, name, value }: { children: ReactNode; variant?: ButtonVariant; className?: string; pendingLabel?: string; name?: string; value?: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant={variant} size="lg" loading={pending} className={cn("w-full sm:w-auto", className)}>
+    <Button type="submit" variant={variant} size="lg" loading={pending} className={cn("w-full sm:w-auto", className)} name={name} value={value}>
       {pending && pendingLabel ? pendingLabel : children}
     </Button>
   );

@@ -108,14 +108,22 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrors(parsed.error), values };
   const { h, error } = await guard("sign-in", { email: parsed.data.email });
   if (error) return { ...error, values };
+  let needsSecondFactor = false;
   try {
     const auth = await getAuth();
-    await auth.api.signInEmail({
+    const result: unknown = await auth.api.signInEmail({
       body: { email: parsed.data.email, password: parsed.data.password, rememberMe: parsed.data.remember },
       headers: h,
     });
+    // Accounts with two-factor authentication (D-074): the password was right,
+    // but no session exists yet; Better Auth set a short-lived challenge cookie.
+    needsSecondFactor = typeof result === "object" && result !== null && (result as { twoFactorRedirect?: unknown }).twoFactorRedirect === true;
   } catch (err) {
     const code = authErrorCode(err);
+    if (code === "ACCOUNT_SUSPENDED") {
+      // Only reachable with the correct password (the session hook runs after it is checked).
+      return { status: "error", message: "This account is suspended, so it cannot sign in.", values };
+    }
     if (code === "EMAIL_NOT_VERIFIED") {
       // Only reachable with the correct password. A fresh link was sent (sendOnSignIn).
       return { status: "error", message: "Please confirm your email address first. We sent you a new confirmation link.", values };
@@ -126,6 +134,7 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
     logFailure("sign-in", err);
     return { ...FAILED, values };
   }
+  if (needsSecondFactor) redirect(`/login/two-factor/?next=${encodeURIComponent(next)}`);
   await setSignedInHint();
   redirect(next);
 }

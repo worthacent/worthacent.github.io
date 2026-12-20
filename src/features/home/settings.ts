@@ -1,5 +1,6 @@
 import "server-only";
 import type { Db } from "mongodb";
+import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { col } from "@/lib/db/collections";
 import { PUBLIC_ID_PATTERN } from "@/lib/ids";
@@ -11,6 +12,58 @@ import { PUBLIC_ID_PATTERN } from "@/lib/ids";
  * approved defaults, so a bad edit can never break the homepage.
  */
 export const HOMEPAGE_SETTINGS_KEY = "homepage";
+
+/**
+ * Homepage sections the admin may hide (Phase 8D, D-080). Hiding only removes
+ * a section that would otherwise show; it never makes an empty section appear.
+ */
+export const HOME_SECTION_KEYS = [
+  "chips",
+  "activity",
+  "stats",
+  "popularStores",
+  "bestCoupons",
+  "categories",
+  "hottestPicks",
+  "latestDeals",
+  "reviews",
+  "howWeVerify",
+  "guides",
+  "azDirectory",
+] as const;
+export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
+export const HOME_SECTION_LABELS: Record<HomeSectionKey, string> = {
+  chips: "Popular store links in the hero",
+  activity: "Recent activity panel",
+  stats: "Statistics band",
+  popularStores: "Popular verified stores",
+  bestCoupons: "Today's best coupons",
+  categories: "Stores by category",
+  hottestPicks: "Today's hottest picks",
+  latestDeals: "Latest deals (with its sidebar)",
+  reviews: "Reviews",
+  howWeVerify: "How we verify",
+  guides: "Shopping guides",
+  azDirectory: "Browse stores A–Z",
+};
+
+export const BANNER_ALT_MAX = 200;
+/** An internal path only: no other site, no scheme, no query string. */
+export const BANNER_HREF_PATTERN = /^\/(?:[a-z0-9-]+\/)*$/;
+
+/** Optional promotional banner: a published media-library image (kind "banner"). */
+export const homepageBannerSchema = z
+  .object({
+    mediaId: z.instanceof(ObjectId),
+    alt: z.string().trim().min(1).max(BANNER_ALT_MAX),
+    href: z.string().max(200).regex(BANNER_HREF_PATTERN).optional(),
+    active: z.boolean(),
+    startsAt: z.date().optional(),
+    endsAt: z.date().optional(),
+  })
+  .strict()
+  .refine((b) => !b.startsAt || !b.endsAt || b.startsAt < b.endsAt, "the banner must start before it ends");
+export type HomepageBanner = z.infer<typeof homepageBannerSchema>;
 
 export const RANKING_GROUPS = ["percent", "fixed", "free_shipping", "bogo", "other"] as const;
 export type RankingGroup = (typeof RANKING_GROUPS)[number];
@@ -66,6 +119,13 @@ export const homepageSettingsSchema = z
         weights: z.object({ value: weight, recency: weight, restrictions: weight, featured: weight }).strict(),
       })
       .strict(),
+    /** Added in Phase 8D; optional so documents saved before it stay valid. */
+    hiddenSections: z
+      .array(z.enum(HOME_SECTION_KEYS))
+      .max(HOME_SECTION_KEYS.length)
+      .refine((h) => new Set(h).size === h.length, "each section once")
+      .optional(),
+    banner: homepageBannerSchema.optional(),
   })
   .strict();
 
@@ -104,9 +164,37 @@ export const DEFAULT_HOMEPAGE_SETTINGS: HomepageSettings = {
 };
 
 export async function getHomepageSettings(db: Db): Promise<HomepageSettings> {
+  return (await getHomepageSettingsDoc(db)).settings;
+}
+
+/** The settings and the version they were saved at (for the admin's version check). */
+export async function getHomepageSettingsDoc(db: Db): Promise<{ settings: HomepageSettings; updatedAt: Date | null; valid: boolean }> {
   const doc = await col(db, "settings").findOne({ _id: HOMEPAGE_SETTINGS_KEY });
   const parsed = homepageSettingsSchema.safeParse(doc?.value);
-  return parsed.success ? parsed.data : structuredClone(DEFAULT_HOMEPAGE_SETTINGS);
+  return {
+    settings: parsed.success ? parsed.data : structuredClone(DEFAULT_HOMEPAGE_SETTINGS),
+    updatedAt: doc?.updatedAt ?? null,
+    valid: !doc || parsed.success,
+  };
+}
+
+/**
+ * Admin save (Phase 8D): only if the document is still at the version the
+ * form loaded (`expected` null = no document yet). Returns false on a conflict.
+ */
+export async function saveHomepageSettingsIfUnchanged(db: Db, settings: HomepageSettings, expected: Date | null, now = new Date()): Promise<boolean> {
+  const value = homepageSettingsSchema.parse(settings);
+  if (expected) {
+    const r = await col(db, "settings").updateOne({ _id: HOMEPAGE_SETTINGS_KEY, updatedAt: expected }, { $set: { value, updatedAt: now } });
+    return r.matchedCount === 1;
+  }
+  try {
+    await col(db, "settings").insertOne({ _id: HOMEPAGE_SETTINGS_KEY, value, createdAt: now, updatedAt: now });
+    return true;
+  } catch (err) {
+    if ((err as { code?: number }).code === 11000) return false;
+    throw err;
+  }
 }
 
 /** Validates and saves. Callers confirm the target database and write an audit log. */

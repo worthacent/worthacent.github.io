@@ -181,14 +181,16 @@ describe("homepage composition", () => {
     expect(screen.getByRole("heading", { name: "Verification is not a guarantee" })).toBeTruthy();
   });
 
-  it("in production, sections link only to built pages (stores, A–Z, categories, deals), with no coupon action buttons (no dead links)", () => {
+  it("in production, sections link only to built pages (stores, A–Z, categories, deals, articles), with no coupon action buttons (no dead links)", () => {
     // Production passes azDirectoryAvailable = isRouteShown("storesLetter"), true from Phase 5.
     const view = selectHomeView(homeFixtures(now), { now, howWeVerifyApproved: false, azDirectoryAvailable: true });
     const { container } = render(<HomeSections view={view} nav={{}} />);
     const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     expect(hrefs.length).toBeGreaterThan(0);
-    // Store pages (Phase 4), the directories and category pages (Phase 5) and deal pages (Phase 6) exist; guides and reveal URLs stay unlinked.
-    for (const href of hrefs) expect(href).toMatch(/^\/(?:store\/[a-z0-9-]+\/(?:reviews\/)?|stores\/(?:[a-z]\/|0-9\/)?|category\/[a-z0-9-]+\/|deals\/|deal\/[a-z0-9-]+\/)$/);
+    // Store pages (Phase 4), the directories and category pages (Phase 5), deal pages (Phase 6) and article pages
+    // (Phase 8E; guides come only from published articles) exist; reveal URLs stay unlinked.
+    for (const href of hrefs) expect(href).toMatch(/^\/(?:store\/[a-z0-9-]+\/(?:reviews\/)?|stores\/(?:[a-z]\/|0-9\/)?|category\/[a-z0-9-]+\/|deals\/|deal\/[a-z0-9-]+\/|blog\/(?:[a-z0-9-]+\/)?)$/);
+    expect(hrefs).toContain("/blog/");
     expect(hrefs).toContain("/deals/");
     expect(hrefs).toContain("/deal/sample-deal-1/");
     expect(hrefs).toContain("/stores/a/");

@@ -3,15 +3,18 @@ import { betterAuth } from "better-auth/minimal";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
 import { APIError } from "better-auth/api";
+import { twoFactor } from "better-auth/plugins/two-factor";
+import { ObjectId } from "mongodb";
 import { getDb, getMongoClient } from "@/lib/db/client";
 import { getAuthEnv } from "@/lib/env";
 import { sendEmail } from "@/lib/email/transport";
 import { existingAccountEmail, passwordChangedEmail, resetPasswordEmail, tokenLink, verificationEmail } from "@/lib/email/templates";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/features/accounts/schemas";
-import { hasRole } from "./roles";
+import { isStaff } from "./roles";
 import { summarizeUserAgent } from "./user-agent";
 import { redactForLog } from "./log";
 import { withoutIndexBuilds } from "./no-index-db";
+import { totpReplayGuard } from "./totp-replay";
 
 /**
  * Better Auth 1.7.30 configuration (D-071). Approved by the owner on 2026-12-16.
@@ -32,7 +35,15 @@ import { withoutIndexBuilds } from "./no-index-db";
  */
 
 export const SESSION_COOKIE_PREFIX = "wac";
+export const TWO_FACTOR_COLLECTION = "two_factors";
 export const SESSION_MAX_AGE_SECONDS = 7 * 86_400;
+
+async function isSuspended(userId: unknown): Promise<boolean> {
+  const id = String(userId ?? "");
+  if (!ObjectId.isValid(id) || id.length !== 24) return false;
+  const user = await (await getDb()).collection("users").findOne({ _id: new ObjectId(id) }, { projection: { status: 1 } });
+  return user?.status === "suspended";
+}
 
 async function createAuth() {
   const env = getAuthEnv();
@@ -61,6 +72,9 @@ async function createAuth() {
       additionalFields: {
         // input: false means sign-up and profile updates can never set it.
         role: { type: "string", required: false, defaultValue: "user", input: false },
+        // Phase 8C (D-079): "suspended" is set only by staff (/admin/users/). No default,
+        // so accounts that were never suspended carry no status field at all.
+        status: { type: "string", required: false, input: false },
       },
       changeEmail: { enabled: false },
       deleteUser: {
@@ -68,7 +82,7 @@ async function createAuth() {
         beforeDelete: async (user) => {
           // Staff accounts are demoted with the role CLI before they can be deleted,
           // so the site can never lose its last administrator by accident.
-          if (hasRole((user as { role?: unknown }).role, "moderator")) {
+          if (isStaff((user as { role?: unknown }).role)) {
             throw new APIError("FORBIDDEN", { message: "STAFF_ACCOUNT" });
           }
         },
@@ -139,17 +153,21 @@ async function createAuth() {
         },
         update: {
           before: async (data) => {
-            const { role: _ignored, ...rest } = data as Record<string, unknown>;
-            void _ignored;
+            // Role and suspension are changed only by our own staff code, never through the auth API.
+            const { role: _ignored, status: _status, suspendedAt: _at, suspendedBy: _by, suspensionReason: _why, ...rest } = data as Record<string, unknown>;
+            void [_ignored, _status, _at, _by, _why];
             return { data: rest };
           },
         },
       },
       session: {
         create: {
-          before: async (session) => ({
-            data: { ...session, ipAddress: "", userAgent: summarizeUserAgent(session.userAgent) },
-          }),
+          before: async (session) => {
+            // A suspended account cannot start a session (D-079). Suspension also deletes
+            // existing sessions, and getViewer ignores a suspended account.
+            if (await isSuspended(session.userId)) throw new APIError("FORBIDDEN", { message: "ACCOUNT_SUSPENDED", code: "ACCOUNT_SUSPENDED" });
+            return { data: { ...session, ipAddress: "", userAgent: summarizeUserAgent(session.userAgent) } };
+          },
         },
         update: {
           before: async (session) => {
@@ -161,8 +179,25 @@ async function createAuth() {
         },
       },
     },
-    // nextCookies must be the last plugin.
-    plugins: [nextCookies()],
+    plugins: [
+      /*
+       * Authenticator-app two-factor sign-in (D-074). Secrets and recovery
+       * codes are stored encrypted with the auth secret. "Trust this device"
+       * is never offered (no trustDevice flag is ever sent), so every sign-in
+       * of a 2FA account asks for a code. A sign-in challenge allows 5 codes;
+       * 10 consecutive failures lock the account's 2FA for 15 minutes.
+       */
+      twoFactor({
+        issuer: "WorthACent",
+        twoFactorTable: TWO_FACTOR_COLLECTION,
+        twoFactorCookieMaxAge: 600,
+        backupCodeOptions: { amount: 10, length: 10, storeBackupCodes: "encrypted" },
+      }),
+      // Refuses a TOTP code that was already accepted (D-077).
+      totpReplayGuard(),
+      // nextCookies must be the last plugin.
+      nextCookies(),
+    ],
   });
 }
 

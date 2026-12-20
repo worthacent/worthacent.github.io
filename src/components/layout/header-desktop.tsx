@@ -96,8 +96,8 @@ export function HeaderDesktop({ nav, preview }: { nav: NavOptions; preview?: Nav
                 ))}
                 {user.staff ? (
                   <li>
-                    <Link href="/admin/moderation/" className={menuItem}>
-                      Moderation queue
+                    <Link href="/admin/" className={menuItem}>
+                      Admin
                     </Link>
                   </li>
                 ) : null}

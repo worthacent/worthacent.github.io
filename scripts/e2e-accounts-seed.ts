@@ -4,8 +4,10 @@
  * app's collections in that database, initializes the schema, and creates:
  * - two published TEST FIXTURE stores on *.example domains (never real merchants)
  * - one TEST FIXTURE category
- * - one confirmed moderator account whose password comes from E2E_MOD_PASSWORD
- *   (generated per run by the caller, never stored)
+ * - confirmed staff accounts (moderator; Phase 8: editor and administrator)
+ *   whose shared password comes from E2E_MOD_PASSWORD (generated per run by
+ *   the caller, never stored). None has two-factor authentication yet: the
+ *   admin tests set it up through the browser, as a real administrator would.
  * Nothing here ever touches worthacent_dev or production.
  *
  * Usage (Git Bash):
@@ -22,6 +24,12 @@ import { createCategory } from "@/features/categories/repository";
 import { createStore } from "@/features/stores/repository";
 
 export const E2E_MODERATOR_EMAIL = "moderator@e2e-test.example";
+const STAFF = [
+  { name: "Test Moderator", email: E2E_MODERATOR_EMAIL, role: "moderator" },
+  { name: "Test Editor", email: "editor@e2e-test.example", role: "editor" },
+  { name: "Test Administrator", email: "admin@e2e-test.example", role: "admin" },
+  { name: "Test Super Administrator", email: "super@e2e-test.example", role: "super_admin" },
+] as const;
 
 async function main() {
   loadEnv();
@@ -44,9 +52,11 @@ async function main() {
   await createStore(db, { name: "TEST FIXTURE Book Nook", slug: "test-fixture-book-nook", websiteUrl: "https://www.book-nook.example/", status: "published", categoryIds: [cat._id] }, now);
 
   const auth = await getAuth();
-  await auth.api.signUpEmail({ body: { name: "Test Moderator", email: E2E_MODERATOR_EMAIL, password } });
-  await col(db, "users").updateOne({ email: E2E_MODERATOR_EMAIL }, { $set: { emailVerified: true, role: "moderator" } });
-  console.log(`Seeded ${env.MONGODB_DB}: 2 fixture stores, 1 fixture category, 1 moderator.`);
+  for (const s of STAFF) {
+    await auth.api.signUpEmail({ body: { name: s.name, email: s.email, password } });
+    await col(db, "users").updateOne({ email: s.email }, { $set: { emailVerified: true, role: s.role } });
+  }
+  console.log(`Seeded ${env.MONGODB_DB}: 2 fixture stores, 1 fixture category, ${STAFF.length} staff accounts.`);
 }
 
 main()

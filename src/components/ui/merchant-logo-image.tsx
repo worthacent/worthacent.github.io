@@ -28,7 +28,8 @@ export function MerchantLogoImage({
   return (
     // Fixed box (no layout shift); the image keeps its own aspect ratio inside the inset (never cropped or stretched).
     <span className={boxClassName} style={boxStyle} aria-hidden="true">
-      <Image src={src} alt="" {...imageSize} className="size-full object-contain" data-merchant-logo="" onError={() => setFailed(true)} />
+      {/* Media-library files (/media/, D-080) are already optimised WebP: served as they are. */}
+      <Image src={src} alt="" {...imageSize} unoptimized={src.startsWith("/media/")} className="size-full object-contain" data-merchant-logo="" onError={() => setFailed(true)} />
     </span>
   );
 }

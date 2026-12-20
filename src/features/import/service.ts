@@ -16,6 +16,7 @@ import "server-only";
  * verification, votes, reviews, ratings or statistics. Imported coupons always
  * start "Not verified yet" (createCoupon).
  */
+import { createHash } from "node:crypto";
 import { ObjectId, type Db } from "mongodb";
 import { col } from "@/lib/db/collections";
 import { normalizeCouponCode, normalizeDomain, buildStoreSearchKeys, directoryBucket } from "@/lib/text";
@@ -398,9 +399,11 @@ function dealChanges(existing: DealDoc, row: DealRow, provided: Set<string>) {
 
 /* --------------------------------- apply -------------------------------- */
 
-export async function applyImport(db: Db, plan: ImportPlan, opts: { now?: Date } = {}): Promise<ApplyResult> {
+export async function applyImport(db: Db, plan: ImportPlan, opts: { now?: Date; actor?: ObjectId } = {}): Promise<ApplyResult> {
   if (!plan.ok) throw new Error("The import has errors. Nothing was written.");
   const now = opts.now ?? new Date();
+  // The CLI records "import-cli"; the admin import (Phase 8D) records the staff member.
+  const actor = opts.actor ?? IMPORT_ACTOR;
   const result: ApplyResult = { created: 0, updated: 0, skipped: 0, storesRecomputed: 0, auditEntries: 0 };
   const affectedStores = new Map<string, ObjectId>();
 
@@ -424,7 +427,7 @@ export async function applyImport(db: Db, plan: ImportPlan, opts: { now?: Date }
     return s._id;
   };
   const audit = async (action: "import.create" | "import.update", entity: string, entityId: string, after: Record<string, unknown>, before?: Record<string, unknown>) => {
-    await appendAuditLog(db, { actorId: IMPORT_ACTOR, action, entity, entityId, after, ...(before ? { before } : {}) }, now);
+    await appendAuditLog(db, { actorId: actor, action, entity, entityId, after, ...(before ? { before } : {}) }, now);
     result.auditEntries++;
   };
 
@@ -522,7 +525,7 @@ export async function applyImport(db: Db, plan: ImportPlan, opts: { now?: Date }
           void _o;
           const doc = await createCoupon(
             db,
-            { ...fields, ...(occasions.length ? { occasions } : {}), ...(audiences.length ? { audiences } : {}), storeId: sid, source: "import", createdBy: IMPORT_ACTOR },
+            { ...fields, ...(occasions.length ? { occasions } : {}), ...(audiences.length ? { audiences } : {}), storeId: sid, source: "import", createdBy: actor },
             now,
           );
           await audit("import.create", "coupon", doc.offerId, { store: row.storeSlug, status: doc.status, hasCode: Boolean(doc.code) });
@@ -562,7 +565,7 @@ export async function applyImport(db: Db, plan: ImportPlan, opts: { now?: Date }
               ...(row.audiences.length ? { audiences: row.audiences } : {}),
               status: row.status,
               featured: row.featured,
-              createdBy: IMPORT_ACTOR,
+              createdBy: actor,
               ...(row.price ? { price: row.price } : {}),
               ...(row.description ? { description: row.description } : {}),
               ...(row.reasons ? { reasons: row.reasons } : {}),
@@ -620,4 +623,25 @@ export class ImportApplyError extends Error {
     super(message);
     this.name = "ImportApplyError";
   }
+}
+
+/**
+ * Fingerprint of what a plan would do (Phase 8D/8E admin import): every
+ * planned action and changed column, plus the id and version (`updatedAt`) of
+ * every existing record the plan touches. A commit is accepted only if a fresh
+ * plan has the same fingerprint as the reviewed dry run, so any conflicting
+ * change in the database since the review (a record edited, created or
+ * removed) is detected even when the counts happen to match.
+ */
+export function planFingerprint(plan: ImportPlan): string {
+  const parts = plan.internal.map((i) => ({
+    e: i.entity,
+    l: i.item.line,
+    k: i.item.key,
+    a: i.item.action,
+    c: i.item.changes ?? [],
+    r: i.item.reason ?? "",
+    x: i.existing ? `${i.existing._id.toHexString()}@${i.existing.updatedAt.toISOString()}` : "",
+  }));
+  return createHash("sha256").update(JSON.stringify({ update: plan.update, ok: plan.ok, items: parts })).digest("hex");
 }

@@ -198,10 +198,17 @@ test("no synthetic preview content and no console errors in production", async (
   expect(problems).toEqual([]);
 });
 
-test("planned routes are not served", async ({ request }) => {
-  // /deals/, /deal/{slug}/ and /holidays/ exist from Phase 6; accounts from Phase 7.
-  for (const path of ["/blog/", "/research/"]) {
-    expect((await request.get(path)).status(), path).toBe(404);
+test("content pages are not found until a genuine article is published (D-047, D-081)", async ({ page }) => {
+  // The routes exist from Phase 8E. worthacent_dev has no published article, so each one shows the
+  // not-found page with noindex: no empty listing is ever served. The HTTP status is 200 today because
+  // the page streams (the same as unknown store, category and deal URLs); the MANDATORY launch fix
+  // D-064 (DEVELOPMENT_PROGRESS, Phase 10) makes all of them answer 404.
+  for (const path of ["/blog/", "/research/", "/blog/any-article/", "/author/any-author/"]) {
+    const res = await page.goto(path);
+    expect([200, 404], path).toContain(res?.status());
+    await expect(page.getByRole("heading", { level: 1, name: "Page not found" }), path).toBeVisible();
+    await expect(page.locator('meta[name="robots"]').first(), path).toHaveAttribute("content", /noindex/);
+    await expect(page.locator("article"), path).toHaveCount(0);
   }
 });
 

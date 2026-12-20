@@ -20,8 +20,8 @@ import type { CouponSubmissionInput, DealSubmissionInput } from "./schemas";
  * with source "submission", so they stay separate from verified information.
  */
 
-type StoredCouponPayload = Omit<CouponSubmissionInput, "store" | "expiresAt"> & { expiresAt?: string };
-type StoredDealPayload = Omit<DealSubmissionInput, "store" | "startsAt" | "expiresAt"> & { startsAt?: string; expiresAt?: string };
+export type StoredCouponPayload = Omit<CouponSubmissionInput, "store" | "expiresAt"> & { expiresAt?: string };
+export type StoredDealPayload = Omit<DealSubmissionInput, "store" | "startsAt" | "expiresAt"> & { startsAt?: string; expiresAt?: string };
 
 export type CreateSubmissionResult =
   | { ok: true; id: ObjectId }
@@ -33,6 +33,32 @@ function iso(d?: Date): string | undefined {
 
 function stripUndefined<T extends Record<string, unknown>>(o: T): Record<string, unknown> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+}
+
+/** The form values as stored in `payload` (dates as ISO strings, no store slug). */
+export function toStoredPayload(type: "coupon" | "deal", data: CouponSubmissionInput | DealSubmissionInput): Record<string, unknown> {
+  const { store: _s, ...rest } = data as Record<string, unknown> & { store: string };
+  void _s;
+  return type === "coupon"
+    ? stripUndefined({ ...(rest as Omit<CouponSubmissionInput, "store">), expiresAt: iso((rest as CouponSubmissionInput).expiresAt) })
+    : stripUndefined({
+        ...(rest as Omit<DealSubmissionInput, "store">),
+        startsAt: iso((rest as DealSubmissionInput).startsAt),
+        expiresAt: iso((rest as DealSubmissionInput).expiresAt),
+      });
+}
+
+/** Fields whose value differs between two stored payloads, for the audit log (D-079). */
+export function payloadChanges(before: Record<string, unknown>, after: Record<string, unknown>): { before: Record<string, unknown>; after: Record<string, unknown> } | null {
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+  const b: Record<string, unknown> = {};
+  const a: Record<string, unknown> = {};
+  for (const k of keys) {
+    if (JSON.stringify(before[k] ?? null) === JSON.stringify(after[k] ?? null)) continue;
+    b[k] = before[k] ?? null;
+    a[k] = after[k] ?? null;
+  }
+  return Object.keys(a).length ? { before: b, after: a } : null;
 }
 
 export async function createOfferSubmission(
@@ -53,16 +79,7 @@ export async function createOfferSubmission(
     );
     if (live) return { ok: false, reason: "duplicate_live" };
   }
-  const { store: _s, ...rest } = input.data as Record<string, unknown> & { store: string };
-  void _s;
-  const payload =
-    input.type === "coupon"
-      ? stripUndefined({ ...(rest as Omit<CouponSubmissionInput, "store">), expiresAt: iso((rest as CouponSubmissionInput).expiresAt) })
-      : stripUndefined({
-          ...(rest as Omit<DealSubmissionInput, "store">),
-          startsAt: iso((rest as DealSubmissionInput).startsAt),
-          expiresAt: iso((rest as DealSubmissionInput).expiresAt),
-        });
+  const payload = toStoredPayload(input.type, input.data);
   const doc = submissionDocSchema.parse({
     _id: new ObjectId(),
     type: input.type,
@@ -359,19 +376,28 @@ export async function decideSubmission(
   db: Db,
   submissionId: ObjectId,
   actor: { userId: ObjectId },
-  decision: { decision: "approve"; reason?: string } | { decision: "reject"; reason: string },
+  decision:
+    | { decision: "approve"; reason?: string; edited?: { payload: Record<string, unknown>; dedupeKey: string } }
+    | { decision: "reject"; reason: string },
   now = new Date(),
 ): Promise<DecideResult> {
-  const sub = await col(db, "submissions").findOne({ _id: submissionId });
-  if (!sub || (sub.type !== "coupon" && sub.type !== "deal")) return { ok: false, reason: "not_found" };
+  const found = await col(db, "submissions").findOne({ _id: submissionId });
+  if (!found || (found.type !== "coupon" && found.type !== "deal")) return { ok: false, reason: "not_found" };
+  // Edit-before-approve (D-079): the moderator's corrected values replace the
+  // payload only when the approval goes through; the original values stay in
+  // the audit entry, so the submission history shows what was changed.
+  const edited = decision.decision === "approve" ? decision.edited : undefined;
+  const changes = edited ? payloadChanges(found.payload, edited.payload) : null;
+  const sub = changes && edited ? { ...found, payload: edited.payload, dedupeKey: edited.dedupeKey } : found;
   if (String(sub.submitterId) === actor.userId.toHexString()) return { ok: false, reason: "own_content" };
   const status: SubmissionStatus = decision.decision === "approve" ? "approved" : "rejected";
 
   const claimed = await col(db, "submissions").findOneAndUpdate(
-    { _id: submissionId, status: "pending" },
+    { _id: submissionId, status: "pending", updatedAt: found.updatedAt },
     {
       $set: {
         status,
+        ...(changes ? { payload: sub.payload, dedupeKey: sub.dedupeKey } : {}),
         moderatorId: actor.userId,
         moderatedAt: now,
         updatedAt: now,
@@ -391,7 +417,10 @@ export async function decideSubmission(
     const revert = async () => {
       await col(db, "submissions").updateOne(
         { _id: submissionId, status: "approved", resultId: { $exists: false } },
-        { $set: { status: "pending", updatedAt: now }, $unset: { moderatorId: "", moderatedAt: "" } },
+        {
+          $set: { status: "pending", updatedAt: found.updatedAt, payload: found.payload, ...(found.dedupeKey ? { dedupeKey: found.dedupeKey } : {}) },
+          $unset: { moderatorId: "", moderatedAt: "" },
+        },
       );
     };
     if (!store || store.status !== "published") {
@@ -417,10 +446,11 @@ export async function decideSubmission(
       action: `submission.${status === "approved" ? "approve" : "reject"}`,
       entity: "submissions",
       entityId: submissionId.toHexString(),
-      before: { status: "pending" },
+      before: { status: "pending", ...(changes ? { edited: changes.before } : {}) },
       after: {
         status,
         type: sub.type,
+        ...(changes ? { edited: changes.after } : {}),
         ...(resultId ? { resultId: resultId.toHexString() } : {}),
         ...(decision.decision === "reject" ? { reason: decision.reason } : {}),
       },
@@ -442,5 +472,5 @@ export async function decideSubmission(
       now,
     );
   }
-  return { ok: true, type: sub.type, ...(store?.slug ? { storeSlug: store.slug } : {}) };
+  return { ok: true, type: sub.type === "deal" ? "deal" : "coupon", ...(store?.slug ? { storeSlug: store.slug } : {}) };
 }

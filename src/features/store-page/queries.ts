@@ -7,6 +7,7 @@ import { getVerificationRules } from "@/features/settings/repository";
 import { findPublishedStoreBySlug, listRelatedPublishedStores } from "@/features/stores/repository";
 import { countVotesForCoupons, listTrustedVerificationsForStore } from "@/features/verification/repository";
 import { isValidSlug } from "@/lib/text";
+import { withLibraryLogos } from "@/features/media/public";
 import type { StoreOfferData, StorePageData, VerificationEvent } from "./types";
 
 const iso = (d?: Date) => (d ? d.toISOString() : undefined);
@@ -20,8 +21,9 @@ const HISTORY_PER_OFFER = 5;
  */
 export async function loadStorePageData(db: Db, slug: string, now = new Date()): Promise<StorePageData | null> {
   if (!isValidSlug(slug)) return null;
-  const store = await findPublishedStoreBySlug(db, slug);
-  if (!store) return null;
+  const found = await findPublishedStoreBySlug(db, slug);
+  if (!found) return null;
+  const [store] = await withLibraryLogos(db, [found]);
 
   const [categories, offers, expired, deals, records, rules, familyIds] = await Promise.all([
     findPublishedCategoriesForStore(db, store.categoryIds),
@@ -34,7 +36,7 @@ export async function loadStorePageData(db: Db, slug: string, now = new Date()):
   ]);
   const [votes, related] = await Promise.all([
     countVotesForCoupons(db, offers.map((o) => o._id)),
-    listRelatedPublishedStores(db, store._id, familyIds, 6),
+    listRelatedPublishedStores(db, store._id, familyIds, 6).then((rows) => withLibraryLogos(db, rows)),
   ]);
 
   const historyByCoupon = new Map<string, VerificationEvent[]>();

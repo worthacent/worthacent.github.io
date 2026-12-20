@@ -24,6 +24,7 @@ const securityHeaders = [
 /** Personal pages (D-071). One-time links put their token in the URL fragment, which is never sent. */
 const PRIVATE_PAGE_SOURCES = [
   "/login/",
+  "/login/two-factor/",
   "/register/",
   "/forgot-password/",
   "/reset-password/",
@@ -43,6 +44,9 @@ const privatePageHeaders = [
 const baseConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+    // Media uploads (D-080) send images of up to 5 MB through a Server Action
+    // (default limit 1 MB). The action checks the size again before decoding.
+    serverActions: { bodySizeLimit: "6mb" },
   },
   cacheComponents: true,
   partialPrefetching: true,

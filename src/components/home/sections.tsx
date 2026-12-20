@@ -1,4 +1,5 @@
 import { ClipboardCheck, FileCheck, Info, MessageCircle, RefreshCw, RotateCcw, Store } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { entityHref, DIRECTORY_LETTERS, isRouteShown, letterA11yLabel, letterLabel, routeHref, type NavOptions } from "@/config/navigation";
@@ -112,6 +113,27 @@ export function HowWeVerifySection({ nav, rules, draft = false }: { nav: NavOpti
   );
 }
 
+/** Promotional banner (Phase 8D): a published media-library image, linking only to a page of this site. */
+function PromoBanner({ banner }: { banner: NonNullable<HomeView["banner"]> }) {
+  // Library images are already optimised WebP (sharp at upload), so the image optimiser is skipped.
+  const img = (
+    <Image src={banner.src} alt={banner.alt} width={banner.width} height={banner.height} unoptimized sizes="(min-width: 1280px) 1216px, 100vw" className="h-auto w-full rounded-card" />
+  );
+  return (
+    <section aria-label="Promotion" className="pt-8 sm:pt-10" data-home-section="home-banner">
+      <Container>
+        {banner.href ? (
+          <Link href={banner.href} className="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+            {img}
+          </Link>
+        ) : (
+          img
+        )}
+      </Container>
+    </section>
+  );
+}
+
 function AzSection() {
   return (
     <Band id="home-az" title="Browse stores A–Z">
@@ -168,6 +190,8 @@ export function HomeSections({
   return (
     <>
       {view.stats ? <StatsBand tiles={view.stats.tiles} asOf={view.stats.asOf} /> : null}
+
+      {view.banner ? <PromoBanner banner={view.banner} /> : null}
 
       {view.popularStores ? (
         <Band id="home-stores" title="Popular verified stores" description="Stores with at least one currently verified coupon." more={storesMore}>

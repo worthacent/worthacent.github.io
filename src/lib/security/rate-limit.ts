@@ -76,3 +76,34 @@ export async function hitRateLimits(db: Db, rules: RateLimitRule[], now = new Da
     results,
   };
 }
+
+/**
+ * One-time claim (Phase 8A, D-077): returns true the first time `key` is
+ * claimed, and false for every later claim until `ttlSeconds` after the first.
+ * Unlike the fixed windows above, the lifetime starts at the claim itself, so
+ * a claim made at the end of a window still blocks a repeat right after it.
+ * Atomic: two concurrent claims of the same key cannot both succeed (the
+ * unique _id decides). Stored in `rate_limits` with the same TTL clean-up;
+ * `key` follows the same rules (an HMAC, never a raw value).
+ */
+export async function claimOnce(db: Db, key: string, ttlSeconds: number, now = new Date()): Promise<boolean> {
+  if (!KEY_PATTERN.test(key)) throw new Error("Invalid rate-limit key format");
+  if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 86_400) throw new Error("ttlSeconds must be 1..86400");
+  const id = `${key}:once`;
+  const expiresAt = new Date(now.getTime() + ttlSeconds * 1000);
+  try {
+    await col(db, "rate_limits").insertOne({ _id: id, count: 1, expiresAt });
+    return true;
+  } catch (err) {
+    if (!isDuplicateKeyError(err)) throw err;
+  }
+  // Already claimed. Only an expired claim (TTL deletion pending) may be taken over, atomically.
+  const r = await col(db, "rate_limits").updateOne({ _id: id, expiresAt: { $lte: now } }, { $set: { count: 1, expiresAt } });
+  return r.modifiedCount === 1;
+}
+
+/** Releases a claim made by claimOnce (for example when the claimed action failed). */
+export async function releaseClaim(db: Db, key: string): Promise<void> {
+  if (!KEY_PATTERN.test(key)) throw new Error("Invalid rate-limit key format");
+  await col(db, "rate_limits").deleteOne({ _id: `${key}:once` });
+}

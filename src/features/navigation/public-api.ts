@@ -1,5 +1,6 @@
 import "server-only";
 import type { Db } from "mongodb";
+import { unstable_rethrow } from "next/navigation";
 import { listPublishedStoresByBucket, searchPublishedStores } from "@/features/stores/repository";
 import { listPublishedCategoryTree, type CategoryTreeNode } from "@/features/categories/repository";
 import { DIRECTORY_LETTERS } from "@/config/navigation";
@@ -19,6 +20,9 @@ function rateLimited(retryAt: Date) {
 }
 
 export function serviceError(err: unknown) {
+  // During `next build` Next prerenders GET handlers; reading request.headers throws a
+  // prerender bail-out signal that must reach Next instead of being logged as a failure.
+  unstable_rethrow(err);
   // Details go to the server log only (redacted); the client gets a generic message.
   console.error("[public-api]", safeErrorMessage(err));
   return Response.json({ error: "Service unavailable" }, { status: 503, headers: NO_STORE });

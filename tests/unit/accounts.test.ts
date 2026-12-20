@@ -135,7 +135,9 @@ describe("roles, privacy and request guards", () => {
     expect(hasRole("moderator", "admin")).toBe(false);
     expect(hasRole("superuser", "moderator")).toBe(false);
     expect(hasRole(undefined, "user")).toBe(true);
-    expect(isRole("editor")).toBe(false);
+    // Phase 8 (D-074) added editor and super_admin; anything else is still not a role.
+    expect(isRole("editor")).toBe(true);
+    expect(isRole("owner")).toBe(false);
   });
 
   it("stores a coarse device label instead of the User-Agent", () => {

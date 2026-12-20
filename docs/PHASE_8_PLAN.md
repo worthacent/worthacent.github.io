@@ -1,6 +1,6 @@
 # Phase 8 — Administration and Content Management: Implementation Plan
 
-Status: **proposed, 2026-12-16.** Not started. Sources: MASTER_PROMPT §9 (administration URLs), §20 (roles), §21 (collections), §23 (dashboard), §27 (security), §32 (admin testing), §33 (Phase 8), and D-021, D-045, D-047, D-071. Decisions that block work are collected in §9 for one approval.
+Status: **approved 2026-12-18 (decisions A and B, D-074). Milestone 8A approved and its schema applied (D-075, D-077). Milestone 8B approved 2026-12-18 (D-078); it needed no schema change. Milestone 8C approved 2026-12-19 and its schema applied to worthacent_dev (D-079). Milestone 8D approved 2026-12-19 and its schema applied to worthacent_dev (D-080). Milestone 8E (articles, authors, research, public content pages, SEO settings, redirects, audit-log viewer, site settings) approved 2026-12-20 and its schema applied to worthacent_dev (D-081). **Phase 8 is complete** (2026-12-20). Homepage settings are at `/admin/homepage/` rather than a tab of `/admin/settings/` (D-080).** Sources: MASTER_PROMPT §9 (administration URLs), §20 (roles), §21 (collections), §23 (dashboard), §27 (security), §32 (admin testing), §33 (Phase 8), and D-021, D-045, D-047, D-071. Decisions that block work are collected in §9 for one approval.
 
 ## 1. Goals and ground rules
 
@@ -91,8 +91,8 @@ Status: **proposed, 2026-12-16.** Not started. Sources: MASTER_PROMPT §9 (admin
 |---|---|---|
 | 8A | Admin shell, permissions, `adminAction` + audit, dashboard | Review localhost; approve schema for 8B if any |
 | 8B | Merchants, categories, coupons, deals (no images until decision A is implemented) | Review |
-| 8C | Moderation in the shell, review reports, users and roles, affiliate links | Review |
-| 8D | Imports and exports, verification, homepage settings, media | Review; schema for media |
+| 8C | Moderation in the shell, review reports, users and roles, affiliate links | Approved; schema applied (D-079) |
+| 8D | Imports and exports, verification, homepage settings, media | Review; schema for media (D-080, pending) |
 | 8E | Articles, authors, research, public content pages, SEO settings, redirects, audit-log viewer | Phase 8 completion and approval |
 
 Each milestone ends with the full validation suite; nothing is committed, pushed or deployed without approval.

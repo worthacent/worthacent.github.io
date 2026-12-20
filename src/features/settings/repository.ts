@@ -33,3 +33,26 @@ export async function saveVerificationRules(db: Db, rules: VerificationRules, no
   );
   return value;
 }
+
+/** The rules and the version they were saved at (admin version check, Phase 8D). */
+export async function getVerificationRulesDoc(db: Db): Promise<{ rules: VerificationRules; updatedAt: Date | null; valid: boolean }> {
+  const doc = await col(db, "settings").findOne({ _id: VERIFICATION_RULES_KEY });
+  const parsed = verificationRulesSchema.safeParse(doc?.value);
+  return { rules: parsed.success ? parsed.data : { ...DEFAULT_VERIFICATION_RULES }, updatedAt: doc?.updatedAt ?? null, valid: !doc || parsed.success };
+}
+
+/** Saves only over the version the form loaded (`expected` null = no document yet). False on a conflict. */
+export async function saveVerificationRulesIfUnchanged(db: Db, rules: VerificationRules, expected: Date | null, now = new Date()): Promise<boolean> {
+  const value = verificationRulesSchema.parse(rules);
+  if (expected) {
+    const r = await col(db, "settings").updateOne({ _id: VERIFICATION_RULES_KEY, updatedAt: expected }, { $set: { value, updatedAt: now } });
+    return r.matchedCount === 1;
+  }
+  try {
+    await col(db, "settings").insertOne({ _id: VERIFICATION_RULES_KEY, value, createdAt: now, updatedAt: now });
+    return true;
+  } catch (err) {
+    if ((err as { code?: number }).code === 11000) return false;
+    throw err;
+  }
+}

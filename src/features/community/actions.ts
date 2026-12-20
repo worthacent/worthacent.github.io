@@ -6,9 +6,9 @@ import { updateTag } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { col } from "@/lib/db/collections";
 import { checkLimits, isAllowedOrigin, retryMessage, type LimitScope } from "@/lib/auth/guards";
-import { accountSchemaReady } from "@/lib/auth/readiness";
-import { hasRole } from "@/lib/auth/roles";
-import { getViewer, type Viewer } from "@/lib/auth/viewer";
+import { accountSchemaReady, reviewReportsReady } from "@/lib/auth/readiness";
+import { can } from "@/lib/auth/permissions";
+import { getViewer, mustSetUpTwoFactor, type Viewer } from "@/lib/auth/viewer";
 import { redactForLog } from "@/lib/auth/log";
 import { findPublishedStoreBySlug } from "@/features/stores/repository";
 import { fieldErrors } from "@/features/accounts/schemas";
@@ -24,6 +24,8 @@ import {
 } from "@/features/submissions/schemas";
 import { moderateReview, saveOwnReview } from "@/features/reviews/repository";
 import { isValidSavedRef, setSaved } from "@/features/saved/repository";
+import { reportReview } from "@/features/review-reports/repository";
+import { REVIEW_REPORT_NOTE_MAX, REVIEW_REPORT_REASONS, type ReviewReportReason } from "@/features/review-reports/model";
 
 /**
  * Community Server Actions (D-071). Guests are refused: submitting, reviewing
@@ -60,7 +62,9 @@ async function contributor(scope: LimitScope, opts: { staff?: boolean } = {}): P
   const viewer = await getViewer();
   if (!viewer) return { error: SIGN_IN };
   if (!viewer.emailVerified) return { error: VERIFY };
-  if (opts.staff && !hasRole(viewer.role, "moderator")) return { error: { status: "error", message: "You do not have permission to do that." } };
+  if (opts.staff && (!can(viewer.role, "moderation.manage") || mustSetUpTwoFactor(viewer))) {
+    return { error: { status: "error", message: "You do not have permission to do that." } };
+  }
   const limit = await checkLimits(db, h, scope, { userId: viewer.userId });
   if (!limit.allowed) return { error: { status: "error", message: retryMessage(limit.retryAt) } };
   return { viewer, userId: new ObjectId(viewer.userId), h };
@@ -238,4 +242,35 @@ function moderationError(reason: string): string {
     default:
       return "This item was not found.";
   }
+}
+
+/**
+ * A member reports a published review (Phase 8C, D-079). One report per
+ * member per review; the review stays published until staff decide.
+ */
+export async function reportReviewAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const reviewId = str(fd, "reviewId");
+  const reason = str(fd, "reason");
+  const note = str(fd, "note").trim().replace(/\s+/g, " ");
+  const values = { reason, note };
+  if (!(REVIEW_REPORT_REASONS as readonly string[]).includes(reason)) return { status: "error", fieldErrors: { reason: "Choose a reason." }, values };
+  if (note.length > REVIEW_REPORT_NOTE_MAX) return { status: "error", fieldErrors: { note: `Use at most ${REVIEW_REPORT_NOTE_MAX} characters.` }, values };
+  if (reason === "other" && note.length < 10) return { status: "error", fieldErrors: { note: "Tell us what is wrong (at least 10 characters)." }, values };
+  if (!ObjectId.isValid(reviewId) || reviewId.length !== 24) return { status: "error", message: "This review was not found." };
+  const ctx = await contributor("report-review");
+  if ("error" in ctx) return { ...ctx.error, values };
+  const db = await getDb();
+  if (!(await reviewReportsReady(db))) return { status: "error", message: "Reporting is not available yet. Please try again later.", values };
+  try {
+    const r = await reportReview(db, { reviewId: new ObjectId(reviewId), reporterId: ctx.userId, reason: reason as ReviewReportReason, ...(note ? { note } : {}) });
+    if (!r.ok) {
+      if (r.reason === "already_reported") return { status: "success", message: "You already reported this review. A moderator will look at it." };
+      if (r.reason === "own_review") return { status: "error", message: "You cannot report your own review." };
+      return { status: "error", message: "This review was not found." };
+    }
+  } catch (err) {
+    logFailure("report-review", err);
+    return { status: "error", message: "Your report could not be saved. Please try again.", values };
+  }
+  return { status: "success", message: "Thanks for the report. A moderator will look at this review; it stays visible until then." };
 }

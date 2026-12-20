@@ -21,3 +21,15 @@ export function isApprovedImageUrl(value: string | undefined, hosts: readonly st
   if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
   return hosts.includes(url.hostname.toLowerCase());
 }
+
+/**
+ * Our own media-library files (D-080): published images served by `/media/`.
+ * These paths are produced only when pages are read (`features/media/public.ts`),
+ * for published items; they are never stored in a record.
+ */
+export const LIBRARY_IMAGE_PATH = /^\/media\/[0-9A-Za-z]{12}\/(?:full|thumb)\.webp$/;
+
+/** A source the site may display: an approved external host or a published library image. */
+export function isDisplayableImageSrc(value: string | undefined): value is string {
+  return Boolean(value) && (LIBRARY_IMAGE_PATH.test(value!) || isApprovedImageUrl(value));
+}

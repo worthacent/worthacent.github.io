@@ -8,7 +8,7 @@ import { recomputeStoreRating } from "@/features/reviews/repository";
  * Runs after Better Auth deletes the user, their sessions and their login
  * (account) record (D-071, account deletion):
  * - reviews: deleted, and affected store ratings recomputed
- * - saved items and notifications: deleted
+ * - saved items, notifications and two-factor settings: deleted
  * - pending and rejected submissions: deleted
  * - approved submissions: kept (the published coupon or deal is site content)
  *   but unlinked from the account (submitterId removed); published records
@@ -25,6 +25,9 @@ export async function deleteCommunityDataForUser(db: Db, userIdHex: string, now 
 
   await col(db, "saved_items").deleteMany({ userId });
   await col(db, "notifications").deleteMany({ userId });
+  // Two-factor settings (Phase 8). Only staff use 2FA, and staff cannot delete
+  // their account, so this normally removes nothing; it keeps deletion complete.
+  await col(db, "two_factors").deleteMany({ userId });
   await col(db, "submissions").deleteMany({ submitterId: userId, status: { $in: ["pending", "rejected"] } });
   await col(db, "submissions").updateMany({ submitterId: userId }, { $unset: { submitterId: "" }, $set: { updatedAt: now } });
   await col(db, "coupons").updateMany({ createdBy: userId }, { $unset: { createdBy: "" } });

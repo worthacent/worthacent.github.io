@@ -1,7 +1,9 @@
 import "server-only";
 import type { Db, Document, Filter, ObjectId } from "mongodb";
 import { col } from "@/lib/db/collections";
-import { isApprovedImageUrl } from "@/config/images";
+import { isDisplayableImageSrc } from "@/config/images";
+import { listPublicArticles } from "@/features/content/public";
+import { publishedBanner, withLibraryDealImages, withLibraryLogos } from "@/features/media/public";
 import { activeCouponFilter } from "@/features/coupons/repository";
 import type { CouponDoc } from "@/features/coupons/model";
 import { activeDealFilter } from "@/features/deals/repository";
@@ -15,11 +17,13 @@ import { getHomepageSettings, type HomepageSettings } from "./settings";
 import { offerShortLabel, truncateAtWord } from "./labels";
 import { rankOffers, type RankCandidate, type RankingConfig } from "./ranking";
 import type {
+  HomeBannerData,
   ActivityEvent,
   ActivityKind,
   CategoryTabData,
   CouponCardData,
   DealCardData,
+  GuideCardData,
   HomeData,
   ReviewCardData,
   StatTile,
@@ -136,8 +140,8 @@ async function couponRows(db: Db, match: Filter<CouponDoc>, sort: Document | nul
   return col(db, "coupons").aggregate<CouponRow>(pipeline, hint ? { hint } : {}).toArray();
 }
 
-const STORE_SUMMARY_PROJECTION = { name: 1, slug: 1, domain: 1, logoUrl: 1, featuredOnHome: 1, featuredOrder: 1 } as const;
-type StoreRow = Pick<StoreDoc, "_id" | "name" | "slug" | "domain" | "logoUrl" | "featuredOnHome" | "featuredOrder">;
+const STORE_SUMMARY_PROJECTION = { name: 1, slug: 1, domain: 1, logoUrl: 1, logoMediaId: 1, featuredOnHome: 1, featuredOrder: 1 } as const;
+type StoreRow = Pick<StoreDoc, "_id" | "name" | "slug" | "domain" | "logoUrl" | "logoMediaId" | "featuredOnHome" | "featuredOrder">;
 
 function toSummary(s: StoreRow): StoreSummary {
   return {
@@ -145,7 +149,7 @@ function toSummary(s: StoreRow): StoreSummary {
     name: s.name,
     slug: s.slug,
     ...(s.domain ? { domain: s.domain } : {}),
-    ...(s.logoUrl && isApprovedImageUrl(s.logoUrl) ? { logoUrl: s.logoUrl } : {}),
+    ...(isDisplayableImageSrc(s.logoUrl) ? { logoUrl: s.logoUrl } : {}),
   };
 }
 
@@ -153,10 +157,13 @@ function toSummary(s: StoreRow): StoreSummary {
 async function publishedStores(ctx: Ctx, ids: ObjectId[]): Promise<Map<string, StoreRow>> {
   if (!ids.length) return new Map();
   return memoBatch(ctx.memo.stores, ids, async (unique) => {
-    const rows = await col(ctx.db, "stores")
-      .find<StoreRow>({ _id: { $in: unique }, status: "published" }, { projection: STORE_SUMMARY_PROJECTION })
-      .limit(unique.length)
-      .toArray();
+    const rows = await withLibraryLogos(
+      ctx.db,
+      await col(ctx.db, "stores")
+        .find<StoreRow>({ _id: { $in: unique }, status: "published" }, { projection: STORE_SUMMARY_PROJECTION })
+        .limit(unique.length)
+        .toArray(),
+    );
     return new Map(rows.map((r) => [r._id.toHexString(), r]));
   });
 }
@@ -289,7 +296,7 @@ export async function loadStoreSections(ctx: Ctx): Promise<{ chips: StoreSummary
       .limit(60)
       .toArray(),
   ]);
-  const candidates = [...new Map([...featured, ...top].map((s) => [s._id.toHexString(), s])).values()];
+  const candidates = await withLibraryLogos(ctx.db, [...new Map([...featured, ...top].map((s) => [s._id.toHexString(), s])).values()]);
   const aggs = await liveStoreAggregates(ctx, candidates.map((s) => s._id));
   const cards = candidates
     .map((s) => ({ s, agg: aggs.get(s._id.toHexString()) }))
@@ -481,8 +488,8 @@ export const STORE_CARD_PROJECTION = STORE_SUMMARY_PROJECTION;
 export type StoreCardRow = StoreRow;
 
 /** Store cards with LIVE counts and best verified offer, in the order given. A store without active coupons shows zeros. */
-export async function loadStoreCards(ctx: Ctx, rows: StoreCardRow[]): Promise<StoreCardData[]> {
-  const aggs = await liveStoreAggregates(ctx, rows.map((r) => r._id));
+export async function loadStoreCards(ctx: Ctx, raw: StoreCardRow[]): Promise<StoreCardData[]> {
+  const [rows, aggs] = await Promise.all([withLibraryLogos(ctx.db, raw), liveStoreAggregates(ctx, raw.map((r) => r._id))]);
   return rows.map((r) => toStoreCard(r, aggs.get(r._id.toHexString()) ?? { active: 0, verified: 0 }));
 }
 
@@ -547,7 +554,8 @@ export async function loadCategories(ctx: Ctx): Promise<CategoryTabData[]> {
         .find<CategoryStoreRow>({ status: "published", categoryIds: { $in: ids } }, { projection: CATEGORY_STORE_PROJECTION, hint: "category_listing" })
         .sort({ "stats.activeCoupons": -1, name: 1 })
         .limit(settings.limits.categoryStores * 2)
-        .toArray();
+        .toArray()
+        .then((rows) => withLibraryLogos(db, rows));
     }),
   );
   const aggs = await liveStoreAggregates(ctx, perCategory.flat().map((s) => s._id));
@@ -588,7 +596,7 @@ function seedFrom(id: string): number {
 }
 
 function approvedImage(d: DealRow): { src: string; alt: string } | undefined {
-  const img = d.images.find((i) => i.url && isApprovedImageUrl(i.url));
+  const img = d.images.find((i) => isDisplayableImageSrc(i.url));
   return img?.url ? { src: img.url, alt: img.alt } : undefined;
 }
 
@@ -616,8 +624,8 @@ export async function loadDeals(ctx: Ctx): Promise<{ hottestPicks: DealCardData[
   const deals = col(db, "deals");
   const weekAgo = new Date(now.getTime() - 7 * DAY_MS);
   const [featured, latest, clicks] = await Promise.all([
-    deals.find<DealRow>({ ...activeDealFilter(now), featured: true }, { projection: DEAL_PROJECTION }).sort({ createdAt: -1 }).limit(40).toArray(),
-    deals.find<DealRow>(activeDealFilter(now), { projection: DEAL_PROJECTION }).sort({ createdAt: -1 }).limit(settings.limits.latestDeals).toArray(),
+    deals.find<DealRow>({ ...activeDealFilter(now), featured: true }, { projection: DEAL_PROJECTION }).sort({ createdAt: -1 }).limit(40).toArray().then((r) => withLibraryDealImages(db, r)),
+    deals.find<DealRow>(activeDealFilter(now), { projection: DEAL_PROJECTION }).sort({ createdAt: -1 }).limit(settings.limits.latestDeals).toArray().then((r) => withLibraryDealImages(db, r)),
     // Trending = most deal-out CLICKS in 7 days (clicks, not uses). Click-out ships in Phase 4/6.
     col(db, "click_events")
       .aggregate<{ _id: ObjectId; clicks: number }>([
@@ -629,7 +637,7 @@ export async function loadDeals(ctx: Ctx): Promise<{ hottestPicks: DealCardData[
       .toArray(),
   ]);
   const trendingRows = clicks.length
-    ? await deals.find<DealRow>({ _id: { $in: clicks.map((c) => c._id) }, ...activeDealFilter(now) }, { projection: DEAL_PROJECTION }).limit(20).toArray()
+    ? await withLibraryDealImages(db, await deals.find<DealRow>({ _id: { $in: clicks.map((c) => c._id) }, ...activeDealFilter(now) }, { projection: DEAL_PROJECTION }).limit(20).toArray())
     : [];
   const stores = await publishedStores(ctx, [...featured, ...latest, ...trendingRows].map((d) => d.storeId));
   const withStore = (d: DealRow) => stores.get(d.storeId.toHexString());
@@ -657,8 +665,8 @@ export const DEAL_CARD_PROJECTION = DEAL_PROJECTION;
 export type DealCardRow = DealRow;
 
 /** Deal cards for rows whose store is published, in the order given (rows of unpublished stores are dropped). */
-export async function loadDealCards(ctx: Ctx, rows: DealCardRow[]): Promise<DealCardData[]> {
-  const stores = await publishedStores(ctx, rows.map((d) => d.storeId));
+export async function loadDealCards(ctx: Ctx, raw: DealCardRow[]): Promise<DealCardData[]> {
+  const [rows, stores] = await Promise.all([withLibraryDealImages(ctx.db, raw), publishedStores(ctx, raw.map((d) => d.storeId))]);
   return rows.flatMap((d) => {
     const store = stores.get(d.storeId.toHexString());
     return store ? [toDealCard(d, store)] : [];
@@ -693,7 +701,8 @@ export async function loadDealsForCategories(ctx: Ctx, categoryIds: ObjectId[], 
     .find<DealRow>({ ...activeDealFilter(ctx.now), categoryIds: { $in: categoryIds.slice(0, 200) } }, { projection: DEAL_PROJECTION })
     .sort({ createdAt: -1 })
     .limit(Math.min(limit * 2, 48))
-    .toArray();
+    .toArray()
+    .then((r) => withLibraryDealImages(ctx.db, r));
   const stores = await publishedStores(ctx, rows.map((d) => d.storeId));
   return rows
     .filter((d) => stores.has(d.storeId.toHexString()))
@@ -741,11 +750,32 @@ export async function loadReviews(ctx: Ctx): Promise<ReviewCardData[]> {
 
 /* ------------------------------------------------------------------ */
 
+/** The configured banner, if it is switched on, not over, and its image is a published banner. */
+async function loadBanner(db: Db, settings: HomepageSettings, now: Date): Promise<HomeBannerData | null> {
+  const b = settings.banner;
+  if (!b?.active || (b.endsAt && b.endsAt <= now)) return null;
+  const image = await publishedBanner(db, b.mediaId);
+  if (!image) return null;
+  return {
+    ...image,
+    alt: b.alt,
+    ...(b.href ? { href: b.href } : {}),
+    ...(b.startsAt ? { startsAt: b.startsAt.toISOString() } : {}),
+    ...(b.endsAt ? { endsAt: b.endsAt.toISOString() } : {}),
+  };
+}
+
+/** Published articles by published authors, featured first (Phase 8E, D-047). */
+async function loadGuides(db: Db, limit: number): Promise<GuideCardData[]> {
+  const { items } = await listPublicArticles(db, { featuredFirst: true, limit });
+  return items.map((a) => ({ id: a.id, slug: a.slug, kind: a.kind, title: a.title, excerpt: a.excerpt, publishedAt: a.publishedAt }));
+}
+
 /** Everything the homepage needs, uncached (tests call this directly). */
 export async function loadHomeData(db: Db, now = new Date()): Promise<HomeData> {
   const [settings, rules] = await Promise.all([getHomepageSettings(db), getVerificationRules(db)]);
   const ctx = createHomeContext(db, now, settings, rules);
-  const [activity, stats, storeSections, bestCoupons, categories, deals, reviews] = await Promise.all([
+  const [activity, stats, storeSections, bestCoupons, categories, deals, reviews, banner, guides] = await Promise.all([
     loadActivity(ctx),
     loadStats(ctx),
     loadStoreSections(ctx),
@@ -753,9 +783,13 @@ export async function loadHomeData(db: Db, now = new Date()): Promise<HomeData> 
     loadCategories(ctx),
     loadDeals(ctx),
     loadReviews(ctx),
+    loadBanner(db, settings, now),
+    loadGuides(db, 3),
   ]);
   return {
     generatedAt: now.toISOString(),
+    hiddenSections: settings.hiddenSections ?? [],
+    banner,
     thresholds: settings.thresholds,
     staleAfterDays: rules.staleAfterDays,
     recheckFailedVoteThreshold: rules.recheckFailedVoteThreshold,
@@ -770,7 +804,6 @@ export async function loadHomeData(db: Db, now = new Date()): Promise<HomeData> 
     featuredMerchants: storeSections.featuredMerchants,
     trendingDeals: deals.trendingDeals,
     reviews,
-    // Articles and research are created in Phase 8 (D-047).
-    guides: [],
+    guides,
   };
 }

@@ -13,6 +13,7 @@ import { breadcrumbJsonLd, directoryMetadata } from "@/features/directory/seo";
 import { AUDIENCE_PAGES, type Audience } from "@/features/occasions/model";
 import { safeErrorMessage } from "@/lib/errors";
 import { AudiencePage } from "@/components/deals/holidays";
+import { applyPageSeo, getPageSeo } from "@/features/seo/overrides";
 
 /** Production: only routes that exist (D-032). */
 const NAV: NavOptions = {};
@@ -31,7 +32,7 @@ const audienceData = cache(async function audienceData(audience: Audience): Prom
 export async function audienceMetadata(audience: Audience): Promise<Metadata> {
   const data = await audienceData(audience).catch(() => null);
   const count = data ? data.coupons.length + data.deals.length : 0;
-  return directoryMetadata({
+  const meta = directoryMetadata({
     title: audienceTitle(audience),
     description: audienceDescription(audience, count),
     canonicalPath: audiencePath(audience),
@@ -41,6 +42,7 @@ export async function audienceMetadata(audience: Audience): Promise<Metadata> {
     siteUrl: SITE.url,
     defaultOpenGraph,
   });
+  return applyPageSeo(meta, await getPageSeo(audience === "student" ? "student-discounts" : "military-discounts"));
 }
 
 export async function AudienceRouteContent({ audience }: { audience: Audience }) {

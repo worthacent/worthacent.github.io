@@ -27,7 +27,8 @@ const PALETTES = [
 ] as const;
 
 /**
- * Deal image. A real image only from an approved host (P3-6); otherwise an
+ * Deal image. A real image only from an approved host (P3-6) or a published
+ * media-library image (D-080); otherwise an
  * ORIGINAL generated visual (soft shapes and a generic icon), which is
  * decorative and never presented as the product.
  */
@@ -35,7 +36,7 @@ export function ProductVisual({ image, sizes, className }: { image: DealImage; s
   if (image.kind === "url") {
     return (
       <div className={cn("relative overflow-hidden bg-white", className)}>
-        <Image src={image.src} alt={image.alt} fill sizes={sizes} className="object-contain" />
+        <Image src={image.src} alt={image.alt} fill sizes={sizes} unoptimized={image.src.startsWith("/media/")} className="object-contain" />
       </div>
     );
   }

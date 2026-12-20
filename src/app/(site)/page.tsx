@@ -3,13 +3,14 @@ import { Suspense } from "react";
 import { isRouteShown } from "@/config/navigation";
 import { defaultOpenGraph } from "@/config/brand";
 import { SITE } from "@/config/site";
+import { applyPageSeo, getPageSeo } from "@/features/seo/overrides";
 import { HomeHero } from "@/components/home/hero";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/config/home-meta";
 import { HomeSectionsLoading } from "@/components/home/sections-loading";
 import { SearchCombobox } from "@/components/layout/search-combobox";
 import { HomeActivity, HomeChips, HomeContent } from "./_home/loaders";
 
-export const metadata: Metadata = {
+const HOME_METADATA: Metadata = {
   title: { absolute: HOME_TITLE },
   description: HOME_DESCRIPTION,
   // Spreads the brand defaults (default sharing image) because openGraph replaces the layout's object.
@@ -17,6 +18,11 @@ export const metadata: Metadata = {
   // The canonical URL is published at launch, together with indexing.
   ...(SITE.indexable && SITE.url ? { alternates: { canonical: `${SITE.url}/` } } : {}),
 };
+
+/** The generated homepage metadata with its SEO settings applied (Phase 8E, D-081). */
+export async function generateMetadata(): Promise<Metadata> {
+  return applyPageSeo(HOME_METADATA, await getPageSeo("home"), { absoluteTitle: true });
+}
 
 /**
  * Homepage (MASTER_PROMPT §8, Phase 3). The hero text is static and

@@ -142,7 +142,7 @@ export async function listFeaturedPublishedStores(db: Db, limit = 5): Promise<{ 
     .toArray() as Promise<{ name: string; slug: string }[]>;
 }
 
-export type RelatedStoreRow = Pick<StoreDoc, "name" | "slug" | "domain" | "logoUrl" | "stats">;
+export type RelatedStoreRow = Pick<StoreDoc, "name" | "slug" | "domain" | "logoUrl" | "logoMediaId" | "stats">;
 
 /**
  * Related merchants (§10): other published stores in the same category family,
@@ -153,7 +153,7 @@ export async function listRelatedPublishedStores(db: Db, storeId: ObjectId, cate
   return col(db, "stores")
     .find<RelatedStoreRow>(
       { status: "published", categoryIds: { $in: categoryIds }, _id: { $ne: storeId } },
-      { projection: { _id: 0, name: 1, slug: 1, domain: 1, logoUrl: 1, stats: 1 }, hint: "category_listing" },
+      { projection: { _id: 0, name: 1, slug: 1, domain: 1, logoUrl: 1, logoMediaId: 1, stats: 1 }, hint: "category_listing" },
     )
     .sort({ "stats.activeCoupons": -1, name: 1 })
     .limit(Math.min(Math.max(Math.trunc(limit), 1), 24))

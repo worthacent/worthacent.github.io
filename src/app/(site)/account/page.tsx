@@ -73,7 +73,7 @@ async function Overview() {
         <Card className="mt-6">
           <h2 className="text-h3">Staff</h2>
           <div className="mt-3">
-            <ButtonLink href="/admin/moderation/">Open the moderation queue</ButtonLink>
+            <ButtonLink href="/admin/">Open the admin area</ButtonLink>
           </div>
         </Card>
       ) : null}

@@ -10,15 +10,18 @@ import type { ClickEventDoc } from "@/features/clicks/model";
 import type { AffiliateLinkDoc } from "@/features/affiliates/model";
 import type { SubmissionDoc } from "@/features/submissions/model";
 import type { AuditLogDoc, RateLimitDoc, RedirectDoc, SettingsDoc } from "@/features/admin/model";
-import type { AccountDoc, SessionDoc, UserDoc, VerificationDoc } from "@/features/users/model";
+import type { AccountDoc, SessionDoc, TwoFactorDoc, UserDoc, VerificationDoc } from "@/features/users/model";
 import type { SavedItemDoc } from "@/features/saved/model";
 import type { NotificationDoc } from "@/features/notifications/model";
+import type { ReviewReportDoc } from "@/features/review-reports/model";
+import type { MediaChunkDoc, MediaDoc, MediaFileDoc } from "@/features/media/model";
+import type { ArticleDoc, AuthorDoc, SeoMetadataDoc } from "@/features/content/model";
 
 /**
  * Collections created in Phase 1. These are deferred to the phase whose
  * decisions define their shape:
- *  media (O-7), articles and authors (content phase), seo_metadata (Phase 10),
- *  daily_statistics (Phase 9).
+ *  daily_statistics (Phase 9). articles, authors and seo_metadata were added
+ *  in Phase 8E (D-081).
  */
 export type CollectionTypes = {
   stores: StoreDoc;
@@ -41,6 +44,14 @@ export type CollectionTypes = {
   verifications: VerificationDoc;
   saved_items: SavedItemDoc;
   notifications: NotificationDoc;
+  two_factors: TwoFactorDoc;
+  review_reports: ReviewReportDoc;
+  media: MediaDoc;
+  "media_files.files": MediaFileDoc;
+  "media_files.chunks": MediaChunkDoc;
+  articles: ArticleDoc;
+  authors: AuthorDoc;
+  seo_metadata: SeoMetadataDoc;
 };
 
 export type CollectionName = keyof CollectionTypes;
@@ -66,6 +77,14 @@ export const COLLECTION_NAMES = [
   "verifications",
   "saved_items",
   "notifications",
+  "two_factors",
+  "review_reports",
+  "media",
+  "media_files.files",
+  "media_files.chunks",
+  "articles",
+  "authors",
+  "seo_metadata",
 ] as const satisfies readonly CollectionName[];
 
 export function col<N extends CollectionName>(db: Db, name: N): Collection<CollectionTypes[N]> {

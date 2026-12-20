@@ -165,10 +165,64 @@ Legend:
 - [~] Deferred: deal image upload (O-7), email change, review reporting and helpful votes, social login, production email provider (before deployment)
 - [x] Local Phase 7 checkpoint (D-073); not pushed or deployed
 - [ ] Owner's manual localhost review of Phase 7
-## Phase 8 — Administration  ·  O-9, O-10. **Also: articles, authors and research (content management), and the public /blog/, /research/ and /author/ pages (D-047). The homepage guides section depends on it**
+## Phase 8 — Administration  ·  O-9, O-10. **Also: articles, authors and research (content management), and the public /blog/, /research/ and /author/ pages (D-047). The homepage guides section depends on it.** Plan: `docs/PHASE_8_PLAN.md`. **Started 2026-12-18 (decisions A and B approved, D-074). Milestone 8A approved and its schema applied to worthacent_dev (D-075, D-077). Milestone 8B approved (D-078). Milestone 8C approved and its schema applied to worthacent_dev (D-079). Milestone 8D approved and its schema applied to worthacent_dev (D-080). Milestone 8E approved and its schema applied to worthacent_dev (D-081). Phase 8 completed 2026-12-20 and checkpointed locally (not pushed).**
+- [x] 8A: roles user / moderator / editor / admin / super_admin; one server-side permission table (PHASE_8_PLAN §2), unit-tested against the approved matrix
+- [x] 8A: no self role change, no privilege escalation; first super administrator by CLI only; last super administrator and last administrator protected (CLI)
+- [x] 8A: authenticator-app 2FA with 10 single-use recovery codes (encrypted); required for admin and super_admin, optional for moderator and editor; other devices signed out on enable/disable; audited
+- [x] 8A: two-step sign-in `/login/two-factor/` (code or recovery code), per-challenge and per-account limits, rate limit, Origin check
+- [x] 8A: admin shell (`/admin/`, `/admin/moderation/`, `/admin/security/`), role-filtered responsive navigation, loading / empty / error states
+- [x] 8A: dashboard with live database counts only (moderators: moderation figures only; recent staff activity: administrators only)
+- [x] 8A: `adminGuard` / `adminAction` wrapper and `auditStaffAction` for every admin mutation
+- [x] 8A: Node 24.24.0: lint and typecheck clean, 555/555 Vitest, Playwright 225/225 (dev + prod 205, accounts 20), build, audit 0
+- [x] 8A: schema change tested on `worthacent_test` and `worthacent_e2e_test`, and the upgrade rehearsed from the Phase 7 state
+- [x] 8A: owner approval of the worthacent_dev schema change (D-075); read-only snapshot, `db:init`, `db:check` ("Schema matches code"), snapshot comparison: every existing record unchanged (D-077)
+- [x] 8A: owner review (approved 2026-12-18)
+- [x] 8A follow-up: authenticator codes cannot be reused (replay guard, D-077); concurrent recovery-code use tested; server-side guard tests for all five roles, including direct requests
+- [x] 8A follow-up: `npm run admin:reset-2fa` (CLI, audited) and the owner guide `docs/ADMIN_SETUP.md`
+- [x] 8B: `/admin/stores/`: list, search, filter, create, edit (aliases, categories, display, SEO), draft / published / disabled, 301 on slug change (D-078)
+- [x] 8B: safe store merge (password, transaction, audit, 301, refused on conflicting live codes)
+- [x] 8B: `/admin/categories/`: subcategories (two levels), fixed icon list, keyboard-accessible ordering, SEO, publish
+- [x] 8B: `/admin/coupons/` and `/admin/deals/`: all §23 fields with the import's rules, duplicate-code detection, staff labels, occasions and audiences, calculated deal discounts
+- [x] 8B: Node 24.24.0: lint and typecheck clean, 594/594 Vitest, Playwright 232/232 (dev + prod 205, accounts 27), build, audit 0; no schema change
+- [x] 8B: owner review (approved 2026-12-18)
+- [x] 8B (deferred to 8D): logo and product image uploads (media library, D-080)
+- [x] 8C: `/admin/submissions/`: filters, duplicate and spam hints, contributor history, correct-before-approve (same validation as the public form), rejection with a listed reason, full history and audit (D-079)
+- [x] 8C: `/admin/reviews/`: every status, reported reviews, removal of a published review with a reason, dismissing reports; members can report a published review once (20 a day)
+- [x] 8C: `/admin/users/`: search and filters, profile with contributions and sessions, suspension (ends sessions, blocks sign-in) and reinstatement, sign out everywhere, role changes per the approved matrix (password, last administrator protected, no escalation, super administrator only by CLI)
+- [x] 8C: `/admin/affiliate-links/`: store-level and offer-level links, network label, tracking parameters, destination checks (https, merchant domain or listed network host), one active link per scope, fallback to the merchant website, real click counts only
+- [x] 8C: store merge tested as atomic (every related record moved once, a mid-transaction failure changes nothing); store-level affiliate links never end up doubly active
+- [x] 8C: permission checks through direct requests for every new action and role; `[public-api]` build messages explained and fixed (D-079)
+- [x] 8C: Node 24.24.0: lint and typecheck clean, 625/625 Vitest, Playwright 239/239 (dev + prod 205, accounts 34), build, audit 0
+- [x] 8C: schema change (users status fields, `review_reports`, `click_events` index) tested on worthacent_test and worthacent_e2e_test
+- [x] 8C: owner approval of the worthacent_dev schema change, then snapshot, `db:init`, `db:check` and snapshot comparison (2026-12-19)
+- [x] 8C: owner review (approved 2026-12-19)
+- [x] 8D: media library `/admin/media/`: upload with preview, search and filters, alt text, attribution, rights basis and confirmation, file information, sharp re-encoding to WebP (metadata removed), type, size and dimension checks, publish/unpublish/archive/restore, usage, delete only when unused (password); storage interface with GridFS (D-080)
+- [x] 8D: import commit checks the exact file bytes and a fingerprint of the plan (every planned line plus the id and version of each affected record), so a changed file or catalog is refused even with equal counts
+- [x] 8D: media pickers in the store (logo), deal (image) and homepage (banner) forms; the site shows published library images only and keeps its placeholders otherwise
+- [x] 8D: `/admin/homepage/`: thresholds, limits, activity window, pinned coupons, ranking, hidden sections, promotional banner; versioned and audited
+- [x] 8D: `/admin/verifications/`: re-verification queue, recent records, per-coupon history, recording staff checks and merchant confirmations (append-only), rules editing for administrators
+- [x] 8D: `/admin/import/`: browser dry run (editors) and commit (administrators, password, reviewed file, unchanged counts); CSV exports of categories, stores, coupons and deals (no user data; codes only for published coupons)
+- [x] 8D: Node 24.24.0: lint and typecheck clean, 666/666 Vitest, Playwright 243/243 (dev + prod 205, accounts 38), build, audit 0
+- [x] 8D: schema change (`media`, `media_files.files`, `media_files.chunks`) tested on worthacent_test and worthacent_e2e_test
+- [x] 8D: owner approval (2026-12-19); snapshot, `db:init`, `db:check` (schema matches code) and snapshot comparison (22 of 25 identical; only the 3 new empty collections differ)
+- [x] 8D: owner review
+- [x] 8D close: browser tests for committing an import (wrong password refused, then committed as a draft) and editing the verification rules, in the super administrator's session (no extra sign-ins, no limits changed)
+- [x] 8E: authors `/admin/authors/` (real people only; consent recorded once with who and when, required to publish; photo from the media library)
+- [x] 8E: articles `/admin/articles/` (guide or research, Markdown body, authors, sources, featured flag and image, SEO fields, staff preview; publish rules; drafts deleted only if never published)
+- [x] 8E: safe Markdown renderer (no raw HTML; https and internal links only; nofollow on external links)
+- [x] 8E: public `/blog/`, `/research/`, `/blog/{slug}/`, `/author/{slug}/` (not found until a public article exists); homepage guides band reads published articles
+- [x] 8E: SEO settings `/admin/seo/` for the main pages (title, description, canonical path, sharing image, noindex, sitemap flag, preview), applied over generated metadata
+- [x] 8E: redirects `/admin/redirects/` (password; content addresses only; no live pages, loops or chains; repointing)
+- [x] 8E: audit-log viewer `/admin/audit-logs/` (filters, before/after, own-only for moderators and editors, CSV for administrators)
+- [x] 8E: site settings `/admin/settings/` (verification rules moved here; retention and indexing shown read-only)
+- [x] 8E: schema change (`articles`, `authors`, `seo_metadata`) tested on worthacent_test and worthacent_e2e_test
+- [x] 8E: Node 24.24.0: lint and typecheck clean, 697/697 Vitest, build, Playwright dev + prod 205/205 and accounts (see TESTING_REPORT), audit 0
+- [x] 8E: owner approval of the worthacent_dev schema change, then snapshot, `db:init`, `db:check` and snapshot comparison (2026-12-20: 25 of 28 collections identical, 3 new empty)
+- [x] Phase 8 close: regression test for an import option changed after the dry run
+- [x] 8E: owner review; Phase 8 completion and approval (2026-12-20); final Node 24.24.0 validation and secret scan (TESTING_REPORT "Phase 8: closing")
 ## Phase 9 — Verification and analytics  ·  O-12
 ## Phase 10 — SEO and optimization
 - [ ] **Search scalability review (D-067, D-069):** re-measure mid-word store search and the deal search, and the deals filter options (read at most 20,000 live deals); choose index-key scan, n-grams or Atlas Search before about 10,000 published stores or search p95 > 150 ms
-- [ ] **MANDATORY launch fix (D-064, D-066):** unknown and unpublished `/store/{slug}/` URLs, unknown `/stores/{letter}/`, `/category/…/`, `/deal/{slug}/` and `/holidays/{slug}/` URLs, invalid `/deals/` filters and out-of-range `?page=` URLs, must return HTTP 404 (today: 200 with noindex, because the response streams)
+- [ ] **MANDATORY launch fix (D-064, D-066):** unknown and unpublished `/store/{slug}/` URLs, unknown `/stores/{letter}/`, `/category/…/`, `/deal/{slug}/` and `/holidays/{slug}/` URLs, `/blog/` and `/research/` without a public article, unknown `/blog/{slug}/` and `/author/{slug}/` URLs (D-081), invalid `/deals/` filters and out-of-range `?page=` URLs, must return HTTP 404 (today: 200 with noindex, because the response streams)
 ## Phase 11 — Final testing
 ## Phase 12 — Deployment  ·  O-8 (requires owner approval)

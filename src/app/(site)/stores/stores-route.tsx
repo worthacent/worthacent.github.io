@@ -22,6 +22,7 @@ import {
 import type { StoresDirectoryData } from "@/features/directory/types";
 import { isValidSlug } from "@/lib/text";
 import { safeErrorMessage } from "@/lib/errors";
+import { applyPageSeo, getPageSeo } from "@/features/seo/overrides";
 import { StoresDirectory } from "@/components/directory/stores-directory";
 
 /** Production: only routes that exist (D-032). */
@@ -51,7 +52,7 @@ const directory = cache(async function directory(letter: string | null, category
   }
 });
 
-export async function storesMetadata(letter: string | null, searchParams: SearchParams): Promise<Metadata> {
+async function storesBaseMetadata(letter: string | null, searchParams: SearchParams): Promise<Metadata> {
   const input = parseInput(letter, await searchParams);
   const data = input ? await directory(input.letter, input.category, input.page).catch(() => null) : null;
   if (!input || !data) return { title: "Page not found" };
@@ -65,6 +66,14 @@ export async function storesMetadata(letter: string | null, searchParams: Search
     siteUrl: SITE.url,
     defaultOpenGraph,
   });
+}
+
+/** The unfiltered /stores/ first page also gets the SEO settings of "All stores" (Phase 8E, D-081). */
+export async function storesMetadata(letter: string | null, searchParams: SearchParams): Promise<Metadata> {
+  const sp = await searchParams;
+  const meta = await storesBaseMetadata(letter, Promise.resolve(sp));
+  const plain = letter === null && sp.category === undefined && (sp.page === undefined || sp.page === "1");
+  return plain && meta.title !== "Page not found" ? applyPageSeo(meta, await getPageSeo("stores")) : meta;
 }
 
 export async function StoresRouteContent({ letter, searchParams }: { letter: string | null; searchParams: SearchParams }) {
