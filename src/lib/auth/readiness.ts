@@ -113,3 +113,16 @@ export async function contentReady(db: Db): Promise<boolean> {
   if (ok) remember(db, "content");
   return ok;
 }
+
+/**
+ * Phase 9 (D-082): `daily_statistics`, created by `npm run db:init`. Until it
+ * exists the reports page shows the live figures only, says long-term history
+ * is not available yet, and the rollup refuses to run. Only a positive result is cached.
+ */
+export async function analyticsReady(db: Db): Promise<boolean> {
+  if (phase8cReady.get(db.databaseName)?.has("analytics")) return true;
+  const names = new Set((await db.listCollections({}, { nameOnly: true }).toArray()).map((c) => c.name));
+  const ok = names.has("daily_statistics");
+  if (ok) remember(db, "analytics");
+  return ok;
+}

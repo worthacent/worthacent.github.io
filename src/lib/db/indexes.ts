@@ -163,6 +163,11 @@ export function indexDefinitions(options: { clickRetentionDays: number }): Recor
       { key: { status: 1, name: 1 }, name: "status_name" },
     ],
     seo_metadata: [],
+    // Phase 9 (D-082): one row per day, metric and store (site-wide rows have no storeId).
+    daily_statistics: [
+      { key: { metric: 1, day: 1, storeId: 1 }, name: "day_metric_store_unique", unique: true },
+      { key: { storeId: 1, metric: 1, day: -1 }, name: "store_history", partialFilterExpression: { storeId: { $type: "objectId" } } },
+    ],
     // GridFS indexes, with the names and keys the MongoDB driver itself uses, so it never adds its own.
     "media_files.files": [{ key: { filename: 1, uploadDate: 1 }, name: "filename_1_uploadDate_1" }],
     "media_files.chunks": [{ key: { files_id: 1, n: 1 }, name: "files_id_1_n_1", unique: true }],

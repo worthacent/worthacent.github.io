@@ -87,7 +87,7 @@ test("the super administrator sets up 2FA and then sees every 8C section", async
   await page.getByRole("button", { name: "Turn on two-factor authentication" }).click();
   await expect(page).toHaveURL(/\/admin\/security\/\?enabled=1$/);
   await expect(adminNav(page).getByRole("link")).toHaveText([
-    "Dashboard", "Moderation queue", "Submissions", "Reviews", "Verifications", "Merchants", "Categories", "Coupons", "Deals", "Articles", "Authors", "Media", "Homepage", "SEO", "Redirects", "Import and export", "Users", "Affiliate links", "Audit log", "Settings", "Security",
+    "Dashboard", "Reports", "Moderation queue", "Submissions", "Reviews", "Verifications", "Merchants", "Categories", "Coupons", "Deals", "Articles", "Authors", "Media", "Homepage", "SEO", "Redirects", "Import and export", "Users", "Affiliate links", "Audit log", "Settings", "Security",
   ]);
 });
 
@@ -469,3 +469,95 @@ test("SEO settings apply to the page; a redirect needs the password and then ans
   expect(csv.status()).toBe(200);
   expect((await csv.text()).replace(/^\uFEFF/, "").split("\r\n")[0]).toBe("created_at,actor_id,action,entity,entity_id,before,after");
 });
+
+/* ------------------------------------------------------------------ */
+/* Phase 9 (D-082): vote moderation and reports                        */
+/* ------------------------------------------------------------------ */
+
+const SHOTS9 = "docs/screenshots/phase9";
+async function shot9(page: Page, name: string) {
+  for (const [label, width] of [["mobile", 390], ["desktop", 1440]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.screenshot({ path: `${SHOTS9}/${name}-${label}.png`, fullPage: true, caret: "initial", animations: "disabled" });
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+}
+
+test("a shopper's vote is listed as feedback, set aside with a reason and restored; the coupon's status never changes", async () => {
+  const page = superPage;
+  // The coupon approved earlier in this file is live and has never been checked.
+  await page.goto("/admin/verifications/");
+  await page.getByRole("link", { name: COUPON_FIXED }).click();
+  await expect(page).toHaveURL(/\/admin\/verifications\/[0-9A-Za-z]{12}\/$/);
+  const offerId = /\/admin\/verifications\/([0-9A-Za-z]{12})\//.exec(page.url())![1]!;
+
+  // A real vote from this browser's session. Votes are keyed to the anonymous browser session (D-017),
+  // also when signed in, so it is listed as "Guest" and the session key is never shown.
+  const status = await page.evaluate(async (id) => (await fetch(`/api/offers/${id}/vote/`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vote: "failed" }) })).status, offerId);
+  expect(status).toBe(200);
+  // And a real outbound click (Show code), so the reports have a record to count.
+  // Headless browsers are not counted as clicks (bot rule), so this request says it is a desktop browser.
+  const out = await page.request.get(`/out/c/${offerId}/`, { maxRedirects: 0, headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 Edg/140.0" } });
+  expect([302, 303, 307]).toContain(out.status());
+
+  await page.reload();
+  await waitForHydration(page, "[data-testid=vote-flag-form] button[type=submit]");
+  const section = page.getByTestId("vote-moderation");
+  await expect(section.getByTestId("vote-counts")).toHaveText("Counting: 0 worked, 1 did not work. Set aside: 0.");
+  await expect(section.getByRole("listitem").filter({ hasText: "Guest" })).toContainText("Did not work");
+  await expect(section).not.toContainText("a:");
+  await expect(page.getByTestId("verification-summary")).toContainText("Successful checks0");
+  await check(page);
+  await shot9(page, "admin-vote-moderation");
+
+  // A reason is required.
+  await section.getByRole("button", { name: /^Set aside/ }).click();
+  await expect(section.getByText("Choose why this vote should not count.")).toBeVisible();
+  await section.getByLabel(/^Reason/).selectOption("conflict_of_interest");
+  await section.getByRole("button", { name: /^Set aside/ }).click();
+  await expect(page).toHaveURL(/\?saved=vote_flagged#v-votes$/);
+  await expect(page.getByText("Vote set aside. It no longer counts in the public tallies or the recheck queue.")).toBeVisible();
+  await expect(page.getByTestId("vote-counts")).toHaveText("Counting: 0 worked, 0 did not work. Set aside: 1.");
+  await check(page);
+  await shot9(page, "admin-vote-set-aside");
+  await waitForHydration(page, "[data-testid=vote-flag-form] button[type=submit]");
+  await page.getByTestId("vote-moderation").getByRole("button", { name: /^Restore/ }).click();
+  await expect(page).toHaveURL(/\?saved=vote_restored#v-votes$/);
+  await expect(page.getByTestId("vote-counts")).toHaveText("Counting: 0 worked, 1 did not work. Set aside: 0.");
+  // Feedback never changed the coupon's verification.
+  await expect(page.getByTestId("verification-summary")).toContainText("Successful checks0");
+  await expect(page.getByTestId("verification-summary")).toContainText("Failed checks0");
+
+  await page.goto("/admin/audit-logs/?action=vote.");
+  await expect(page.getByTestId("audit-row").filter({ hasText: "vote.flag" }).first()).toBeVisible();
+  await expect(page.getByTestId("audit-row").filter({ hasText: "vote.restore" }).first()).toBeVisible();
+});
+
+test("reports count the real records, switch periods, and an administrator updates the daily statistics", async () => {
+  const page = superPage;
+  await page.goto("/admin/reports/");
+  await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible();
+  await expect(adminNav(page).getByRole("link", { name: "Reports" })).toBeVisible();
+  // The click recorded in the previous test is counted; nothing is estimated.
+  expect(Number((await page.getByTestId("clicks-coupon").innerText()).replace(/,/g, ""))).toBeGreaterThanOrEqual(1);
+  await expect(page.getByTestId("top-coupons")).toContainText(COUPON_FIXED);
+  expect(Number(await page.getByTestId("feedback-failed").innerText())).toBeGreaterThanOrEqual(1);
+  await expect(page.getByTestId("report-clicks")).toContainText("It is not a purchase");
+  await expect(page.getByText(/revenue|conversion rate|commission earned/i)).toHaveCount(0);
+  await check(page);
+  await shot9(page, "admin-reports");
+
+  await page.getByLabel("Period", { exact: true }).selectOption("7");
+  await page.getByRole("button", { name: "Show" }).click();
+  await expect(page).toHaveURL(/\/admin\/reports\/\?period=7$/);
+  await expect(page.getByText("Daily numbers (7 days)")).toBeVisible();
+
+  await waitForHydration(page, "[data-testid=rollup-form] button[type=submit]");
+  await page.getByRole("button", { name: "Update daily statistics now" }).click();
+  await expect(page).toHaveURL(/\/admin\/reports\/\?saved=stats_updated$/);
+  await expect(page.getByText("Daily statistics updated.")).toBeVisible();
+  await expect(page.getByTestId("history-months")).toBeVisible();
+  await check(page);
+  await shot9(page, "admin-reports-history");
+});
+

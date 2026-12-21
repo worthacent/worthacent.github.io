@@ -227,7 +227,7 @@ test("administrators must set up 2FA before anything else in the admin area", as
   // The rest of the admin area is open now.
   await adminNav(page).getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
-  await expect(adminNav(page).getByRole("link")).toHaveText(["Dashboard", "Moderation queue", "Submissions", "Reviews", "Verifications", "Merchants", "Categories", "Coupons", "Deals", "Articles", "Authors", "Media", "Homepage", "SEO", "Redirects", "Import and export", "Users", "Affiliate links", "Audit log", "Settings", "Security"]);
+  await expect(adminNav(page).getByRole("link")).toHaveText(["Dashboard", "Reports", "Moderation queue", "Submissions", "Reviews", "Verifications", "Merchants", "Categories", "Coupons", "Deals", "Articles", "Authors", "Media", "Homepage", "SEO", "Redirects", "Import and export", "Users", "Affiliate links", "Audit log", "Settings", "Security"]);
   const activity = page.getByRole("table", { name: /most recent audited actions/ });
   await expect(activity.getByRole("row", { name: /Test Administrator Turned on two-factor authentication/ })).toBeVisible();
   // Recovery codes never reach the audit log or the page again.

@@ -34,6 +34,9 @@ export function AdminHeading({ title, description, action, back }: { title: stri
 const SAVED: Record<string, string> = {
   created: "Created. It is live on the site only when its status is Published.",
   updated: "Changes saved. Public pages show them within a few seconds.",
+  vote_flagged: "Vote set aside. It no longer counts in the public tallies or the recheck queue.",
+  vote_restored: "Vote restored. It counts again.",
+  stats_updated: "Daily statistics updated.",
   recorded: "Verification recorded. The coupon's status and public pages are updated within a few seconds.",
   merged: "Merged. The duplicate was disabled and its address now redirects here.",
   // Phase 8C (D-079).

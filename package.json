@@ -17,7 +17,9 @@
     "test:e2e": "playwright test",
     "data:import": "tsx --conditions=react-server scripts/data-import.ts",
     "data:recompute-stats": "tsx --conditions=react-server scripts/data-recompute-stats.ts",
+    "data:rollup-stats": "tsx --conditions=react-server scripts/data-rollup-stats.ts",
     "data:home-settings": "tsx --conditions=react-server scripts/data-home-settings.ts",
+    "bench:analytics": "tsx --conditions=react-server scripts/bench-analytics.ts",
     "bench:home": "tsx --conditions=react-server scripts/bench-home.ts",
     "admin:role": "tsx --conditions=react-server scripts/admin-role.ts",
     "admin:reset-2fa": "tsx --conditions=react-server scripts/admin-reset-2fa.ts"

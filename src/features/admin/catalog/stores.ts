@@ -12,6 +12,8 @@ import { recordMove } from "@/features/redirects/repository";
 import { storeDocSchema, type StoreDoc } from "@/features/stores/model";
 import { createStore } from "@/features/stores/repository";
 import { recomputeStoreStats } from "@/features/stores/stats";
+import { moveStoreDailyStatistics } from "@/features/analytics/merge";
+import { analyticsReady } from "@/lib/auth/readiness";
 import { compact, diff, PAGE_SIZE } from "./shared";
 import type { SaveResult } from "./categories";
 
@@ -180,8 +182,9 @@ export type MergeResult = { ok: true; moved: MergePreview } | { ok: false; reaso
 
 /**
  * Merges a duplicate store into the store that stays (D-078), in one
- * transaction: coupons, deals, verification records, click records,
- * submissions and affiliate links move; reviews and saved stores move unless
+ * transaction: coupons, deals, verification records, click records, per-store
+ * daily statistics (added into the target's rows, D-082), submissions and
+ * affiliate links move; reviews and saved stores move unless
  * that person already has one on the target (those stay with the disabled
  * duplicate, hidden, so no shopper content is deleted). The duplicate is
  * disabled (not deleted), its name becomes an alias of the target, and its
@@ -193,6 +196,9 @@ export async function mergeStores(db: Db, source: StoreDoc, target: StoreDoc, ac
   const preview = await previewMerge(db, source, target, now);
   if (preview.conflictingCodes.length) return { ok: false, reason: "conflicting_codes", conflictingCodes: preview.conflictingCodes };
 
+  // Checked before the transaction: a write inside it would create a missing
+  // collection implicitly, without its validator.
+  const moveStatistics = await analyticsReady(db);
   const session = db.client.startSession();
   let changed = false;
   class Changed extends Error {}
@@ -214,6 +220,7 @@ export async function mergeStores(db: Db, source: StoreDoc, target: StoreDoc, ac
       await col(db, "deals").updateMany({ storeId: source._id }, moveStamped, opts);
       await col(db, "coupon_verifications").updateMany({ storeId: source._id }, move, opts);
       await col(db, "click_events").updateMany({ storeId: source._id }, move, opts);
+      if (moveStatistics) await moveStoreDailyStatistics(db, source._id, target._id, now, session);
       await col(db, "submissions").updateMany({ storeId: source._id }, move, opts);
       // Store-level affiliate links (D-079): one active link per scope. The
       // duplicate's links move but are switched off, unless the store that

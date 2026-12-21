@@ -220,7 +220,22 @@ Legend:
 - [x] 8E: owner approval of the worthacent_dev schema change, then snapshot, `db:init`, `db:check` and snapshot comparison (2026-12-20: 25 of 28 collections identical, 3 new empty)
 - [x] Phase 8 close: regression test for an import option changed after the dry run
 - [x] 8E: owner review; Phase 8 completion and approval (2026-12-20); final Node 24.24.0 validation and secret scan (TESTING_REPORT "Phase 8: closing")
-## Phase 9 — Verification and analytics  ·  O-12
+## Phase 9 — Verification and analytics  ·  O-12. **Started 2026-12-20 (owner instruction). Implemented (D-082), pending owner review; its schema change (`daily_statistics`) is not applied to worthacent_dev.**
+- [x] Verification records, history, freshness, recheck queue and success rate over trusted records with sample size (reused: Phase 4, 8D, D-016)
+- [x] Working and failed feedback kept separate from verification; one vote per voter, session and daily-IP rate limits (reused: Phase 4, D-017, D-023)
+- [x] Staff vote moderation: set aside with a listed reason, restore, audited; guests shown as "Guest" only (D-082)
+- [x] Reports `/admin/reports/`: clicks by type, merchant, coupon, deal and affiliate link; distinct browsers per day; daily chart and table; weekly checks; live verification states; feedback; expiry; stated discounts; monthly additions (D-082)
+- [x] Daily statistics rollup (`npm run data:rollup-stats`, admin button), idempotent, totals kept after click deletion, snapshots never backfilled (D-082)
+- [x] Performance: `npm run bench:analytics` on an isolated database; rollup moved to `$merge` (391 s → 88 s for a full backfill of 300,000 clicks)
+- [x] Node 24.24.0 validation (TESTING_REPORT "Phase 9" and "Phase 9: approval-readiness checks"): lint, typecheck, build, Playwright dev + prod 205/205, accounts 44/44, audit 0, secret scan clean, worthacent_dev unchanged; `test:all` 717/718 on 2026-12-20 (a source-scan test timed out during worker start-up contention), then **718/718** on 2026-12-21 with the same configuration and limits
+- [x] Store merge also moves the duplicate's per-store `daily_statistics` rows into the kept store, summed per day and metric, in the same transaction (owner-approved correction 2026-12-21; TESTING_REPORT "Phase 9: corrections")
+- [x] Rollup "distinct browsers per day" counted one day at a time (bounded memory per aggregation; same definition and results, tested against the previous aggregation) (owner-approved correction 2026-12-21)
+- [ ] Owner decision: the click report (`/admin/reports/`) still counts distinct browsers for up to 90 days in one aggregation (not changed; see TESTING_REPORT "Phase 9: corrections")
+- [x] Defect fixed: the feedback endpoint refused genuine votes when the server named itself differently from the browser (same-origin check now also accepts the `Host` header)
+- [ ] Owner approval of the `daily_statistics` schema change, then snapshot, `db:init`, `db:check` and snapshot comparison
+- [ ] Owner decisions: coupon health score (O-12); community checkout evidence submission; the "sufficient data" threshold for public historical charts; rejected-submission purge period
+- [ ] Scheduling `npm run data:rollup-stats -- --days 2` once a day (deployment, Phase 12)
+- [ ] Owner review; Phase 9 completion and approval
 ## Phase 10 — SEO and optimization
 - [ ] **Search scalability review (D-067, D-069):** re-measure mid-word store search and the deal search, and the deals filter options (read at most 20,000 live deals); choose index-key scan, n-grams or Atlas Search before about 10,000 published stores or search p95 > 150 ms
 - [ ] **MANDATORY launch fix (D-064, D-066):** unknown and unpublished `/store/{slug}/` URLs, unknown `/stores/{letter}/`, `/category/…/`, `/deal/{slug}/` and `/holidays/{slug}/` URLs, `/blog/` and `/research/` without a public article, unknown `/blog/{slug}/` and `/author/{slug}/` URLs (D-081), invalid `/deals/` filters and out-of-range `?page=` URLs, must return HTTP 404 (today: 200 with noindex, because the response streams)

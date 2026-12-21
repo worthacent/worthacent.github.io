@@ -1164,3 +1164,84 @@ Owner-approved: the 8E implementation and its schema change.
 | `MASTER_PROMPT.md`, `AGENTS.md` | unchanged |
 
 Earlier-phase screenshots rewritten by the test runs were restored; only `docs/screenshots/phase8/` changed.
+
+## Phase 9: verification and analytics (2026-12-20, assistant-run, Node.js 24.24.0)
+
+Implemented per D-082; pending owner review. The schema change (`daily_statistics`) is tested on worthacent_test, worthacent_e2e_test and worthacent_bench_test only; it is **not applied** to worthacent_dev.
+
+| Check | Result |
+|---|---|
+| Lint, typecheck | clean |
+| New tests | `tests/unit/analytics-9.test.ts` 11/11 (report periods and days, retention window, countable days, the feedback endpoint's origin check); `tests/integration/analytics-9.test.ts` 9/9 (closed validator, click privacy, click report, retention window, rollup permissions and audit, rollup totals, idempotence and retention, snapshot and history, verification report from trusted records only, vote set-aside and restore, catalog report) |
+| `npm run test:all` | **717/718** (47 files). The one failure is `tests/unit/brand.test.ts` "no temporary SVG icon, ¢ mark component or text wordmark remains in the source": **timed out at 5 s** (9.6 s) while every worker was starting; it walks the whole source tree. Its time limit was not changed. Run alone it passes in 0.35 s, and the whole unit project passes **344/344** in 1.6 s. The same timeout happened in an earlier interrupted run when free memory was low (about 1.3 GB of 16 GB); no source file matches its pattern. Earlier attempts: one lost DNS to the database mid-run (every database file failed to connect; not a code failure), one was cut off when the session ended |
+| Production build | exit 0; no warnings, errors or `[public-api]` lines; `/admin/reports` built |
+| `npx playwright test --project dev --project prod` | **205/205** (worthacent_dev, GET/HEAD only; no `ECONNREFUSED`) |
+| `npx playwright test --project accounts` | **44/44** on worthacent_e2e_test (reseeded); new: vote set-aside and restore, reports and the daily statistics update |
+| `npm audit` | 0 vulnerabilities |
+| worthacent_dev | read-only snapshots before and after every run: 28 of 28 collections identical to the Phase 8 close snapshot. `db:check`: the only difference is the missing `daily_statistics` collection |
+| Secrets | 7 secret values checked against 1,037 files: none found (one scratchpad log holding the database host name from a DNS error was deleted first) |
+| `MASTER_PROMPT.md`, `AGENTS.md` | unchanged |
+
+**Performance** (`npm run bench:analytics`, isolated `worthacent_bench_test`, BENCH FIXTURE data, dropped afterwards; 300,000 clicks, 5,000 coupons, 20,000 votes, 5,000 checks):
+
+| Query | Time | Plan |
+|---|---|---|
+| Click report, 7 / 30 / 90 days | 777 / 820 / 2,185 ms | IXSCAN `retention_ttl` |
+| Verification report | 538 ms | COUNT_SCAN `live_feed` |
+| Expiry and discounts | 675 ms | |
+| History | 253 ms | IXSCAN `day_metric_store_unique` |
+| Rollup, first full run / 2-day run | 87.5 s / 9.9 s | `$merge` on the unique index |
+
+**Defects found and fixed during Phase 9:**
+1. **Feedback refused for genuine visitors (Phase 4 code).** The same-origin check compared `Origin` only with the host in `request.url`; `next dev --hostname 127.0.0.1` rebuilds that URL as `localhost`, so a real vote got 403 (a reverse proxy can do the same). It now also accepts the host the browser addressed (`Host`). Other sites, a missing or `null` Origin and lookalike hosts are still refused: unit tests, a live probe (`127.0.0.1` → accepted, other site → 403) and the prod test "feedback rejects cross-site and unknown offers".
+2. **Rollup speed.** One upsert per row took 391 s for a full backfill of the benchmark; moved to `$merge` (88 s). The admin button covers the last 7 days; the command takes `--days`.
+3. **Rollup update pipeline.** A scripted edit had turned `$$new.value` into `$new.value` (JavaScript replacement strings treat `$$` as `$`), so the second run failed validation; fixed and covered by the idempotence test.
+4. **Report chart labels** were cut off ("No…", "De…") on 30- and 90-day charts; the first and last labels now overflow their narrow columns inward.
+5. Test-only: a locator matched both the period form and its select (`exact: true`); the vote test expected a member name, but votes are keyed to the browser session (D-017) and listed as "Guest".
+
+**Environment note:** two development servers started earlier in the session had grown to 7.4 GB and 2.6 GB and left 2 MB free, which made browser tests time out; they were restarted. No limit or timeout was raised.
+
+Earlier-phase screenshots rewritten by the test runs were restored; only `docs/screenshots/phase9/` is new.
+
+## Phase 9: approval-readiness checks (2026-12-21, assistant-run, Node.js 24.24.0)
+
+Conditional approval by the owner (2026-12-21): investigate the remaining timeout, review the `daily_statistics` migration, document the open decisions. No database change, commit or Phase 10 work.
+
+| Check | Result |
+|---|---|
+| `test:all` (unchanged configuration and limits, JSON timings recorded) | **718/718** (47 files, 997 s). The brand source-scan test passed in 345 ms |
+| The earlier timeout (`tests/unit/brand.test.ts`, "no temporary SVG icon, ¢ mark component or text wordmark remains in the source") | **Not a test defect.** It checks the intended requirement (no `LogoMark`, `/icon.svg` or `>ACent<` in any `.ts`, `.tsx` or `.css` file under `src/`) in one synchronous pass: 641 `stat` calls and 424 file reads, about 0.2–0.4 s normally. It is the first unit file to start (0.0 s), while every worker is starting. In the two failing runs, test-environment setup took 24% of the run time against 2–3% in the passing runs (Phase 8 close and this run), and free memory was 1.3–2.8 GB: start-up contention. No limit was raised and the test was not changed. A run interrupted on 2026-12-20/21 while the computer slept (durations of 6–9 hours, dropped database connections) is not counted; in it, too, the brand test passed (200 ms) |
+| worthacent_dev | read-only inventory (counts, document hashes, validators and full index definitions): 28 collections, 19 of 19 stores published, 33 of 33 categories published, 104 audit entries, settings `verification_rules`; identical to the Phase 8 close snapshot. `db:check`: MongoDB 8.0; the only difference is the missing `daily_statistics` |
+
+**Findings from the migration review (no change made):**
+- `npm run db:init` visits every collection: it creates missing ones with their validator, runs `collMod` only where a validator differs (none today), calls `createIndex` for every defined index (a no-op when an identical index exists), changes the click-retention TTL in place only if `CLICK_EVENT_RETENTION_DAYS` differs from the live index (it matches today), and inserts the `verification_rules` settings document only if missing (it exists). It never drops anything. The steps are not one transaction: a failure part-way leaves the earlier steps applied, and a rerun completes them.
+- A store merge moves the source store's `click_events` to the target (`src/features/admin/catalog/stores.ts`), but not its `daily_statistics` rows. Site-wide totals are unaffected; per-store rows already written stay under the merged store, and days older than the click retention cannot be recounted for the target. No page shows per-store history yet. A fix (moving and summing those rows in the merge transaction) awaits the owner's approval.
+- The rollup groups the "distinct browsers per day" count by day and browser key; at large volumes this group can exceed MongoDB's 100 MB per-stage memory and must spill to disk (allowed by default on MongoDB 8.0; whether the Atlas cluster tier permits it is unverified). The benchmark had at most 20,000 browser keys.
+
+## Phase 9: corrections (2026-12-21, assistant-run, Node.js 24.24.0)
+
+Two narrowly scoped corrections approved by the owner on 2026-12-21. No database change to worthacent_dev, no commit, Phase 9 stays open.
+
+**1. Store merge moves per-store daily statistics** (`src/features/analytics/merge.ts`, new; called from `mergeStores` in `src/features/admin/catalog/stores.ts`; `STORE_METRICS` in `src/features/analytics/model.ts`). Inside the existing merge transaction, every `daily_statistics` row of the duplicate store for `clicks.coupon_reveal|deal_out|store_visit|affiliate` is added (`$inc`, upsert on the unique day + metric + store key) into the kept store's row for the same day and metric, then the duplicate's rows are deleted. Site-wide rows (no `storeId`) and snapshot metrics are not touched, so site-wide totals cannot change. A second merge of the same duplicate finds no rows and changes nothing. When the collection does not exist yet (worthacent_dev today) the step is skipped (`analyticsReady`), because a write inside a transaction would create the collection without its validator. Permissions, password check, audit entry and redirect are unchanged.
+
+**2. Rollup counts distinct browsers one day at a time** (`distinctDailyCounts` in `src/features/analytics/rollup.ts`). The previous single aggregation grouped every (day, browser key) pair of the whole range at once, which at large volumes can exceed MongoDB's 100 MB per-stage memory. It is now one aggregation per Eastern Time day (same `$match` on `createdAt` and string `dedupeKey`, same `retention_ttl` index), four days at a time. `allowDiskUse` was not chosen: whether the Atlas tier permits spilling is unverified, and it would not bound memory. The metric definition is unchanged.
+
+| Check | Result |
+|---|---|
+| New integration tests (`tests/integration/admin-8c.test.ts`, TEST FIXTURE rows on worthacent_test) | merged counts summed per day and metric, including an overlapping day; duplicate keeps no row; site-wide row unchanged; one row per key; a repeated merge moves nothing more; the existing mid-transaction failure test now also proves `daily_statistics` is rolled back; a merge never creates the missing collection |
+| New integration test (`tests/integration/analytics-9.test.ts`) | `distinctDailyCounts` returns exactly the same per-day counts as the previous single aggregation (kept in the test as reference) over day boundaries (first and last millisecond), repeated keys, keyless clicks; a day without clicks returns nothing |
+| Mutation check | with the merge call disabled, 2 of the new tests fail; restored |
+| Affected files | 35/35 (admin-8c + analytics-9) |
+| `npm run bench:analytics` (isolated worthacent_bench_test, dropped) | full rollup 95.5 s (448 site-wide rows) against 87.5 s earlier; 2-day rollup 9.9 s against 9.9 s; report timings within earlier range; same index plans. One measurement each on a day when seeding was also slower (170 s against 121 s): **no speed claim**; the change bounds memory per aggregation |
+| `test:all` run 7 (after both fixes) | 715/722: 7 failures, all in `tests/integration/real-content.test.ts` (import and publish workflow, not touched by either fix): two timeouts (one test took 228 s where it normally takes about 21 s) and five assertions that depend on them |
+| `real-content.test.ts` alone, unchanged | 11/11 (76 s; the 228 s test took 21 s) |
+| `test:all` run 8, unchanged configuration and limits | **722/722** (47 files, 884 s) |
+| lint, typecheck (`next typegen && tsc`) | exit 0, exit 0 |
+| `npm run build` | exit 0, no warnings, 89/89 pages |
+| Playwright dev + prod | **205/205** |
+| Playwright accounts (isolated worthacent_e2e_test, reseeded) | **44/44** |
+| `npm audit` | 0 vulnerabilities |
+| Secret scan | 0 hits in 1,058 files; `.env.local` ignored by git |
+| worthacent_dev (read-only inventory) | identical to the pre-migration baseline: 28 collections, document hashes, validators and indexes; 19/19 stores and 33/33 categories published, 104 audit entries |
+
+Not changed (owner decision): the click report on `/admin/reports/` still counts distinct browsers for up to 90 days in one aggregation; per-day processing there would mean up to 90 queries per page view.

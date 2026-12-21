@@ -9,6 +9,8 @@ export type AdminSection = { href: string; label: string; permission: Permission
 
 export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { href: "/admin/", label: "Dashboard", permission: "dashboard.view" },
+  // Phase 9 (D-082).
+  { href: "/admin/reports/", label: "Reports", permission: "dashboard.view_content" },
   { href: "/admin/moderation/", label: "Moderation queue", permission: "moderation.manage" },
   // Phase 8C (D-079).
   { href: "/admin/submissions/", label: "Submissions", permission: "moderation.manage" },

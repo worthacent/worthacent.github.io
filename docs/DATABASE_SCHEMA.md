@@ -167,6 +167,16 @@ The code (`src/lib/db/validators.ts`, `src/lib/db/indexes.ts`) is authoritative;
 - New audit actions: `author.create`, `author.update`, `author.consent`, `author.delete`, `article.create`, `article.update`, `article.publish`, `article.unpublish`, `article.delete`, `seo.update`, `redirect.create`, `redirect.update`, `redirect.activate`, `redirect.deactivate`, `audit.export`.
 - Until the change is applied, worthacent_dev keeps working: the article, author and SEO admin pages say the feature is not available yet, the content pages answer 404 and every page keeps its generated metadata (readiness check `contentReady`).
 
+## Phase 9 additions (D-082; proposed: tested on `worthacent_test`, `worthacent_e2e_test` and `worthacent_bench_test`, **not applied to `worthacent_dev`** until the owner approves)
+- `daily_statistics` (new, **closed** validator like `click_events`: no other field can be stored): `day` ("YYYY-MM-DD", Eastern Time calendar day, D-024), `metric` (`clicks.coupon_reveal|clicks.deal_out|clicks.store_visit|clicks.affiliate|clicks.distinct_daily|coupons.live|coupons.verified|deals.live`), optional `storeId` (absent for site-wide totals), `value` (whole number ≥ 0), `computedAt`. Indexes `day_metric_store_unique` {metric, day, storeId} (unique; one row per day, metric and store) and `store_history` {storeId, metric, day↓} (partial, where `storeId` exists).
+- Counts only: no visitor, session, user, IP address, click key or revenue field exists or can be added. `clicks.distinct_daily` is the number of distinct daily click keys (D-018) on that day, stored as a number.
+- Counted metrics (`clicks.*`) are written only for complete days whose raw click rows all still exist, so retention never lowers a stored total. Snapshot metrics (`coupons.*`, `deals.live`) are written only for the day the rollup runs; past days are never backfilled or estimated.
+- Written only by `npm run data:rollup-stats` and the administrators' "Update daily statistics now" button (audit action `stats.rollup`). Per-store rows are written by the database with `$merge` on the unique index.
+- Store merge (correction approved 2026-12-21): in the merge transaction, the duplicate's per-store click rows (`clicks.coupon_reveal|deal_out|store_visit|affiliate`) are added into the kept store's row for the same day and metric (created if missing), then removed from the duplicate. Site-wide rows and snapshot metrics are never touched. Skipped while the collection does not exist, so a merge never creates it without its validator.
+- Retention: kept until the owner sets a limit (aggregates only, no personal data). Proposed in D-082.
+- `coupon_votes`: no schema change. Staff can now set a vote aside (`flagged: true`) or restore it; the reason is kept in the audit log (`vote.flag`, `vote.restore`).
+- Until the change is applied, worthacent_dev keeps working: the reports page shows every live figure, says long-term history is not available yet, and the rollup refuses to run (readiness check `analyticsReady`).
+
 ## Duplicate coupon detection
 - **Same store and same normalized code** among coupons that are `published`/`pending` and not expired: blocked on admin create, and flagged as `duplicateOfId` on submissions.
 - Without a code: same store, same `offerType` and `discount.value`, and a title similarity check. Flagged for review, never auto-rejected.
@@ -183,7 +193,7 @@ The thresholds (30 days / 3 votes / 5 records) are stored in `settings._id = "ve
 7. Community votes are shown separately ("12 people said this worked") and are never presented as verification.
 
 ## Retention (proposed)
-- `click_events`: raw rows for 90 days (TTL), then aggregates in `daily_statistics` only.
+- `click_events`: raw rows for 90 days (TTL), then aggregates in `daily_statistics` only (built in Phase 9, D-082).
 - `rate_limits`: TTL with the window length.
 - Account deletion: personal data is deleted. Approved reviews and submissions are either anonymized ("Former member") or removed, **per owner decision**. Audit logs keep the actor ID only.
 - Rejected submissions: purged after a set period (proposed 180 days).

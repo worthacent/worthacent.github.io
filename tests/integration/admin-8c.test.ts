@@ -58,6 +58,8 @@ import { mergeStoreAction } from "@/features/admin/catalog/actions";
 import { reportReviewAction } from "@/features/community/actions";
 import { createCoupon } from "@/features/coupons/repository";
 import { createStore } from "@/features/stores/repository";
+import { mergeStores } from "@/features/admin/catalog/stores";
+import { initDatabase } from "@/lib/db/init";
 import { resolveCouponOutbound, resolveStoreOutbound } from "@/features/outbound/service";
 import { createOfferSubmission } from "@/features/submissions/repository";
 import { couponSubmissionSchema, offerDedupeKey } from "@/features/submissions/schemas";
@@ -519,6 +521,18 @@ describe("merge atomicity", () => {
       { _id: new ObjectId(), userId: acc.member.id, kind: "store", targetId: keep._id, createdAt: now },
       { _id: new ObjectId(), userId: acc.member2.id, kind: "store", targetId: dupe._id, createdAt: now },
     ]);
+    // Per-store daily statistics (D-082), TEST FIXTURE values. Day A overlaps on
+    // both stores; day B is only on the duplicate, day C only on the store that
+    // stays. One site-wide row, which a merge must not touch.
+    const stat = (day: string, metric: string, value: number, storeId?: ObjectId) => ({ _id: new ObjectId(), day, metric: metric as never, value, computedAt: now, ...(storeId ? { storeId } : {}) });
+    await col(db, "daily_statistics").insertMany([
+      stat("2026-11-02", "clicks.coupon_reveal", 4, dupe._id),
+      stat("2026-11-02", "clicks.affiliate", 1, dupe._id),
+      stat("2026-11-03", "clicks.store_visit", 2, dupe._id),
+      stat("2026-11-02", "clicks.coupon_reveal", 5, keep._id),
+      stat("2026-11-04", "clicks.deal_out", 3, keep._id),
+      stat("2026-11-02", "clicks.coupon_reveal", 9),
+    ]);
     // Each store has an active store-level affiliate link.
     for (const s of [keep, dupe]) {
       const id = new ObjectId();
@@ -529,7 +543,7 @@ describe("merge atomicity", () => {
 
   async function snapshot() {
     const ids = [keep._id, dupe._id];
-    const [stores, coupons, reviews, saved, links, redirects, audits] = await Promise.all([
+    const [stores, coupons, reviews, saved, links, redirects, audits, stats] = await Promise.all([
       col(db, "stores").find({ _id: { $in: ids } }).sort({ _id: 1 }).toArray(),
       col(db, "coupons").find({ storeId: { $in: ids } }).sort({ _id: 1 }).toArray(),
       col(db, "reviews").find({ storeId: { $in: ids } }).sort({ _id: 1 }).toArray(),
@@ -537,8 +551,9 @@ describe("merge atomicity", () => {
       col(db, "affiliate_links").find({ storeId: { $in: ids } }).sort({ _id: 1 }).toArray(),
       col(db, "redirects").find({ fromPath: "/store/test-fixture-merge-dupe/" }).toArray(),
       col(db, "audit_logs").countDocuments({ action: "store.merge" }),
+      col(db, "daily_statistics").find({ $or: [{ storeId: { $in: ids } }, { storeId: { $exists: false }, day: "2026-11-02" }] }).sort({ _id: 1 }).toArray(),
     ]);
-    return JSON.stringify({ stores, coupons, reviews, saved, links, redirects, audits });
+    return JSON.stringify({ stores, coupons, reviews, saved, links, redirects, audits, stats });
   }
 
   const merge = async () => {
@@ -580,5 +595,48 @@ describe("merge atomicity", () => {
     expect(links.filter((l) => l.active)).toHaveLength(1);
     expect(links.find((l) => l.active)!._id).toEqual((await col(db, "stores").findOne({ _id: keep._id }))!.affiliateLinkId);
     expect(await col(db, "audit_logs").countDocuments({ action: "store.merge" })).toBe(1);
+  });
+
+  const statsOf = async (storeId?: ObjectId) =>
+    Object.fromEntries(
+      (await col(db, "daily_statistics").find(storeId ? { storeId } : { storeId: { $exists: false }, day: "2026-11-02" }).toArray()).map((r) => [`${r.day} ${r.metric}`, r.value]),
+    );
+
+  it("adds the duplicate's daily statistics into the store that stays: overlapping days are summed, nothing is counted twice, site-wide rows are untouched", async () => {
+    // Runs after the merge above.
+    expect(await statsOf(dupe._id)).toEqual({});
+    expect(await statsOf(keep._id)).toEqual({
+      "2026-11-02 clicks.coupon_reveal": 9,
+      "2026-11-02 clicks.affiliate": 1,
+      "2026-11-03 clicks.store_visit": 2,
+      "2026-11-04 clicks.deal_out": 3,
+    });
+    expect(await statsOf()).toEqual({ "2026-11-02 clicks.coupon_reveal": 9 });
+    // One row per store, day and metric (the unique index).
+    const rows = await col(db, "daily_statistics").find({ storeId: keep._id }).toArray();
+    expect(new Set(rows.map((r) => `${r.day} ${r.metric}`)).size).toBe(rows.length);
+  });
+
+  it("merging the same duplicate again moves nothing more", async () => {
+    const before = await statsOf(keep._id);
+    const s = (await col(db, "stores").findOne({ _id: dupe._id }))!;
+    const t = (await col(db, "stores").findOne({ _id: keep._id }))!;
+    expect((await mergeStores(db, s, t, acc.editor.id)).ok).toBe(true);
+    expect(await statsOf(keep._id)).toEqual(before);
+    expect(await statsOf(dupe._id)).toEqual({});
+  });
+
+  it("never creates the daily_statistics collection when it does not exist yet (schema not applied)", async () => {
+    const a = await createStore(db, { name: "TEST FIXTURE No Stats A", slug: "test-fixture-no-stats-a", websiteUrl: "https://www.no-stats-a.example/", status: "published", categoryIds: [] });
+    const b = await createStore(db, { name: "TEST FIXTURE No Stats B", slug: "test-fixture-no-stats-b", websiteUrl: "https://www.no-stats-b.example/", status: "published", categoryIds: [] });
+    await col(db, "daily_statistics").drop();
+    resetReadinessForTests();
+    try {
+      expect((await mergeStores(db, a, b, acc.editor.id)).ok).toBe(true);
+      expect(await db.listCollections({ name: "daily_statistics" }).toArray()).toHaveLength(0);
+    } finally {
+      await initDatabase(db, { clickRetentionDays: 90 });
+      resetReadinessForTests();
+    }
   });
 });

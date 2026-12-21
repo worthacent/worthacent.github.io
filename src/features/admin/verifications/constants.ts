@@ -20,3 +20,13 @@ export const RESULT_LABELS = { success: "Worked", failure: "Did not work" } as c
 
 export const VERIFICATION_NOTE_MIN = 10;
 export const VERIFICATION_NOTE_MAX = 2000;
+
+/** Why staff set a community vote aside (Phase 9, D-082). Recorded in the audit log only. */
+export const VOTE_FLAG_REASONS = ["spam", "coordinated", "conflict_of_interest", "abuse_of_feedback"] as const;
+export type VoteFlagReason = (typeof VOTE_FLAG_REASONS)[number];
+export const VOTE_FLAG_REASON_LABELS: Record<VoteFlagReason, string> = {
+  spam: "Spam or automated",
+  coordinated: "Part of a coordinated burst",
+  conflict_of_interest: "Cast by the merchant or a competitor",
+  abuse_of_feedback: "Not about whether the code worked",
+};

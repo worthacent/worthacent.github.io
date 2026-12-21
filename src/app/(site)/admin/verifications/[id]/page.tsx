@@ -11,12 +11,14 @@ import { dateToLocalInput } from "@/lib/time/zoned";
 import { getVerificationRules } from "@/features/settings/repository";
 import { displayVerificationState, successRate } from "@/features/verification/rules";
 import { verificationHistory } from "@/features/admin/verifications/queries";
+import { couponVotes, VOTE_LIST_LIMIT } from "@/features/admin/verifications/votes";
 import { METHOD_LABELS, RESULT_LABELS } from "@/features/admin/verifications/constants";
 import { oneParam, STATUS_LABELS } from "@/features/admin/catalog/shared";
 import { AccountLoading } from "@/components/account/account-page";
 import { AdminHeading, adminDate, SavedNotice, tableLink } from "@/components/admin/catalog-ui";
-import { RecordVerificationForm } from "@/components/admin/verification-forms";
+import { RecordVerificationForm, VoteFlagForm } from "@/components/admin/verification-forms";
 import { VerificationBadge } from "@/components/ui/verification-badge";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = { title: "Coupon verification", robots: { index: false, follow: false } };
 
@@ -42,10 +44,11 @@ async function CouponVerification({ params, searchParams }: { params: Params; se
   const coupon = await col(db, "coupons").findOne({ offerId: id }, { projection: { code: 0, codeNormalized: 0 } });
   if (!coupon) notFound();
   const now = new Date();
-  const [store, history, rules] = await Promise.all([
+  const [store, history, rules, votes] = await Promise.all([
     col(db, "stores").findOne({ _id: coupon.storeId }, { projection: { name: 1, slug: 1, status: 1, websiteUrl: 1 } }),
     verificationHistory(db, coupon._id),
     getVerificationRules(db),
+    couponVotes(db, coupon._id),
   ]);
   const v = coupon.verification;
   const state = displayVerificationState(v, coupon.expiresAt, now, rules);
@@ -128,6 +131,56 @@ async function CouponVerification({ params, searchParams }: { params: Params; se
         ) : (
           <p className="rounded-card border border-border bg-white p-4 text-sm text-muted-strong">No checks recorded yet. This coupon shows as unverified.</p>
         )}
+      </section>
+      <section aria-labelledby="v-votes" id="v-votes" className="mt-8 flex min-w-0 flex-col gap-3" data-testid="vote-moderation">
+        <h2 id="v-votes" className="text-h3">
+          Community feedback
+        </h2>
+        <p className="text-sm text-muted-strong">
+          Shoppers&apos; answers to &quot;Did this code work?&quot;. Feedback is not verification: it never changes the coupon&apos;s status, and {rules.recheckFailedVoteThreshold} or more
+          &quot;did not work&quot; answers since the last check put the coupon in the recheck queue. Set aside a vote that is spam or not genuine; it stays stored, stops counting, and the change is audited.
+          Guests are shown as &quot;Guest&quot; only.
+        </p>
+        <p className="text-sm" data-testid="vote-counts">
+          Counting: {votes.worked} worked, {votes.failed} did not work. Set aside: {votes.flagged}.
+        </p>
+        {votes.rows.length ? (
+          <ul className="flex flex-col gap-2">
+            {votes.rows.map((v) => {
+              const who = v.voter.kind === "member" ? v.voter.name : "Guest";
+              const label = `vote by ${who} on ${timeFmt.format(v.updatedAt)}`;
+              return (
+                <li key={v.id} className="flex flex-col gap-2 rounded-card border border-border bg-white p-3 text-sm sm:flex-row sm:items-center sm:justify-between" data-flagged={v.flagged ? "true" : "false"}>
+                  <div className="min-w-0">
+                    <p className="font-medium text-heading">
+                      {v.vote === "worked" ? "Worked" : "Did not work"}
+                      {v.flagged ? <Badge tone="neutral" className="ml-2">Set aside</Badge> : null}
+                    </p>
+                    <p className="text-muted-strong">
+                      {v.voter.kind === "member" ? (
+                        can(viewer.role, "users.view") ? (
+                          <Link href={`/admin/users/${v.voter.userId}/`} className={tableLink}>
+                            {who}
+                          </Link>
+                        ) : (
+                          who
+                        )
+                      ) : (
+                        who
+                      )}
+                      {v.voter.kind === "member" && v.voter.status === "suspended" ? " (suspended)" : ""} · {timeFmt.format(v.updatedAt)} ET
+                      {v.updatedAt.getTime() !== v.createdAt.getTime() ? " (changed)" : ""}
+                    </p>
+                  </div>
+                  <VoteFlagForm offerId={coupon.offerId} voteId={v.id} flagged={v.flagged} label={label} />
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="rounded-card border border-border bg-white p-4 text-sm text-muted-strong">No feedback yet.</p>
+        )}
+        {votes.total > votes.rows.length ? <p className="text-sm text-muted-strong">Showing the latest {VOTE_LIST_LIMIT} of {votes.total} votes.</p> : null}
       </section>
     </>
   );

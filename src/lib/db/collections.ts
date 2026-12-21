@@ -16,12 +16,13 @@ import type { NotificationDoc } from "@/features/notifications/model";
 import type { ReviewReportDoc } from "@/features/review-reports/model";
 import type { MediaChunkDoc, MediaDoc, MediaFileDoc } from "@/features/media/model";
 import type { ArticleDoc, AuthorDoc, SeoMetadataDoc } from "@/features/content/model";
+import type { DailyStatisticDoc } from "@/features/analytics/model";
 
 /**
  * Collections created in Phase 1. These are deferred to the phase whose
  * decisions define their shape:
- *  daily_statistics (Phase 9). articles, authors and seo_metadata were added
- *  in Phase 8E (D-081).
+ *  articles, authors and seo_metadata were added in Phase 8E (D-081),
+ *  daily_statistics in Phase 9 (D-082).
  */
 export type CollectionTypes = {
   stores: StoreDoc;
@@ -52,6 +53,7 @@ export type CollectionTypes = {
   articles: ArticleDoc;
   authors: AuthorDoc;
   seo_metadata: SeoMetadataDoc;
+  daily_statistics: DailyStatisticDoc;
 };
 
 export type CollectionName = keyof CollectionTypes;
@@ -85,6 +87,7 @@ export const COLLECTION_NAMES = [
   "articles",
   "authors",
   "seo_metadata",
+  "daily_statistics",
 ] as const satisfies readonly CollectionName[];
 
 export function col<N extends CollectionName>(db: Db, name: N): Collection<CollectionTypes[N]> {

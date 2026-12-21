@@ -41,6 +41,21 @@ Same weights and evidence rules. Phase 4 is approved (subject to the owner's man
 | Production readiness | ≈ 5% | **≈ 7%** | The core journey code exists and is tested. Still missing: genuine offers, legal pages, consent decision, indexing, hosting and backups |
 | Remaining launch blockers | 10 groups | **9 groups** | Blocker 3 (core shopper flow missing) is resolved in code, pending approval. Blocker 2 (no genuine offers) now blocks the journey |
 
+### Update 13: Phase 9 implemented (2026-12-20, D-082; **pending owner review**, schema change `daily_statistics` proposed, not applied)
+
+Same weights and evidence rules. Phase 9 is built and validated on Node 24.24.0 on the isolated test databases. Nothing was written to the development database (28 of 28 collections identical to the Phase 8 close snapshot). Not reviewed or committed.
+
+| Measure | After Update 12 | Now (Phase 9, pending review) | Why it changed |
+|---|---|---|---|
+| Overall development completion | ≈ 80% (80.20) | **≈ 83%** (82.60) | Phase 9 50 → 90%: staff vote moderation (set aside with a reason, restore, audited); reports from real records (clicks by type, merchant, coupon, deal and affiliate link, distinct browsers per day, weekly checks, live verification states, feedback, expiry, stated discounts, monthly additions); the daily statistics rollup that keeps long-term totals after click deletion; measured performance. The remaining 10% is the `daily_statistics` change on the development database and the owner review. Not counted: the health score (O-12, deferred) and the items awaiting owner decisions (community checkout evidence, public historical charts) |
+| Working customer-facing functionality | ≈ 17% | **≈ 17%** | Unchanged: the new features are for staff, and no genuine offer exists for shoppers to give feedback on |
+| Production readiness | ≈ 15% | **≈ 16%** | Vote abuse can now be set aside with an audit trail; staff can see expiring offers and real click and verification figures; a latent defect that could refuse every vote behind a proxy is fixed. Still missing: genuine offers, legal pages, robots.txt and sitemaps, real 404 status, CSP, hosting and backups |
+| Remaining launch blockers | 8 groups | **8 groups** | None resolved by Phase 9 |
+
+Phase table changes (§3): Phase 9 → 90% (5.4 weighted). If the owner does not approve Phase 9, the overall figure stays ≈ 80% (80.20).
+
+Evidence (Node 24.24.0, 2026-12-20): lint and typecheck clean; `test:all` **717/718** on 2026-12-20 (one source-scan test timed out at 5 s during worker start-up contention), then **718/718** on 2026-12-21 with the same configuration and limits; production build exit 0 with no warnings; Playwright dev + prod **205/205**; accounts **44/44**; `npm audit` 0; `db:check` on worthacent_dev reports exactly the proposed `daily_statistics` drift; secret scan 0 hits in 1,037 files; `MASTER_PROMPT.md` unchanged. After the two approved corrections (2026-12-21: store merge moves per-store daily statistics; per-day distinct-browser rollup): `test:all` **722/722** (run 7 before it: 715/722, timeouts in the import workflow test, which passed alone and in run 8), build exit 0, Playwright **205/205**, accounts **44/44**, audit 0, secret scan 0 hits in 1,058 files, worthacent_dev identical to the baseline. Percentages unchanged.
+
 ### Update 12: milestone 8E approved and applied; Phase 8 complete (2026-12-20, D-081)
 
 Same weights and evidence rules. The owner approved 8E and its schema change. It is applied to the development database with every existing record unchanged (28 collections; 25 identical, the 3 new ones empty). The regression test for an import option changed after the dry run was added. Final Node 24.24.0 validation passed. Phase 8 is checkpointed in a local commit (not pushed).
@@ -235,11 +250,11 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 | 6. Deals and seasonal pages | 7% | 85% | 5.95 | Approved and committed (D-070): `/deals/` with filters, sorts and pagination, today's hottest deals, `/deal/{slug}/` with Get Deal through `/out/d/`, attached coupon and expired handling, `/holidays/` and 17 holiday pages, `/student-discounts/`, `/military-discounts/`, deal search, occasions and audiences model. Missing: genuine deals, real 404 status, product images. |
 | 7. Authentication and community | 15% | 88% | 13.2 | Implemented (D-071), schema applied (D-073), local checkpoint; owner review pending: Better Auth accounts with email confirmation, sessions and devices, reset, profile, deletion; roles; submissions, reviews, saved items, dashboard, notifications, minimal moderation. Not yet: image upload (O-7), email change, production email provider. Review reporting built in 8C (D-079); its schema is applied to worthacent_dev. |
 | 8. Administration | 16% | 100% | 16.0 | **Complete and approved (2026-12-20).** **Milestone 8E (D-081, approved; schema applied):** `/admin/authors/` (real people only; consent recorded once with who and when, required to publish; photo picker), `/admin/articles/` (guide or research, safe Markdown, authors, sources, featured flag and image, SEO fields, staff preview, publish rules, drafts deleted only if never published), public `/blog/`, `/research/`, `/blog/{slug}/`, `/author/{slug}/` (not found without a public article), `/admin/seo/` (title, description, canonical path, sharing image, noindex, sitemap flag, preview; applied over generated metadata), `/admin/redirects/` (password, content addresses only, no live pages, loops or chains), `/admin/audit-logs/` (filters, before/after, own-only for moderators and editors, CSV for administrators), `/admin/settings/` (verification rules, retention and indexing read-only). **Milestone 8D (D-080, approved; schema applied):** `/admin/media/` (upload with preview, search and filters, alt text, attribution, rights basis and confirmation, sharp re-encoding to WebP, type, size and dimension checks, publish/archive, usage, delete only when unused; `MediaStorage` interface with GridFS), pickers in the store, deal and homepage forms, `/admin/homepage/` (thresholds, limits, pinned coupons, ranking, hidden sections, promotional banner), `/admin/verifications/` (queue, history, recording, rules), `/admin/import/` (dry run, password-confirmed commit, CSV exports). **Milestone 8C (D-079, approved; schema applied):** `/admin/submissions/` and `/admin/reviews/` (filters, correct before approving, listed rejection reasons, duplicate and spam hints from real records, history, removal of a published review with a reason, review reports), `/admin/users/` (search, profile, contributions, sessions, suspension and reinstatement, sign out everywhere, role changes by the approved matrix with password), `/admin/affiliate-links/` (store or offer scope, network label, tracking parameters, destination checks, one active link per scope, fallback to the merchant website, real click counts). Store merge tested atomic. **Milestone 8B (D-078, approved):** `/admin/stores/` (list, search, filters, create, edit, SEO, 301 on slug change, safe merge with password), `/admin/categories/` (two levels, fixed icon list, keyboard ordering, SEO), `/admin/coupons/` and `/admin/deals/` (all §23 fields with the import's rules, duplicate-code detection, staff labels, occasions and audiences, calculated discounts), version checks, audit entries, 301 redirects served by the proxy. No schema change. **Milestone 8A (D-074, approved; schema applied D-077):** five roles with one server-side permission table, authenticator-app 2FA (required for administrators) with recovery codes and two-step sign-in, protected role CLI, admin shell (`/admin/`, `/admin/moderation/`, `/admin/security/`), dashboard with live counts, admin action guard and audit helper. Authenticator codes cannot be replayed; `admin:reset-2fa` CLI. |
-| 9. Verification and analytics | 6% | 50% | 3.0 | 8D: staff verification workflow (re-verification queue, recording staff checks and merchant confirmations, per-coupon history, rules editing). Phase 4: feedback API and UI, trusted history and activity on store pages, click tracking. Verification rules and records, vote storage, stats recompute, activity query and UI (gated). No historical analytics. |
+| 9. Verification and analytics | 6% | 90% | 5.4 | **Implemented, pending owner review (D-082); `daily_statistics` not applied to worthacent_dev.** Vote moderation (set aside with a reason, restore, audited); `/admin/reports/` from real records (clicks, distinct browsers per day, weekly checks, live verification states, feedback, expiry, stated discounts, monthly additions; no revenue or conversion figure); daily statistics rollup (command and admin button, idempotent, keeps totals after click deletion); benchmark. Reused: 8D staff verification workflow, Phase 4 feedback and click tracking, D-016 rules. Not built: health score (O-12), community checkout evidence submission and public historical charts (owner decisions). |
 | 10. SEO and optimization | 5% | 40% | 2.0 | Phase 8E: per-page SEO settings (title, description, canonical path, sharing image, noindex, sitemap flag), redirect management, article canonical and BlogPosting/Article JSON-LD (gated until launch). Phase 6: deal and holiday canonical and noindex rules, Product + Offer and FAQPage JSON-LD (gated until launch). Phase 5: directory canonical and noindex policy, BreadcrumbList and ItemList JSON-LD (gated until launch). Phase 4: store canonical (clean URL for reveals), BreadcrumbList and FAQPage JSON-LD, gated until launch. Metadata, OG/Twitter, Organization/WebSite JSON-LD (off until launch), noindex, indexes and caching. **No** robots.txt, sitemaps, canonical tags on dynamic pages or Lighthouse run. |
 | 11. Final testing | 4% | 15% | 0.6 | Automated infrastructure and 364 + 98 tests exist for the built features. The final cross-browser, security and performance phase has not started. |
 | 12. Deployment | 4% | 5% | 0.2 | Production build passes on Node 24.24.0 and HSTS is configured. Hosting (O-8), backups, domain and SSL not started. |
-| **Total** | **100%** | | **≈ 80.20 → 80%** (Phase 8 complete; 8E pending review: 79.40; 8D approved: 76.40; 8C approved: 72.92; 8B approved: 69.75; 8A approved: 66.87; Phase 7 checkpoint: 64.95; Phase 7 implementation: 64.2; Phase 6: 51.7; Phase 5: 46.3; Phase 4: 41.25; Phase 3: 30.0; baseline 29.3) | |
+| **Total** | **100%** | | **≈ 82.60 → 83%** (Phase 9 pending review; Phase 8 complete: 80.20; 8E pending review: 79.40; 8D approved: 76.40; 8C approved: 72.92; 8B approved: 69.75; 8A approved: 66.87; Phase 7 checkpoint: 64.95; Phase 7 implementation: 64.2; Phase 6: 51.7; Phase 5: 46.3; Phase 4: 41.25; Phase 3: 30.0; baseline 29.3) | |
 
 ## 4. Category percentages
 
@@ -365,9 +380,9 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 
 | # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
-| R54 | Verification records, rules, success percentage | 80 | BE | `src/features/verification/{rules,repository,model}.ts` | Admin and staff verification workflow | R45 | Approved thresholds 30/3/5 (tested) |
+| R54 | Verification records, rules, success percentage | 95 | AWA | `src/features/verification/{rules,repository,model}.ts`, `src/features/admin/verifications/`, `src/features/admin/reports/` | Owner review of Phase 9; community checkout evidence submission (owner decision) | R45 | Approved thresholds 30/3/5 (tested); staff checks, history, recheck queue, vote moderation, reports from trusted records only (D-080, D-082) |
 | R55 | Live activity feed | 60 | PART | `activity-panel.tsx`, `queries.ts` | Real events | R30, R54 | Real events only; no codes |
-| R56 | Historical analytics and daily statistics | 0 | NS | none | Collection, jobs, charts | data volume | Shown only when data exists |
+| R56 | Historical analytics and daily statistics | 70 | AWA | `src/features/analytics/`, `/admin/reports/`, `scripts/data-rollup-stats.ts` | Apply `daily_statistics` to worthacent_dev; daily schedule (Phase 12); public charts need the owner's "sufficient data" threshold | data volume | Staff history from real daily totals; shown only when data exists (D-082) |
 | R57 | Coupon health score | n/a | DEF | none | Needs O-12 approval | O-12 | Excluded from the percentage |
 
 ### Phase 10: SEO and optimization
@@ -455,15 +470,11 @@ Owner decision time is excluded.
 
 ## 9. Critical launch blockers
 
-1. **Owner decisions still open:**
-   - O-4 authentication provider;
-   - O-5 guest submissions;
-   - O-6 email service;
-   - O-7 image storage;
+1. **Owner decisions still open** (O-4, O-5 and O-13 were resolved on 2026-12-16 in D-071; O-7 on 2026-12-18 by decision A, D-074 and D-080):
+   - O-6 production email provider (Nodemailer over SMTP is approved; the provider is not chosen);
    - O-8 hosting plan;
    - O-9 affiliate networks;
-   - O-13 moderation rules;
-   - O-14 deal-form fields;
+   - O-14 deal-form fields (implemented with the Q-1 proposal; formal confirmation outstanding);
    - O-16 legal business information;
    - O-18 consent (includes the `wac_sid` feedback cookie, D-064).
 2. **No genuine offers.** 19 merchants and 33 categories are published in the development database (owner-applied, 2026-12-15); none in production. No genuine offers have been entered. Offer research (`docs/OFFER_RESEARCH.md`) is unverified and unpublished.
@@ -474,5 +485,5 @@ Owner decision time is excluded.
 7. **Indexing:** robots.txt and sitemaps are missing, and unknown store, letter, category, deal and content URLs (and out-of-range pages) return HTTP 200 instead of 404 (**mandatory Phase 10 fix, D-064, D-066**). `SITE.indexable` must stay `false` until they exist. Canonicals and the canonical host are done (D-059, D-063).
 8. **CSP** is not configured.
 9. ~~**Approvals pending**~~ **Resolved (D-060, D-062):** Phase 3 approved and committed; How We Verify text, brand assets and footer wording approved.
-10. ~~**Admin area**~~ **Built in Phase 8 (D-074 to D-081):** every administration area of PHASE_8_PLAN exists; 8E awaits the owner's approval and its schema change.
+10. ~~**Admin area**~~ **Built in Phase 8 (D-074 to D-081):** every administration area of PHASE_8_PLAN exists; approved and applied (Phase 8 closed 2026-12-20).
 11. **Deployment, backups, SSL and post-deployment testing** have not started (Phase 12).

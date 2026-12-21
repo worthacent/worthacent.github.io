@@ -21,6 +21,7 @@ import {
   VOTE_VALUES,
 } from "@/features/verification/model";
 import { CLICK_TYPES, DESTINATION_KINDS } from "@/features/clicks/model";
+import { DAILY_METRICS, DAY_PATTERN } from "@/features/analytics/model";
 import {
   SUBMISSION_STATUSES,
   SUBMISSION_TYPES,
@@ -419,6 +420,21 @@ export const VALIDATORS: Record<CollectionName, Document> = {
     },
     // Closed schema: guarantees no IP address, user-agent or other personal
     // field can be added to click analytics by mistake.
+    false,
+  ),
+
+  // Phase 9 (D-082): aggregate counts only. Closed schema, like click_events: no
+  // visitor, session, user or address field can be added.
+  daily_statistics: obj(
+    ["day", "metric", "value", "computedAt"],
+    {
+      _id: oid,
+      day: pattern(DAY_PATTERN, 10),
+      metric: strEnum(DAILY_METRICS),
+      storeId: oid,
+      value: int(0),
+      computedAt: date,
+    },
     false,
   ),
 

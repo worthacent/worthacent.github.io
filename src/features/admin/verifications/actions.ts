@@ -12,7 +12,7 @@ import { verificationRulesSchema } from "@/features/verification/model";
 import { col } from "@/lib/db/collections";
 import { PUBLIC_ID_PATTERN } from "@/lib/ids";
 import { localInputToDate } from "@/lib/time/zoned";
-import { STAFF_METHODS, VERIFICATION_NOTE_MAX, VERIFICATION_NOTE_MIN } from "./constants";
+import { STAFF_METHODS, VERIFICATION_NOTE_MAX, VERIFICATION_NOTE_MIN, VOTE_FLAG_REASONS } from "./constants";
 
 /**
  * Verification records (Phase 8D, D-080). Recording: `verification.record`
@@ -129,4 +129,54 @@ const saveRules = adminAction({ permission: "settings.manage", name: "settings.v
 
 export async function saveVerificationRulesAction(prev: FormState, fd: FormData): Promise<FormState> {
   return saveRules(prev, fd);
+}
+
+/* ------------------------------------------------------------------ */
+/* Community vote moderation (Phase 9, D-082)                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Sets a vote aside (flagged) or restores it. A flagged vote stays stored but
+ * no longer counts in public tallies or the recheck queue. Votes never change
+ * a coupon's verification status, so nothing else is recomputed.
+ */
+const flagVote = adminAction({ permission: "verification.record", name: "vote.flag" }, async (ctx: AdminContext, fd: FormData): Promise<FormState> => {
+  const offerId = str(fd, "offer_id");
+  const voteId = str(fd, "vote_id");
+  const decision = str(fd, "decision");
+  if (!PUBLIC_ID_PATTERN.test(offerId) || !/^[0-9a-f]{24}$/.test(voteId) || (decision !== "flag" && decision !== "restore")) {
+    return { status: "error", message: "That vote was not found." };
+  }
+  const reason = str(fd, "reason");
+  if (decision === "flag" && !(VOTE_FLAG_REASONS as readonly string[]).includes(reason)) {
+    return { status: "error", fieldErrors: { reason: "Choose why this vote should not count." }, values: { reason } };
+  }
+  const coupon = await col(ctx.db, "coupons").findOne({ offerId }, { projection: { _id: 1 } });
+  if (!coupon) return { status: "error", message: "That vote was not found." };
+  const now = new Date();
+  const flagged = decision === "flag";
+  // Only a change is written and audited: the filter includes the current state.
+  const res = await col(ctx.db, "coupon_votes").findOneAndUpdate(
+    { _id: new ObjectId(voteId), couponId: coupon._id, flagged: !flagged },
+    { $set: { flagged } },
+    { projection: { vote: 1 } },
+  );
+  if (!res) return { status: "error", message: flagged ? "This vote is already set aside." : "This vote already counts." };
+  await auditStaffAction(
+    ctx,
+    {
+      action: flagged ? "vote.flag" : "vote.restore",
+      entity: "coupon",
+      entityId: offerId,
+      before: { voteId, flagged: !flagged },
+      after: { voteId, flagged, vote: res.vote, ...(flagged ? { reason } : {}) },
+    },
+    now,
+  );
+  for (const tag of PUBLIC_TAGS) updateTag(tag);
+  redirect(`/admin/verifications/${offerId}/?saved=${flagged ? "vote_flagged" : "vote_restored"}#v-votes`);
+});
+
+export async function flagVoteAction(prev: FormState, fd: FormData): Promise<FormState> {
+  return flagVote(prev, fd);
 }

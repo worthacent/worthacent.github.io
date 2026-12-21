@@ -77,7 +77,7 @@ describe("permission table", () => {
 
   it("only lists admin pages that exist, each behind a permission", () => {
     expect(ADMIN_SECTIONS.map((s) => s.href)).toEqual([
-      "/admin/", "/admin/moderation/", "/admin/submissions/", "/admin/reviews/", "/admin/verifications/", "/admin/stores/", "/admin/categories/", "/admin/coupons/", "/admin/deals/", "/admin/articles/", "/admin/authors/", "/admin/media/", "/admin/homepage/", "/admin/seo/", "/admin/redirects/", "/admin/import/", "/admin/users/", "/admin/affiliate-links/", "/admin/audit-logs/", "/admin/settings/", "/admin/security/",
+      "/admin/", "/admin/reports/", "/admin/moderation/", "/admin/submissions/", "/admin/reviews/", "/admin/verifications/", "/admin/stores/", "/admin/categories/", "/admin/coupons/", "/admin/deals/", "/admin/articles/", "/admin/authors/", "/admin/media/", "/admin/homepage/", "/admin/seo/", "/admin/redirects/", "/admin/import/", "/admin/users/", "/admin/affiliate-links/", "/admin/audit-logs/", "/admin/settings/", "/admin/security/",
     ]);
     for (const s of ADMIN_SECTIONS) expect(existsSync(`src/app/(site)${s.href}page.tsx`), s.href).toBe(true);
     const visible = (role: Role) => ADMIN_SECTIONS.filter((s) => can(role, s.permission)).map((s) => s.href);
@@ -87,7 +87,7 @@ describe("permission table", () => {
     // moderators and editors see their own audit entries; administrators see everything.
     expect(visible("moderator")).toEqual(["/admin/", "/admin/moderation/", "/admin/submissions/", "/admin/reviews/", "/admin/verifications/", "/admin/users/", "/admin/audit-logs/", "/admin/security/"]);
     expect(visible("editor")).toEqual([
-      "/admin/", "/admin/moderation/", "/admin/submissions/", "/admin/reviews/", "/admin/verifications/", "/admin/stores/", "/admin/categories/", "/admin/coupons/", "/admin/deals/", "/admin/articles/", "/admin/authors/", "/admin/media/", "/admin/homepage/", "/admin/import/", "/admin/audit-logs/", "/admin/security/",
+      "/admin/", "/admin/reports/", "/admin/moderation/", "/admin/submissions/", "/admin/reviews/", "/admin/verifications/", "/admin/stores/", "/admin/categories/", "/admin/coupons/", "/admin/deals/", "/admin/articles/", "/admin/authors/", "/admin/media/", "/admin/homepage/", "/admin/import/", "/admin/audit-logs/", "/admin/security/",
     ]);
     for (const role of ["admin", "super_admin"] as const) {
       expect(ADMIN_SECTIONS.every((s) => can(role, s.permission))).toBe(true);

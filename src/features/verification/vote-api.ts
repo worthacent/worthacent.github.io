@@ -24,12 +24,22 @@ function json(status: number, body: unknown, extra: Record<string, string> = {})
 /**
  * Same-origin check for this state-changing endpoint (CSRF): browsers always
  * send Origin on a cross-origin or same-origin POST made with fetch().
+ *
+ * The Origin host must equal the host the browser addressed (the Host header)
+ * or the host in the request URL. `request.url` alone is not enough: the server
+ * can rebuild it with another name for itself (Phase 9 finding, D-082: `next dev
+ * --hostname 127.0.0.1` reports "localhost", so genuine votes were refused), and
+ * a reverse proxy can do the same. A cross-site request carries the other site's
+ * Origin with our Host, so it is still refused.
  */
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
-  if (!origin) return false;
+  if (!origin || origin === "null") return false;
   try {
-    return new URL(origin).host === new URL(request.url).host;
+    const host = new URL(origin).host;
+    if (!host) return false;
+    const addressed = request.headers.get("host");
+    return host === new URL(request.url).host || (addressed !== null && host === addressed.trim().toLowerCase());
   } catch {
     return false;
   }
