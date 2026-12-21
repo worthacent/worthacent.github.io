@@ -395,7 +395,7 @@ Percentages are rounded estimates with roughly ±3 points of judgement. They are
 
 | # | Requirement | % | Status | Supporting files | Remaining work | Dependencies | Acceptance criteria |
 |---|---|---|---|---|---|---|---|
-| R54 | Verification records, rules, success percentage | 95 | FIT | `src/features/verification/{rules,repository,model}.ts`, `src/features/admin/verifications/`, `src/features/admin/reports/` | Deferred: community checkout evidence submission (owner decision) | R45 | Approved thresholds 30/3/5 (tested); staff checks, history, recheck queue, vote moderation, reports from trusted records only (D-080, D-082) |
+| R54 | Verification records, rules, success percentage | 95 | PART | `src/features/verification/{rules,repository,model}.ts`, `src/features/admin/verifications/`, `src/features/admin/reports/` | Deferred: community checkout evidence submission (owner decision) | R45 | Approved thresholds 30/3/5 (tested); staff checks, history, recheck queue, vote moderation, reports from trusted records only (D-080, D-082) |
 | R55 | Live activity feed | 60 | PART | `activity-panel.tsx`, `queries.ts` | Real events | R30, R54 | Real events only; no codes |
 | R56 | Historical analytics and daily statistics | 70 | PART | `src/features/analytics/`, `/admin/reports/`, `scripts/data-rollup-stats.ts` | Daily schedule (Phase 12); deferred: public charts, which need the owner's "sufficient data" threshold | data volume | Staff history from real daily totals; shown only when data exists (D-082) |
 | R57 | Coupon health score | n/a | DEF | none | Needs O-12 approval | O-12 | Excluded from the percentage |
