@@ -1167,7 +1167,7 @@ Earlier-phase screenshots rewritten by the test runs were restored; only `docs/s
 
 ## Phase 9: verification and analytics (2026-12-20, assistant-run, Node.js 24.24.0)
 
-Implemented per D-082; pending owner review. The schema change (`daily_statistics`) is tested on worthacent_test, worthacent_e2e_test and worthacent_bench_test only; it is **not applied** to worthacent_dev.
+Implemented per D-082; pending owner review. The schema change (`daily_statistics`) is tested on worthacent_test, worthacent_e2e_test and worthacent_bench_test only; it is **not applied** to worthacent_dev. *(Later: applied on 2026-12-21 after a verified backup; see "Phase 9: `daily_statistics` applied to worthacent_dev".)*
 
 | Check | Result |
 |---|---|
@@ -1215,8 +1215,8 @@ Conditional approval by the owner (2026-12-21): investigate the remaining timeou
 
 **Findings from the migration review (no change made):**
 - `npm run db:init` visits every collection: it creates missing ones with their validator, runs `collMod` only where a validator differs (none today), calls `createIndex` for every defined index (a no-op when an identical index exists), changes the click-retention TTL in place only if `CLICK_EVENT_RETENTION_DAYS` differs from the live index (it matches today), and inserts the `verification_rules` settings document only if missing (it exists). It never drops anything. The steps are not one transaction: a failure part-way leaves the earlier steps applied, and a rerun completes them.
-- A store merge moves the source store's `click_events` to the target (`src/features/admin/catalog/stores.ts`), but not its `daily_statistics` rows. Site-wide totals are unaffected; per-store rows already written stay under the merged store, and days older than the click retention cannot be recounted for the target. No page shows per-store history yet. A fix (moving and summing those rows in the merge transaction) awaits the owner's approval.
-- The rollup groups the "distinct browsers per day" count by day and browser key; at large volumes this group can exceed MongoDB's 100 MB per-stage memory and must spill to disk (allowed by default on MongoDB 8.0; whether the Atlas cluster tier permits it is unverified). The benchmark had at most 20,000 browser keys.
+- A store merge moves the source store's `click_events` to the target (`src/features/admin/catalog/stores.ts`), but not its `daily_statistics` rows. Site-wide totals are unaffected; per-store rows already written stay under the merged store, and days older than the click retention cannot be recounted for the target. No page shows per-store history yet. A fix (moving and summing those rows in the merge transaction) awaits the owner's approval. *(Later: approved and implemented on 2026-12-21; see "Phase 9: corrections".)*
+- The rollup groups the "distinct browsers per day" count by day and browser key; at large volumes this group can exceed MongoDB's 100 MB per-stage memory and must spill to disk (allowed by default on MongoDB 8.0; whether the Atlas cluster tier permits it is unverified). The benchmark had at most 20,000 browser keys. *(Later: the rollup now counts one day at a time; see "Phase 9: corrections". The click report is unchanged, a known limitation.)*
 
 ## Phase 9: corrections (2026-12-21, assistant-run, Node.js 24.24.0)
 
@@ -1245,3 +1245,35 @@ Two narrowly scoped corrections approved by the owner on 2026-12-21. No database
 | worthacent_dev (read-only inventory) | identical to the pre-migration baseline: 28 collections, document hashes, validators and indexes; 19/19 stores and 33/33 categories published, 104 audit entries |
 
 Not changed (owner decision): the click report on `/admin/reports/` still counts distinct browsers for up to 90 days in one aggregation; per-day processing there would mean up to 90 queries per page view.
+
+## Phase 9: backup before the `daily_statistics` migration (2026-12-21, assistant-run, owner-approved option B)
+
+| Step | Result |
+|---|---|
+| Export of worthacent_dev (read-only: `listCollections`, `listIndexes`, `find`) | 28 collections, canonical EJSON per collection plus a manifest (counts, SHA-256, validator options, full index definitions); 217 KB, kept privately outside the repository, never committed. Non-empty: stores 19, categories 33, audit_logs 104, settings 1 |
+| Restore test into the separate `worthacent_restore_test` (did not exist beforehand) | every one of the 28 collections restored with matching documents (SHA-256), validator options and index definitions; the test database was dropped afterwards (confirmed absent) |
+| worthacent_dev after the export | read-only inventory identical to the pre-migration baseline (0 of 28 collections differ); `db:check` reports only the missing `daily_statistics` |
+
+Atlas snapshot availability is still unverified (dashboard check by the owner). `db:init` has not been run.
+
+## Phase 9: `daily_statistics` applied to worthacent_dev (2026-12-21, assistant-run, owner's conditional approval)
+
+| Step | Result |
+|---|---|
+| Backup preserved | the verified export copied to a private local folder outside the repository and outside temporary folders (not synced: the Documents folder is local, not redirected to OneDrive; not in any git repository); 29 of 29 files identical by SHA-256 to the original; all 28 collection files match the hashes in the manifest (database `worthacent_dev`) |
+| Target and environment | `.env.local` `MONGODB_DB="worthacent_dev"`; no `MONGODB_DB`, `MONGODB_URI` or `CLICK_EVENT_RETENTION_DAYS` override in the shell (retention default 90, equal to the live TTL index) |
+| Code | `src/lib/db/init.ts` unchanged since Phase 1; collection, validator and index definitions identical to commit 759722f (the reviewed state) |
+| Other processes | no Node.js or MongoDB tool process running |
+| Before | read-only inventory identical to the baseline (0 of 28 differ); `db:check` reported only `daily_statistics — missing collection` |
+| `npm.cmd run db:init` | exit 0. 28 collections "collection exists · validator unchanged", no index created on them; `daily_statistics` "collection created · validator set · indexes created: day_metric_store_unique, store_history"; `settings.verification_rules: exists`; "Verification: schema matches code." |
+| `npm run db:check` | exit 0, "Schema matches code." |
+| After | 29 collections; the 28 existing ones identical to the baseline (documents, validator options, indexes); stores 19/19 and categories 33/33 published, audit_logs 104, settings `verification_rules` |
+| `daily_statistics` | 0 documents; validator strict / error, required `day, metric, value, computedAt`, no other fields allowed; indexes `_id_`, `day_metric_store_unique` {metric, day, storeId} unique, `store_history` {storeId, metric, day↓} partial on `storeId` of type objectId |
+
+No discrepancy. No data was seeded and the rollup was not run, so `daily_statistics` stays empty until an administrator runs it.
+
+## Phase 9: closure (2026-12-21, owner approval)
+
+The owner approved closing Phase 9 under its approved revised scope, on the evidence recorded in the Phase 9 sections above (latest: `test:all` 722/722, build exit 0, Playwright dev + prod 205/205, accounts 44/44, `npm audit` 0, secret scan 0 hits; verified backup with restore test; `daily_statistics` applied with 28 of 28 existing collections unchanged). No test, build, migration or data change was run for the closure itself. Closure-readiness check before it: worthacent_dev read-only inventory identical to the post-migration snapshot (29 collections, 0 differ); backup files unchanged by SHA-256.
+
+Deferred, not completed: public historical charts on store pages, community checkout evidence submission. Not verified: behaviour at high click volumes (the click report's 90-day distinct count is a known limitation, to be re-evaluated at about 1 million clicks in 90 days).

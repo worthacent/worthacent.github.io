@@ -175,7 +175,7 @@ The code (`src/lib/db/validators.ts`, `src/lib/db/indexes.ts`) is authoritative;
 - Store merge (correction approved 2026-12-21): in the merge transaction, the duplicate's per-store click rows (`clicks.coupon_reveal|deal_out|store_visit|affiliate`) are added into the kept store's row for the same day and metric (created if missing), then removed from the duplicate. Site-wide rows and snapshot metrics are never touched. Skipped while the collection does not exist, so a merge never creates it without its validator.
 - Retention: kept until the owner sets a limit (aggregates only, no personal data). Proposed in D-082.
 - `coupon_votes`: no schema change. Staff can now set a vote aside (`flagged: true`) or restore it; the reason is kept in the audit log (`vote.flag`, `vote.restore`).
-- Until the change is applied, worthacent_dev keeps working: the reports page shows every live figure, says long-term history is not available yet, and the rollup refuses to run (readiness check `analyticsReady`).
+- Applied to worthacent_dev on 2026-12-21 (owner-approved; empty until the first rollup). On a database without it, the site keeps working: the reports page shows every live figure, says long-term history is not available yet, and the rollup refuses to run (readiness check `analyticsReady`).
 
 ## Duplicate coupon detection
 - **Same store and same normalized code** among coupons that are `published`/`pending` and not expired: blocked on admin create, and flagged as `duplicateOfId` on submissions.
